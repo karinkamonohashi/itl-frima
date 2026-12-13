@@ -1,62 +1,82 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import ListingCard from "@/components/ListingCard";
+import { FACULTIES, searchListings } from "@/lib/sample-listings";
 
-async function logout() {
-  "use server";
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/");
-}
+// 検索ワードと学部の絞り込みは URL（?q=...&f=...）から読む。
+// リクエストごとに変わる部分なので Suspense で囲む。
+async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q : "";
+  const f = typeof sp.f === "string" ? sp.f : "";
+  const items = searchListings(q, f);
 
-// ログイン状態の表示（Cookie を読むので Suspense で囲み、ここだけリクエストごとに描画する）
-async function AuthStatus() {
-  let email: string | undefined;
-  if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getClaims();
-    email = data?.claims?.email as string | undefined;
-  }
+  const chip = (label: string, value: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (value) params.set("f", value);
+    const active = f === value;
+    return (
+      <Link
+        key={label}
+        href={`/?${params.toString()}`}
+        className={`shrink-0 rounded-full border px-3 py-1 text-sm ${
+          active
+            ? "border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950"
+            : "border-zinc-300 dark:border-zinc-700"
+        }`}
+      >
+        {label}
+      </Link>
+    );
+  };
 
-  return email ? (
-    <div className="flex flex-col items-center gap-3">
-      <p className="rounded-lg bg-emerald-100 px-4 py-2 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
-        ログイン中：{email}
-      </p>
-      <form action={logout}>
-        <button className="text-sm text-zinc-500 underline">ログアウト</button>
+  return (
+    <>
+      <form action="/" className="mt-4 flex gap-2">
+        {f && <input type="hidden" name="f" value={f} />}
+        <input
+          id="search"
+          name="q"
+          defaultValue={q}
+          placeholder="書名・授業名・先生名でさがす"
+          className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
+        />
+        <button className="rounded-full bg-emerald-700 px-4 text-white dark:bg-emerald-500 dark:text-zinc-950">
+          検索
+        </button>
       </form>
-    </div>
-  ) : (
-    <Link
-      href="/login"
-      className="rounded-full bg-zinc-900 px-6 py-3 text-white dark:bg-white dark:text-zinc-900"
-    >
-      ログイン
-    </Link>
+
+      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+        {chip("すべて", "")}
+        {FACULTIES.map((fa) => chip(fa, fa))}
+      </div>
+
+      <h2 className="mb-3 mt-6 text-base font-bold">
+        {q || f ? `検索結果 ${items.length}件` : "新着の教科書"}
+      </h2>
+
+      {items.length === 0 ? (
+        <p className="rounded-lg bg-zinc-100 p-6 text-center text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+          見つかりませんでした。授業名や先生名でも試してみてください。
+        </p>
+      ) : (
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
+          {items.map((l) => (
+            <ListingCard key={l.id} l={l} />
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
-      <h1 className="text-3xl font-bold">わうわう教科書</h1>
-      <p className="max-w-md text-lg text-zinc-600 dark:text-zinc-400">
-        中央大学の学生同士で、教科書を譲り合ったり売り買いしたりできるサービスです。
-      </p>
-
-      <Suspense fallback={<div className="h-12" />}>
-        <AuthStatus />
+    <main className="pb-6">
+      <Suspense fallback={<div className="h-96" />}>
+        <Results searchParams={searchParams} />
       </Suspense>
-
-      <p className="rounded-full bg-amber-100 px-4 py-1 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-        ただいま準備中です
-      </p>
-      <footer className="mt-12 text-xs text-zinc-500">
-        ※ 中央大学とは関係のない、学生による非公式サービスです。
-      </footer>
     </main>
   );
 }

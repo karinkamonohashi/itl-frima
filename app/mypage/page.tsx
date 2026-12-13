@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+async function logout() {
+  "use server";
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/mypage");
+}
+
+// ログイン状態（Cookie を読むので Suspense で囲む）
+async function Account() {
+  let email: string | undefined;
+  if (isSupabaseConfigured) {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    email = data?.claims?.email as string | undefined;
+  }
+
+  if (!email) {
+    return (
+      <div className="mt-6 rounded-lg bg-zinc-100 p-6 text-center dark:bg-zinc-900">
+        <p className="text-sm">ログインしていません</p>
+        <Link
+          href="/login"
+          className="mt-4 inline-block rounded-full bg-emerald-700 px-6 py-2.5 text-white dark:bg-emerald-500 dark:text-zinc-950"
+        >
+          大学アカウントでログイン
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6">
+      <div className="flex items-center gap-3">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-xl font-bold text-white">
+          {email.slice(0, 1).toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <p className="font-bold">ニックネーム未設定</p>
+          <p className="truncate text-sm text-zinc-500">{email}</p>
+        </div>
+      </div>
+      <ul className="mt-6 divide-y divide-zinc-200 border-y border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
+        {["出品した教科書", "購入した教科書", "評価", "プロフィールを編集", "利用規約"].map((m) => (
+          <li key={m} className="flex justify-between py-3">
+            {m}
+            <span className="text-xs text-zinc-400">準備中</span>
+          </li>
+        ))}
+      </ul>
+      <form action={logout} className="mt-6 text-center">
+        <button className="text-sm text-zinc-500 underline">ログアウト</button>
+      </form>
+    </div>
+  );
+}
+
+export default function MyPage() {
+  return (
+    <main className="pb-8">
+      <h1 className="mt-4 text-xl font-bold">マイページ</h1>
+      <Suspense fallback={<div className="h-40" />}>
+        <Account />
+      </Suspense>
+    </main>
+  );
+}
