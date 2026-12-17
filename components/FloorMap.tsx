@@ -10,10 +10,12 @@ export default function FloorMap({
   pin,
   onPick,
   small = false,
+  large = false,
 }: {
   pin?: Pin | null;
   onPick?: (p: Pin) => void;
   small?: boolean; // チャットの中の小さい表示
+  large?: boolean; // 拡大表示（画面の高さに合わせる）
 }) {
   function pick(e: React.MouseEvent<SVGSVGElement>) {
     if (!onPick) return;
@@ -33,7 +35,7 @@ export default function FloorMap({
     <svg
       viewBox={`-2 -2 ${MAP_W + 4} ${MAP_H + 4}`}
       onClick={pick}
-      className={`mx-auto block w-full ${small ? "" : "max-w-[300px]"} ${onPick ? "cursor-crosshair touch-manipulation" : ""}`}
+      className={`mx-auto block w-full ${small ? "" : large ? "max-h-[78dvh]" : "max-w-[300px]"} ${onPick ? "cursor-crosshair touch-manipulation" : ""}`}
       role="img"
       aria-label={pin ? "1階マップ（📍 の印が待ち合わせ場所）" : "1階マップ"}
     >

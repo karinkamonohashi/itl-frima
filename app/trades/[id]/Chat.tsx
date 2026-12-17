@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Message } from "@/lib/trades";
 import FloorMap from "@/components/FloorMap";
 import PlaceSender from "./PlaceSender";
+import Lightbox from "@/components/Lightbox";
 
 // 取引のチャット。新しいメッセージは Supabase Realtime で即座に届く
 export default function Chat({
@@ -25,6 +26,7 @@ export default function Chat({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
+  const [bigPlace, setBigPlace] = useState<Message | null>(null); // 押して大きく見ている地図
   const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -129,9 +131,15 @@ export default function Chat({
             return (
               <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div className={`w-36 overflow-hidden rounded-2xl ring-1 ${mine ? "rounded-br-sm ring-brand-700" : "rounded-bl-sm ring-zinc-300 dark:ring-zinc-700"}`}>
-                  <div className="bg-zinc-100 p-1.5 dark:bg-zinc-900">
+                  <button
+                    type="button"
+                    onClick={() => setBigPlace(m)}
+                    aria-label="地図を大きく見る"
+                    className="relative block w-full bg-zinc-100 p-1.5 dark:bg-zinc-900"
+                  >
                     <FloorMap pin={{ x: m.pin_x, y: m.pin_y }} small />
-                  </div>
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] text-white">🔍 拡大</span>
+                  </button>
                   <div className={`px-3 py-1.5 text-sm ${mine ? "bg-brand-700 text-white dark:bg-brand-600" : "bg-zinc-100 dark:bg-zinc-800"}`}>
                     {m.body}
                     <div className={`mt-0.5 text-right text-[10px] ${mine ? "text-brand-100" : "text-zinc-500"}`}>
@@ -214,6 +222,14 @@ export default function Chat({
       )}
       {error && (
         <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
+      )}
+      {bigPlace && bigPlace.pin_x != null && bigPlace.pin_y != null && (
+        <Lightbox label="待ち合わせ場所の地図" onClose={() => setBigPlace(null)}>
+          <div className="w-full max-w-md rounded-xl bg-zinc-100 p-2 dark:bg-zinc-900">
+            <FloorMap pin={{ x: bigPlace.pin_x, y: bigPlace.pin_y }} large />
+          </div>
+          <p className="mt-3 text-center text-sm text-white">{bigPlace.body}（市ヶ谷田町キャンパス 1階）</p>
+        </Lightbox>
       )}
       {placing && (
         <PlaceSender
