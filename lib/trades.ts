@@ -32,6 +32,7 @@ export type Message = {
   transaction_id: string;
   sender_id: string;
   body: string;
+  kind: "user" | "system"; // system = アプリからのお知らせ（取引が動いたときに自動で入る）
   created_at: string;
 };
 
@@ -58,7 +59,7 @@ export async function listMyTrades() {
   if (trades.length) {
     const { data: msgs } = await supabase
       .from("messages")
-      .select("id, transaction_id, sender_id, body, created_at")
+      .select("id, transaction_id, sender_id, body, kind, created_at")
       .in("transaction_id", trades.map((t) => t.id))
       .order("created_at", { ascending: false })
       .limit(300);
@@ -73,7 +74,7 @@ export async function getTrade(id: string) {
   if (error || !data) return null;
   const { data: msgs } = await supabase
     .from("messages")
-    .select("id, transaction_id, sender_id, body, created_at")
+    .select("id, transaction_id, sender_id, body, kind, created_at")
     .eq("transaction_id", id)
     .order("created_at", { ascending: true })
     .limit(500);

@@ -26,6 +26,20 @@ function guide(status: string, iAmBuyer: boolean, myDone: boolean) {
   return "この取引は中止されました。";
 }
 
+// チャットの定型文（押すと入力欄に入るだけ。直してから送れる）
+function suggestionsFor(status: string, iAmBuyer: boolean, place?: string) {
+  if (status === "completed") return ["ありがとうございました！"];
+  if (status !== "accepted") return [];
+  return [
+    "よろしくお願いします！",
+    "何曜日の何限のあとなら空いてますか？",
+    `◯曜の◯限のあと、${place ?? "いつもの場所"}でどうですか？`,
+    "着きました！",
+    "少し遅れます、すみません！",
+    ...(iAmBuyer ? ["受け取りました、ありがとうございます！"] : []),
+  ];
+}
+
 async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">) {
   const userId = await getCurrentUserId();
   if (!userId) return <LoginPrompt message="やりとりを見るには、大学アカウントでログインしてください。" />;
@@ -92,7 +106,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
       )}
 
       <h2 className="mb-2 mt-6 text-sm font-bold">チャット</h2>
-      <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} />
+      <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} suggestions={suggestionsFor(t.status, iAmBuyer, t.listing?.meet_place)} />
       <p className="mt-4 text-xs text-zinc-500">
         LINE などの連絡先の交換はおすすめしません。受け渡しは人の多い時間・場所で。
       </p>

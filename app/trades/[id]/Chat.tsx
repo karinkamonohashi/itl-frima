@@ -10,17 +10,26 @@ export default function Chat({
   userId,
   initial,
   canSend,
+  suggestions = [],
 }: {
   tradeId: string;
   userId: string;
   initial: Message[];
   canSend: boolean;
+  suggestions?: string[]; // 押すと入力欄に入る定型文（自動では送らない）
 }) {
   const [messages, setMessages] = useState<Message[]>(initial);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  // 定型文を入力欄に入れる。送るのは自分で「送信」を押したときだけ
+  function pickSuggestion(s: string) {
+    setText((prev) => (prev.trim() ? `${prev} ${s}` : s));
+    input.current?.focus();
+  }
 
   // 新しいメッセージを受け取る
   useEffect(() => {
@@ -37,10 +46,17 @@ export default function Chat({
         .channel(`trade-${tradeId}`)
         .on(
           "postgres_changes",
-          { event: "INSERT", schema: "public", table: "messages", filter: `transaction_id=eq.${tradeId}` },
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            filter: `transaction_id=eq.${tradeId}`,
+          },
           (payload) => {
             const m = payload.new as Message;
-            setMessages((prev) => (prev.some((p) => p.id === m.id) ? prev : [...prev, m]));
+            setMessages((prev) =>
+              prev.some((p) => p.id === m.id) ? prev : [...prev, m],
+            );
           },
         )
         .subscribe();
@@ -67,7 +83,7 @@ export default function Chat({
     const { data, error } = await supabase
       .from("messages")
       .insert({ transaction_id: tradeId, body })
-      .select("id, transaction_id, sender_id, body, created_at")
+      .select("id, transaction_id, sender_id, body, kind, created_at")
       .single();
     setSending(false);
     if (error) {
@@ -75,7 +91,9 @@ export default function Chat({
       return;
     }
     setText("");
-    setMessages((prev) => (prev.some((p) => p.id === data.id) ? prev : [...prev, data as Message]));
+    setMessages((prev) =>
+      prev.some((p) => p.id === data.id) ? prev : [...prev, data as Message],
+    );
   }
 
   return (
@@ -83,21 +101,46 @@ export default function Chat({
       <div className="space-y-2">
         {messages.length === 0 && (
           <p className="py-4 text-center text-sm text-zinc-500">
-            {canSend ? "受け渡しの日時と場所を決めましょう。" : "承認されるとチャットできます。"}
+            {canSend
+              ? "受け渡しの日時と場所を決めましょう。"
+              : "承認されるとチャットできます。"}
           </p>
         )}
         {messages.map((m) => {
+          if (m.kind === "system") {
+            // アプリからのお知らせ：真ん中に灰色で
+            return (
+              <p
+                key={m.id}
+                className="mx-auto max-w-[90%] py-1 text-center text-xs leading-relaxed text-zinc-500"
+              >
+                <span className="inline-block rounded-2xl bg-zinc-100 px-3 py-1 dark:bg-zinc-900">
+                  {m.body}
+                </span>
+              </p>
+            );
+          }
           const mine = m.sender_id === userId;
           return (
-            <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+            <div
+              key={m.id}
+              className={`flex ${mine ? "justify-end" : "justify-start"}`}
+            >
               <div
                 className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
-                  mine ? "rounded-br-sm bg-brand-700 text-white dark:bg-brand-600" : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
+                  mine
+                    ? "rounded-br-sm bg-brand-700 text-white dark:bg-brand-600"
+                    : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
                 }`}
               >
                 {m.body}
-                <div className={`mt-0.5 text-right text-[10px] ${mine ? "text-brand-100" : "text-zinc-500"}`}>
-                  {new Date(m.created_at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
+                <div
+                  className={`mt-0.5 text-right text-[10px] ${mine ? "text-brand-100" : "text-zinc-500"}`}
+                >
+                  {new Date(m.created_at).toLocaleTimeString("ja-JP", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </div>
               </div>
             </div>
@@ -107,20 +150,42 @@ export default function Chat({
       </div>
 
       {canSend && (
-        <form onSubmit={send} className="sticky bottom-20 md:bottom-0 mt-3 flex gap-2 bg-background/95 py-2">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={1000}
-            placeholder="メッセージ"
-            className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
-          />
-          <button disabled={sending || !text.trim()} className="rounded-full bg-brand-700 px-4 font-bold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950">
-            送信
-          </button>
-        </form>
+        <div className="sticky bottom-20 md:bottom-0 mt-3 bg-background/95 py-2">
+          {suggestions.length > 0 && (
+            <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+              {suggestions.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => pickSuggestion(s)}
+                  className="shrink-0 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs text-brand-900 dark:border-brand-900 dark:bg-brand-950/50 dark:text-brand-100"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+          <form onSubmit={send} className="flex gap-2">
+            <input
+              ref={input}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={1000}
+              placeholder="メッセージ"
+              className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
+            />
+            <button
+              disabled={sending || !text.trim()}
+              className="rounded-full bg-brand-700 px-4 font-bold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
+            >
+              送信
+            </button>
+          </form>
+        </div>
       )}
-      {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
+      {error && (
+        <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
+      )}
     </section>
   );
 }
