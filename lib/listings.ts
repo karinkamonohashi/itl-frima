@@ -112,16 +112,14 @@ export async function listMyListings(userId: string) {
 
 const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
 
-// 値段の表示。お気持ちなら「お気持ち」（目安があれば別に出す）
+// 値段の表示。お気持ちなら金額は出さず「お気持ち」とだけ出す
 export function formatPrice(price: number, priceType: PriceType = "fixed") {
   if (priceType === "thanks") return "お気持ち";
   return price === 0 ? "無料" : yen(price);
 }
 
-// お気持ちの目安（なければ null）
-export function thanksHint(price: number, priceType: PriceType = "fixed") {
-  return priceType === "thanks" && price > 0 ? `目安 ${yen(price)}` : null;
-}
+// お気持ちのとき、買う人にだけ見せる「例え」。数字は出さない（値段っぽくならないように）
+export const THANKS_EXAMPLE = "例えば「ジュース1本分」「お昼1回分」など。お金の代わりにお菓子でもOK。";
 
 // 「12分前」のような表示
 export function timeAgo(iso: string) {

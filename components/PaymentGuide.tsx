@@ -1,4 +1,4 @@
-import { PAY_METHOD_LABELS, thanksHint, type PayMethod, type PriceType } from "@/lib/listings";
+import { PAY_METHOD_LABELS, THANKS_EXAMPLE, type PayMethod, type PriceType } from "@/lib/listings";
 
 type Props = { price: number; priceType: PriceType; payMethod: PayMethod };
 
@@ -10,13 +10,11 @@ export function PaymentSummary(p: Props) {
   if (isFree(p)) {
     return <Box title="お金のやりとりなし">無料で譲ります。受け渡しのときにお金は要りません。</Box>;
   }
-  const hint = thanksHint(p.price, p.priceType);
   return (
     <Box title={`支払い：${PAY_METHOD_LABELS[p.payMethod]}（会ったときにその場で）`}>
       {p.priceType === "thanks" ? (
         <>
-          <strong>金額は自由です。</strong>
-          {hint ? `${hint}を参考に、` : ""}お礼の気持ちで払ってください。
+          <strong>金額は自由です。</strong>受け取るときに、お礼の気持ちで払ってください。
         </>
       ) : (
         <>本を見て確かめてから、その場で払えます。前払いは要りません。</>
@@ -27,7 +25,6 @@ export function PaymentSummary(p: Props) {
 
 // 取引画面用：当日の流れ
 export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) {
-  const hint = thanksHint(p.price, p.priceType);
   const free = isFree(p);
   const steps: string[] = ["会ったら、まず本の状態をいっしょに確かめる"];
 
@@ -35,8 +32,8 @@ export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) 
     if (p.priceType === "thanks") {
       steps.push(
         iAmBuyer
-          ? `払う金額はあなたが決めます${hint ? `（${hint}）` : ""}。お礼の気持ちでOK`
-          : `金額は相手が決めます${hint ? `（${hint}）` : ""}。受け取ったらお礼を伝えよう`,
+          ? `払う金額はあなたが決めます。${THANKS_EXAMPLE}`
+          : "金額は相手が決めます。受け取ったら、ひとことお礼を伝えよう",
       );
     }
     if (usesPayPay(p.payMethod)) {

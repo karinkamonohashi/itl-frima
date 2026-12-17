@@ -34,7 +34,7 @@ do $$
 begin
   if exists (select 1 from information_schema.columns
              where table_schema = 'public' and table_name = 'listings' and column_name = 'price_type') then
-    update public.listings set price_type = 'thanks', price = 300 where description like '【サンプル】%' and title = 'グローバル社会とメディア';
+    update public.listings set price_type = 'thanks', price = 0   where description like '【サンプル】%' and title = 'グローバル社会とメディア';
     update public.listings set price_type = 'thanks', price = 0   where description like '【サンプル】%' and title = 'TOEIC 単語 1200';
     update public.listings set pay_method = 'paypay' where description like '【サンプル】%' and title in ('データサイエンス入門', 'グローバル社会とメディア');
     update public.listings set pay_method = 'cash'   where description like '【サンプル】%' and title = '憲法講義ノート';

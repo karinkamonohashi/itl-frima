@@ -32,8 +32,8 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
   const mode = String(form.get("mode") ?? "fixed");
   if (!["fixed", "thanks", "free"].includes(mode)) return { error: "値段の決め方を選んでください。" };
   const rawPrice = String(form.get("price") ?? "").trim();
-  // お気持ちの目安は空でもよい（0 = 目安なし）。無料は 0
-  const price = mode === "free" || (mode === "thanks" && rawPrice === "") ? 0 : Number(rawPrice);
+  // お気持ち・無料は金額を持たない（0）。値段を決めるときだけ入力を使う
+  const price = mode === "fixed" ? Number(rawPrice) : 0;
   if (!Number.isInteger(price) || price < 0 || price > 100000) {
     return { error: "金額は 0〜100,000 円の整数で入力してください。" };
   }

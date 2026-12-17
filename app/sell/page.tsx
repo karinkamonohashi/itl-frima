@@ -114,28 +114,20 @@ export default function SellPage() {
             ))}
           </div>
 
-          {mode !== "free" && (
+          {mode === "fixed" && (
             <label className="mt-3 block text-sm font-bold">
-              {mode === "thanks" ? "目安の金額（なくてもOK）" : "価格"}
+              価格
               <div className="mt-1 flex items-center gap-2">
                 <span>¥</span>
-                <input
-                  key={mode}
-                  name="price"
-                  type="number"
-                  min={mode === "thanks" ? 0 : 10}
-                  max={100000}
-                  step={10}
-                  required={mode === "fixed"}
-                  className={`${input} mt-0`}
-                  placeholder={mode === "thanks" ? "例：300（空でもOK）" : "500"}
-                />
+                <input name="price" type="number" min={10} max={100000} step={10} required className={`${input} mt-0`} placeholder="500" />
               </div>
             </label>
           )}
           {mode === "thanks" && (
-            <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-              買う人が、受け取るときに払う金額を自由に決めます。学生同士で値段をつけにくいときに。
+            <p className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-xs leading-relaxed text-zinc-700 dark:bg-brand-950/50 dark:text-zinc-300">
+              金額は入れなくて大丈夫。買う人が、受け取るときにお礼の気持ちで払う金額を決めます。
+              <br />
+              学生同士で値段をつけにくいときに。
             </p>
           )}
         </fieldset>

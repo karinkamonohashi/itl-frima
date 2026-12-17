@@ -10,7 +10,7 @@ import DeleteButton from "./DeleteButton";
 import LikeButton from "@/components/LikeButton";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 import { findSpotByName } from "@/lib/meet-spots";
-import { coverColor, formatPrice, getCurrentUserId, getListing, thanksHint, timeAgo } from "@/lib/listings";
+import { coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
 import { PaymentSummary } from "@/components/PaymentGuide";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
 
@@ -75,9 +75,6 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             >
               {formatPrice(l.price, l.price_type)}
             </p>
-            {thanksHint(l.price, l.price_type) && (
-              <span className="text-sm text-zinc-500">{thanksHint(l.price, l.price_type)}</span>
-            )}
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusPill.cls}`}>{statusPill.text}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
