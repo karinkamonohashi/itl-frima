@@ -16,7 +16,7 @@ export async function listMyLikes() {
   const { data, error } = await supabase
     .from("likes")
     .select(
-      "created_at, listing:listings(id, seller_id, title, author, isbn, course, professor, category, condition, price, price_type, pay_method, meet_place, description, status, created_at)",
+      "created_at, listing:listings(id, seller_id, title, author, isbn, course, professor, category, condition, price, pay_method, meet_place, description, status, created_at)",
     )
     .order("created_at", { ascending: false })
     .limit(200);

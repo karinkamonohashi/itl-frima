@@ -50,7 +50,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{t.listing.title}</p>
             <p className="text-sm text-zinc-500">
-              {formatPrice(t.listing.price, t.listing.price_type)}・{iAmBuyer ? "出品者" : "買い手"}：{other}
+              {formatPrice(t.listing.price)}・{iAmBuyer ? "出品者" : "買い手"}：{other}
             </p>
           </div>
         </Link>
@@ -73,7 +73,6 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
         <PaymentSteps
           iAmBuyer={iAmBuyer}
           price={t.listing.price}
-          priceType={t.listing.price_type}
           payMethod={t.listing.pay_method}
         />
       )}

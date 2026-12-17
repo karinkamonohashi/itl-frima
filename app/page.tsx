@@ -8,7 +8,7 @@ import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 
 // 検索・絞り込み・並び替えは、ぜんぶ URL（?q=...&f=...&sort=...）に入れる。
 // こうすると「戻る」ボタンや、URL を友達に送るだけで同じ画面を再現できる。
-type Filters = { q: string; f: string; sort: "new" | "cheap"; open: boolean; free: boolean; thanks: boolean };
+type Filters = { q: string; f: string; sort: "new" | "cheap"; open: boolean; free: boolean };
 
 function hrefFor(cur: Filters, change: Partial<Filters>) {
   const next = { ...cur, ...change };
@@ -18,7 +18,6 @@ function hrefFor(cur: Filters, change: Partial<Filters>) {
   if (next.sort !== "new") p.set("sort", next.sort);
   if (next.open) p.set("open", "1");
   if (next.free) p.set("free", "1");
-  if (next.thanks) p.set("thanks", "1");
   const s = p.toString();
   return s ? `/?${s}` : "/";
 }
@@ -74,16 +73,15 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     sort: sp.sort === "cheap" ? "cheap" : "new",
     open: sp.open === "1",
     free: sp.free === "1",
-    thanks: sp.thanks === "1",
   };
-  const filtered = !!(cur.q || cur.f || cur.open || cur.free || cur.thanks);
+  const filtered = !!(cur.q || cur.f || cur.open || cur.free);
 
   let items: Awaited<ReturnType<typeof listListings>>;
   let liked: Set<string>;
   let counts: Map<string, number>;
   try {
     [items, liked] = await Promise.all([
-      listListings({ q: cur.q, category: cur.f, sort: cur.sort, openOnly: cur.open, freeOnly: cur.free, thanksOnly: cur.thanks }),
+      listListings({ q: cur.q, category: cur.f, sort: cur.sort, openOnly: cur.open, freeOnly: cur.free }),
       getMyLikedIds(),
     ]);
     counts = await getLikeCounts(items.map((l) => l.id));
@@ -105,7 +103,6 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           {cur.sort !== "new" && <input type="hidden" name="sort" value={cur.sort} />}
           {cur.open && <input type="hidden" name="open" value="1" />}
           {cur.free && <input type="hidden" name="free" value="1" />}
-          {cur.thanks && <input type="hidden" name="thanks" value="1" />}
           <svg
             viewBox="0 0 24 24"
             className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400"
@@ -156,11 +153,8 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           <Toggle href={hrefFor(cur, { open: !cur.open })} on={cur.open}>
             販売中のみ
           </Toggle>
-          <Toggle href={hrefFor(cur, { free: !cur.free, thanks: false })} on={cur.free}>
-            無料
-          </Toggle>
-          <Toggle href={hrefFor(cur, { thanks: !cur.thanks, free: false })} on={cur.thanks}>
-            お気持ち
+          <Toggle href={hrefFor(cur, { free: !cur.free })} on={cur.free}>
+            無料のみ
           </Toggle>
           <Link
             href={hrefFor(cur, { sort: cur.sort === "new" ? "cheap" : "new" })}

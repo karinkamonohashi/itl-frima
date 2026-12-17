@@ -7,7 +7,6 @@ export const CONDITIONS = ["新品同様", "書き込み少し", "書き込み�
 export const GRADES = ["1年", "2年", "3年", "4年", "その他"] as const;
 
 export type ListingStatus = "open" | "reserved" | "sold" | "hidden";
-export type PriceType = "fixed" | "thanks"; // 値段を決める／お気持ち（買う人が自由に決める）
 export type PayMethod = "any" | "paypay" | "cash";
 
 export const PAY_METHOD_LABELS: Record<PayMethod, string> = {
@@ -27,7 +26,6 @@ export type Listing = {
   category: string | null;
   condition: string;
   price: number;
-  price_type: PriceType;
   pay_method: PayMethod;
   meet_place: string;
   description: string | null;
@@ -37,7 +35,7 @@ export type Listing = {
 };
 
 const COLUMNS =
-  "id, seller_id, title, author, isbn, course, professor, category, condition, price, price_type, pay_method, meet_place, description, status, created_at";
+  "id, seller_id, title, author, isbn, course, professor, category, condition, price, pay_method, meet_place, description, status, created_at";
 
 // 今ログインしている人のID（ログインしていなければ null）
 // cache で包むと、1回の表示の中で何度呼んでも確認は1回だけで済む（速くなる）
@@ -53,18 +51,16 @@ export type ListOptions = {
   sort?: "new" | "cheap";
   openOnly?: boolean; // 販売中のみ
   freeOnly?: boolean; // 無料のみ
-  thanksOnly?: boolean; // お気持ちのみ
 };
 
 // 一覧と検索。q は書名・著者・授業名・先生名のどれかに含まれていればヒット
-export async function listListings({ q, category, sort = "new", openOnly, freeOnly, thanksOnly }: ListOptions) {
+export async function listListings({ q, category, sort = "new", openOnly, freeOnly }: ListOptions) {
   const supabase = await createClient();
   let query = supabase.from("listings").select(COLUMNS).neq("status", "hidden");
 
   if (category) query = query.eq("category", category);
   if (openOnly) query = query.eq("status", "open");
-  if (freeOnly) query = query.eq("price_type", "fixed").eq("price", 0);
-  if (thanksOnly) query = query.eq("price_type", "thanks");
+  if (freeOnly) query = query.eq("price", 0);
 
   // 検索ワードから、検索の書き方を壊す記号を取り除く
   const word = (q ?? "").replace(/[,()%*\\]/g, " ").trim();
@@ -112,14 +108,9 @@ export async function listMyListings(userId: string) {
 
 const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
 
-// 値段の表示。お気持ちなら金額は出さず「お気持ち」とだけ出す
-export function formatPrice(price: number, priceType: PriceType = "fixed") {
-  if (priceType === "thanks") return "お気持ち";
+export function formatPrice(price: number) {
   return price === 0 ? "無料" : yen(price);
 }
-
-// お気持ちのとき、買う人にだけ見せる「例え」。数字は出さない（値段っぽくならないように）
-export const THANKS_EXAMPLE = "例えば「ジュース1本分」「お昼1回分」など。お金の代わりにお菓子でもOK。";
 
 // 「12分前」のような表示
 export function timeAgo(iso: string) {

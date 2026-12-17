@@ -52,7 +52,7 @@ async function TradeList() {
                     </div>
                     <p className="mt-0.5 truncate text-sm font-medium">
                       {t.listing?.title ?? "（取り消された出品）"}
-                      {t.listing && `（${formatPrice(t.listing.price, t.listing.price_type)}）`}
+                      {t.listing && `（${formatPrice(t.listing.price)}）`}
                     </p>
                     <p className={`truncate text-sm ${needsMe ? "font-bold" : "text-zinc-500"}`}>
                       {t.lastMessage ? t.lastMessage.body : `相手：${other}`}

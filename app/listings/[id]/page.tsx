@@ -68,13 +68,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             )}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <p
-              className={`text-3xl font-black ${
-                l.price_type === "thanks" ? "text-brand-700 dark:text-brand-400" : l.price === 0 ? "text-accent-500" : ""
-              }`}
-            >
-              {formatPrice(l.price, l.price_type)}
-            </p>
+            <p className={`text-3xl font-black ${l.price === 0 ? "text-accent-500" : ""}`}>{formatPrice(l.price)}</p>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusPill.cls}`}>{statusPill.text}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
@@ -86,7 +80,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             <span className="px-1 py-1 text-zinc-500">{timeAgo(l.created_at)}に出品</span>
           </div>
 
-          <PaymentSummary price={l.price} priceType={l.price_type} payMethod={l.pay_method} />
+          <PaymentSummary price={l.price} payMethod={l.pay_method} />
 
           <WantButton
             listingId={l.id}

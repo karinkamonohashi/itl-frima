@@ -11,7 +11,6 @@ const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語�
 const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"];
 const PRICE_MODES = [
   { value: "fixed", label: "値段を決める", note: "いくらで譲るか決める" },
-  { value: "thanks", label: "お気持ち", note: "買う人が金額を決める" },
   { value: "free", label: "無料", note: "タダで譲る" },
 ] as const;
 const PAY_METHODS = [
@@ -24,7 +23,7 @@ const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.
 export default function SellPage() {
   const [state, formAction, pending] = useActionState<SellState, FormData>(createListing, {});
   const [title, setTitle] = useState("");
-  const [mode, setMode] = useState<"fixed" | "thanks" | "free">("fixed");
+  const [mode, setMode] = useState<"fixed" | "free">("fixed");
   const [place, setPlace] = useState(MEET_PLACES[0]);
 
   return (
@@ -95,7 +94,7 @@ export default function SellPage() {
             値段の決め方 <span className="text-red-600">*</span>
           </legend>
           <input type="hidden" name="mode" value={mode} />
-          <div className="mt-2 grid grid-cols-3 gap-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {PRICE_MODES.map((m) => (
               <button
                 type="button"
@@ -122,13 +121,6 @@ export default function SellPage() {
                 <input name="price" type="number" min={10} max={100000} step={10} required className={`${input} mt-0`} placeholder="500" />
               </div>
             </label>
-          )}
-          {mode === "thanks" && (
-            <p className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-xs leading-relaxed text-zinc-700 dark:bg-brand-950/50 dark:text-zinc-300">
-              金額は入れなくて大丈夫。買う人が、受け取るときにお礼の気持ちで払う金額を決めます。
-              <br />
-              学生同士で値段をつけにくいときに。
-            </p>
           )}
         </fieldset>
 

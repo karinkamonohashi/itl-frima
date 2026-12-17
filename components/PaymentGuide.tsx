@@ -1,8 +1,8 @@
-import { PAY_METHOD_LABELS, THANKS_EXAMPLE, type PayMethod, type PriceType } from "@/lib/listings";
+import { PAY_METHOD_LABELS, type PayMethod } from "@/lib/listings";
 
-type Props = { price: number; priceType: PriceType; payMethod: PayMethod };
+type Props = { price: number; payMethod: PayMethod };
 
-const isFree = ({ price, priceType }: Props) => priceType === "fixed" && price === 0;
+const isFree = ({ price }: Props) => price === 0;
 const usesPayPay = (m: PayMethod) => m !== "cash";
 
 // 商品ページ用：払い方のまとめ（小さめ）
@@ -12,13 +12,7 @@ export function PaymentSummary(p: Props) {
   }
   return (
     <Box title={`支払い：${PAY_METHOD_LABELS[p.payMethod]}（会ったときにその場で）`}>
-      {p.priceType === "thanks" ? (
-        <>
-          <strong>金額は自由です。</strong>受け取るときに、お礼の気持ちで払ってください。
-        </>
-      ) : (
-        <>本を見て確かめてから、その場で払えます。前払いは要りません。</>
-      )}
+      本を見て確かめてから、その場で払えます。前払いは要りません。
     </Box>
   );
 }
@@ -29,13 +23,6 @@ export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) 
   const steps: string[] = ["会ったら、まず本の状態をいっしょに確かめる"];
 
   if (!free) {
-    if (p.priceType === "thanks") {
-      steps.push(
-        iAmBuyer
-          ? `払う金額はあなたが決めます。${THANKS_EXAMPLE}`
-          : "金額は相手が決めます。受け取ったら、ひとことお礼を伝えよう",
-      );
-    }
     if (usesPayPay(p.payMethod)) {
       steps.push(
         iAmBuyer

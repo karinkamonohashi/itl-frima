@@ -28,11 +28,11 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
   const category = text(form, "category", 20);
   if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: "分野の選び方が正しくありません。" };
 
-  // 値段の決め方：fixed（値段を決める）／thanks（お気持ち）／free（無料）
+  // 値段の決め方：fixed（値段を決める）／free（無料）
   const mode = String(form.get("mode") ?? "fixed");
-  if (!["fixed", "thanks", "free"].includes(mode)) return { error: "値段の決め方を選んでください。" };
+  if (!["fixed", "free"].includes(mode)) return { error: "値段の決め方を選んでください。" };
   const rawPrice = String(form.get("price") ?? "").trim();
-  // お気持ち・無料は金額を持たない（0）。値段を決めるときだけ入力を使う
+  // 無料は 0。値段を決めるときだけ入力を使う
   const price = mode === "fixed" ? Number(rawPrice) : 0;
   if (!Number.isInteger(price) || price < 0 || price > 100000) {
     return { error: "金額は 0〜100,000 円の整数で入力してください。" };
@@ -59,7 +59,6 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
       category,
       condition,
       price,
-      price_type: mode === "thanks" ? "thanks" : "fixed",
       pay_method: payMethod,
       meet_place: meetPlace,
       description: text(form, "description", 1000),
