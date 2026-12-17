@@ -6,6 +6,8 @@ import type { Message } from "@/lib/trades";
 import FloorMap from "@/components/FloorMap";
 import PlaceSender from "./PlaceSender";
 import Lightbox from "@/components/Lightbox";
+import { useLang } from "@/components/LangProvider";
+import { dict, messageText } from "@/lib/i18n";
 
 // 取引のチャット。新しいメッセージは Supabase Realtime で即座に届く
 export default function Chat({
@@ -27,6 +29,9 @@ export default function Chat({
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [bigPlace, setBigPlace] = useState<Message | null>(null); // 押して大きく見ている地図
+  const lang = useLang();
+  const t = dict(lang);
+  const locale = lang === "en" ? "en-US" : "ja-JP";
   const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -92,7 +97,7 @@ export default function Chat({
       .single();
     setSending(false);
     if (error) {
-      setError("送れませんでした。もう一度お試しください。");
+      setError(t.common.sendFailed);
       return;
     }
     setText("");
@@ -106,9 +111,7 @@ export default function Chat({
       <div className="space-y-2">
         {messages.length === 0 && (
           <p className="py-4 text-center text-sm text-zinc-500">
-            {canSend
-              ? "受け渡しの日時と場所を決めましょう。"
-              : "承認されるとチャットできます。"}
+            {canSend ? t.chat.emptyAccepted : t.chat.emptyRequested}
           </p>
         )}
         {messages.map((m) => {
@@ -120,7 +123,7 @@ export default function Chat({
                 className="mx-auto max-w-[90%] py-1 text-center text-xs leading-relaxed text-zinc-500"
               >
                 <span className="inline-block rounded-2xl bg-zinc-100 px-3 py-1 dark:bg-zinc-900">
-                  {m.body}
+                  {messageText(m, lang)}
                 </span>
               </p>
             );
@@ -134,16 +137,16 @@ export default function Chat({
                   <button
                     type="button"
                     onClick={() => setBigPlace(m)}
-                    aria-label="地図を大きく見る"
+                    aria-label={t.chat.viewMap}
                     className="relative block w-full bg-zinc-100 p-1.5 dark:bg-zinc-900"
                   >
                     <FloorMap pin={{ x: m.pin_x, y: m.pin_y }} small />
-                    <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-1.5 py-0.5 text-xs text-white">🔍 拡大</span>
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-1.5 py-0.5 text-xs text-white">{t.common.zoom}</span>
                   </button>
                   <div className={`px-3 py-1.5 text-sm ${mine ? "bg-brand-700 text-white dark:bg-brand-600" : "bg-zinc-100 dark:bg-zinc-800"}`}>
-                    {m.body}
+                    {messageText(m, lang)}
                     <div className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100 dark:text-white" : "text-zinc-500"}`}>
-                      1階・{new Date(m.created_at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
+                      {t.chat.floor1}{t.card.sep}{new Date(m.created_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
                     </div>
                   </div>
                 </div>
@@ -162,11 +165,11 @@ export default function Chat({
                     : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
                 }`}
               >
-                {m.body}
+                {messageText(m, lang)}
                 <div
                   className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100 dark:text-white" : "text-zinc-500"}`}
                 >
-                  {new Date(m.created_at).toLocaleTimeString("ja-JP", {
+                  {new Date(m.created_at).toLocaleTimeString(locale, {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
@@ -187,7 +190,7 @@ export default function Chat({
               onClick={() => setPlacing(true)}
               className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-rose-300 px-3 text-xs font-semibold text-rose-700 dark:border-rose-800 dark:text-rose-300"
             >
-              📍 地図で場所を送る
+              {t.chat.sendPlace}
             </button>
             {suggestions.map((s) => (
               <button
@@ -206,14 +209,14 @@ export default function Chat({
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={1000}
-              placeholder="メッセージ"
+              placeholder={t.chat.placeholder}
               className="h-10 min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 text-base dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
               disabled={sending || !text.trim()}
               className="h-10 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
             >
-              送信
+              {t.common.send}
             </button>
           </form>
         </div>
@@ -222,11 +225,11 @@ export default function Chat({
         <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
       )}
       {bigPlace && bigPlace.pin_x != null && bigPlace.pin_y != null && (
-        <Lightbox label="待ち合わせ場所の地図" onClose={() => setBigPlace(null)}>
+        <Lightbox label={t.chat.mapTitle} onClose={() => setBigPlace(null)}>
           <div className="w-full max-w-md rounded-xl bg-zinc-100 p-2 dark:bg-zinc-900">
             <FloorMap pin={{ x: bigPlace.pin_x, y: bigPlace.pin_y }} large />
           </div>
-          <p className="mt-3 text-center text-sm text-white">{bigPlace.body}（市ヶ谷田町キャンパス 1階）</p>
+          <p className="mt-3 text-center text-sm text-white">{messageText(bigPlace, lang)}{t.chat.campus}</p>
         </Lightbox>
       )}
       {placing && (

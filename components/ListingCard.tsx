@@ -2,13 +2,14 @@ import Link from "next/link";
 import BookCover from "./BookCover";
 import LikeButton from "./LikeButton";
 import { coverColor, isNew, type Listing } from "@/lib/listings";
+import { getT } from "@/lib/i18n-server";
 
 // 一覧の1冊ぶん。表紙の上に「値段」「NEW／取引中」「ハート」をのせる。
 // liked を渡さなければハートは出さない（自分の出品一覧など）
 // likeCount はいいねの数。liked がない（ハートを押せない）ときは、数だけ表示する
-export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; liked?: boolean; likeCount?: number }) {
-  const ribbon =
-    l.status === "sold" ? "SOLD" : l.status === "reserved" ? "取引中" : l.status === "hidden" ? "非公開" : null;
+export default async function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; liked?: boolean; likeCount?: number }) {
+  const t = await getT();
+  const ribbon = l.status === "open" ? null : t.labels.status[l.status];
   const href = `/listings/${l.id}`;
   return (
     <div className="group">
@@ -24,7 +25,7 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
           }`}
         >
           {l.price === 0 ? (
-            <span className="text-xs">無料</span>
+            <span className="text-xs">{t.common.free}</span>
           ) : (
             <>
               <span className="text-xs">¥</span>
@@ -56,7 +57,7 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
                 <path d="M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z" />
               </svg>
               <span className="tabular-nums">{likeCount}</span>
-              <span className="sr-only">人がいいね</span>
+              <span className="sr-only">{t.card.likedBy}</span>
             </span>
           )
         )}
@@ -65,12 +66,12 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
         {/* 授業名で探す人が多いので、授業名を大きく・教科書名を小さく */}
         <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug group-hover:underline">
           {l.book_role === "required" && (
-            <span className="mr-1 inline-block rounded bg-brand-100 px-1 align-[1px] text-xs font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">指定</span>
+            <span className="mr-1 inline-block rounded bg-brand-100 px-1 align-[1px] text-xs font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">{t.card.required}</span>
           )}
           {l.course ?? l.title}
         </p>
         <p className="truncate text-xs text-zinc-500">
-          {l.course ? [l.title, l.professor].filter(Boolean).join("・") : l.professor ?? ""}
+          {l.course ? [l.title, l.professor].filter(Boolean).join(t.card.sep) : l.professor ?? ""}
         </p>
       </Link>
     </div>

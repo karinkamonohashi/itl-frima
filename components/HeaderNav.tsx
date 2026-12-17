@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "./LangProvider";
 
 // パソコン（横幅が広い画面）のときだけ、ヘッダーに出すメニュー。
 // スマホでは下のメニュー（BottomNav）を使うので隠す。
 const LINKS = [
-  { href: "/likes", label: "いいね" },
-  { href: "/trades", label: "やりとり" },
-  { href: "/mypage", label: "マイページ" },
-];
+  { href: "/likes", key: "likes" },
+  { href: "/trades", key: "trades" },
+  { href: "/mypage", key: "mypage" },
+] as const;
 
 export default function HeaderNav({ tradeBadge = 0 }: { tradeBadge?: number }) {
   return <HeaderNavView pathname={usePathname()} tradeBadge={tradeBadge} />;
 }
 
 export function HeaderNavView({ pathname, tradeBadge = 0 }: { pathname: string; tradeBadge?: number }) {
+  const t = useT();
   return (
-    <nav className="hidden items-center gap-1 md:flex" aria-label="メインメニュー">
+    <nav className="hidden items-center gap-1 md:flex" aria-label={t.nav.mainMenu}>
       {LINKS.map((l) => {
         const active = pathname.startsWith(l.href);
         const badge = l.href === "/trades" ? tradeBadge : 0;
@@ -30,11 +32,11 @@ export function HeaderNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
               active ? "font-bold text-brand-700 dark:text-brand-400" : "text-zinc-600 dark:text-zinc-300"
             }`}
           >
-            {l.label}
+            {t.nav[l.key]}
             {badge > 0 && (
               <span className="ml-1 inline-block min-w-4 rounded-full bg-rose-500 px-1 text-center text-[10px] font-bold leading-4 text-white">
                 {badge > 9 ? "9+" : badge}
-                <span className="sr-only">件の対応待ち</span>
+                <span className="sr-only">{t.nav.waiting}</span>
               </span>
             )}
           </Link>
@@ -47,7 +49,7 @@ export function HeaderNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
           <path d="M12 5v14M5 12h14" />
         </svg>
-        出品する
+        {t.nav.sellLong}
       </Link>
     </nav>
   );

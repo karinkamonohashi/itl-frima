@@ -1,6 +1,7 @@
 "use client";
 
 import { AREAS, MAP_H, MAP_W, OPEN_LABELS, OUTLINE, ROUND_ROOM } from "@/lib/floor-map";
+import { useLang, useT } from "./LangProvider";
 
 export type Pin = { x: number; y: number };
 
@@ -17,6 +18,8 @@ export default function FloorMap({
   small?: boolean; // チャットの中の小さい表示
   large?: boolean; // 拡大表示（画面の高さに合わせる）
 }) {
+  const t = useT();
+  const en = useLang() === "en";
   function pick(e: React.MouseEvent<SVGSVGElement>) {
     if (!onPick) return;
     // 画面上の押した位置 → マップの座標に変える
@@ -37,7 +40,7 @@ export default function FloorMap({
       onClick={pick}
       className={`mx-auto block w-full ${small ? "" : large ? "max-h-[78dvh]" : "max-w-[300px]"} ${onPick ? "cursor-crosshair touch-manipulation" : ""}`}
       role="img"
-      aria-label={pin ? "1階マップ（📍 の印が待ち合わせ場所）" : "1階マップ"}
+      aria-label={pin ? t.place.mapLabelPin : t.place.mapLabel}
     >
       {/* 建物の床 */}
       <polygon points={OUTLINE} className="fill-white stroke-zinc-400 dark:fill-zinc-950 dark:stroke-zinc-600" strokeWidth={0.6} />
@@ -63,10 +66,10 @@ export default function FloorMap({
               y={a.small ? a.y + a.h / 2 : a.y + Math.min(a.h / 2, 9)}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="fill-zinc-500 dark:fill-zinc-400"
+              className="fill-zinc-600 dark:fill-zinc-300"
               style={{ fontSize: a.small ? 1.9 : small ? 4.2 : 3 }}
             >
-              {a.name}
+              {en ? a.en : a.name}
             </text>
           )}
         </g>
@@ -75,15 +78,15 @@ export default function FloorMap({
 
       {/* 開けた場所の名前 */}
       {OPEN_LABELS.map((l) => (
-        <text key={l.name} x={l.x} y={l.y} className="fill-zinc-400 dark:fill-zinc-500" style={{ fontSize: small ? 4 : 3.2 }}>
-          {small ? l.name.replace("コミュニケーション", "コミュニケ…") : l.name}
+        <text key={l.name} x={l.x} y={l.y} className="fill-zinc-500" style={{ fontSize: small ? 4 : 3.2 }}>
+          {en ? (small ? l.enShort : l.en) : small ? l.short : l.name}
         </text>
       ))}
 
       {/* 正面入口 */}
       <rect x={43} y={167.5} width={15} height={3} className="fill-brand-600/30" />
       <text x={50.5} y={166} textAnchor="middle" className="fill-zinc-500" style={{ fontSize: small ? 3.6 : 2.4 }}>
-        正面入口
+        {t.place.entrance}
       </text>
 
       {/* 待ち合わせのピン */}

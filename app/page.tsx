@@ -5,6 +5,7 @@ import ListingCard from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
 import { CATEGORIES, getCurrentUserId, listListings } from "@/lib/listings";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
+import { getT } from "@/lib/i18n-server";
 
 // 検索・絞り込み・並び替えは、ぜんぶ URL（?q=...&f=...&sort=...）に入れる。
 // こうすると「戻る」ボタンや、URL を友達に送るだけで同じ画面を再現できる。
@@ -62,7 +63,7 @@ function Toggle({ href, on, children }: { href: string; on: boolean; children: R
 }
 
 async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const userId = await getCurrentUserId();
+  const [userId, t] = await Promise.all([getCurrentUserId(), getT()]);
   if (!userId) return <LoginPrompt />;
 
   const sp = await searchParams;
@@ -89,7 +90,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     console.error("listListings failed", e);
     return (
       <p className="mt-8 rounded-xl bg-red-100 p-6 text-center text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
-        教科書の一覧を読み込めませんでした。データベースの準備（docs/SETUP_DATABASE.md）が済んでいるか確認してください。
+        {t.home.loadFailed}
       </p>
     );
   }
@@ -121,19 +122,19 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             name="q"
             defaultValue={cur.q}
             enterKeyHint="search"
-            placeholder="授業名・教科書名・先生名でさがす"
-            aria-label="教科書をさがす"
+            placeholder={t.home.searchPlaceholder}
+            aria-label={t.home.searchLabel}
             className="h-11 w-full rounded-full bg-zinc-100 pl-11 pr-4 text-base outline-none focus:ring-2 focus:ring-brand-500 dark:bg-zinc-900"
           />
         </form>
 
         <div className="no-scrollbar -mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4">
           <Chip href={hrefFor(cur, { f: "" })} active={!cur.f}>
-            すべて
+            {t.home.all}
           </Chip>
           {CATEGORIES.map((c) => (
             <Chip key={c} href={hrefFor(cur, { f: c })} active={cur.f === c}>
-              {c}
+              {t.labels.categories[c] ?? c}
             </Chip>
           ))}
         </div>
@@ -141,31 +142,25 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
       <div className="mb-3 mt-4 flex items-center justify-between gap-2">
         <h2 className="shrink-0 text-[17px] font-bold md:text-2xl">
-          {filtered ? (
-            <>
-              検索結果 <span className="text-brand-700 dark:text-brand-400">{items.length}</span>件
-            </>
-          ) : (
-            "新着の教科書"
-          )}
+          {filtered ? t.home.results(items.length) : t.home.newest}
         </h2>
         <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
           <Toggle href={hrefFor(cur, { open: !cur.open })} on={cur.open}>
-            販売中のみ
+            {t.home.openOnly}
           </Toggle>
           <Toggle href={hrefFor(cur, { free: !cur.free })} on={cur.free}>
-            無料のみ
+            {t.home.freeOnly}
           </Toggle>
           <Link
             href={hrefFor(cur, { sort: cur.sort === "new" ? "cheap" : "new" })}
             scroll={false}
             className="flex shrink-0 items-center gap-0.5 rounded-md px-2 py-1 text-xs font-bold text-zinc-600 dark:text-zinc-300"
-            aria-label="並び替えを切り替える"
+            aria-label={t.home.sortLabel}
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
               <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
             </svg>
-            {cur.sort === "new" ? "新着順" : "安い順"}
+            {cur.sort === "new" ? t.home.sortNew : t.home.sortCheap}
           </Link>
         </div>
       </div>
@@ -174,16 +169,16 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         <div className="rounded-xl bg-surface p-6 text-center text-sm text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
           {filtered ? (
             <>
-              <p>該当する教科書が見つかりませんでした。授業名や先生名でもお試しください。</p>
+              <p>{t.home.noMatch}</p>
               <Link href="/" className="mt-3 inline-block font-bold text-brand-700 underline dark:text-brand-400">
-                条件をリセット
+                {t.home.reset}
               </Link>
             </>
           ) : (
             <>
-              <p>まだ出品がありません。</p>
+              <p>{t.home.empty}</p>
               <Link href="/sell" className="mt-3 inline-block font-bold text-brand-700 underline dark:text-brand-400">
-                最初の1冊を出品する
+                {t.home.sellFirst}
               </Link>
             </>
           )}

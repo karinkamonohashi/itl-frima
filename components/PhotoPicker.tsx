@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_PHOTOS, PHOTO_BUCKET, photoUrl } from "@/lib/photos";
+import { useT } from "./LangProvider";
 
 // saved = 前に保存した写真（編集のとき）。外しても、保存するまでは置き場から消さない
 type Item = { key: string; preview: string; path?: string; failed?: boolean; saved?: boolean };
@@ -36,6 +37,7 @@ export default function PhotoPicker({
     initial.map((path) => ({ key: path, preview: photoUrl(path), path, saved: true })),
   );
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const busy = items.some((i) => !i.path && !i.failed);
@@ -46,13 +48,13 @@ export default function PhotoPicker({
     setError(null);
     const room = MAX_PHOTOS - items.filter((i) => !i.failed).length;
     const picked = Array.from(files).slice(0, room);
-    if (files.length > room) setError(`写真は${MAX_PHOTOS}枚までです。`);
+    if (files.length > room) setError(t.photos.max(MAX_PHOTOS));
 
     const supabase = createClient();
     const { data } = await supabase.auth.getSession();
     const uid = data.session?.user.id;
     if (!uid) {
-      setError("写真を送るにはログインしてください。");
+      setError(t.photos.login);
       return;
     }
 
@@ -69,7 +71,7 @@ export default function PhotoPicker({
           setItems((prev) => prev.map((i) => (i.key === key ? { ...i, path } : i)));
         } catch (e) {
           console.error("photo upload failed", e);
-          setError("アップロードできなかった写真があります。別の写真をお試しください。");
+          setError(t.photos.uploadFailed);
           setItems((prev) => prev.map((i) => (i.key === key ? { ...i, failed: true } : i)));
         }
       }),
@@ -99,25 +101,25 @@ export default function PhotoPicker({
         {shown.map((item, idx) => (
           <div key={item.key} className="relative aspect-[3/4] overflow-hidden rounded-md bg-zinc-200 dark:bg-zinc-800">
             {/* eslint-disable-next-line @next/next/no-img-element -- 手元のプレビュー画像 */}
-            <img src={item.preview} alt={`写真${idx + 1}`} className={`h-full w-full object-cover ${item.path ? "" : "opacity-50"}`} />
+            <img src={item.preview} alt={t.photos.alt(idx + 1)} className={`h-full w-full object-cover ${item.path ? "" : "opacity-50"}`} />
             {!item.path && (
-              <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">送信中…</span>
+              <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">{t.common.sending}</span>
             )}
             {idx === 0 ? (
-              <span className="absolute bottom-0 left-0 right-0 bg-brand-700/90 py-0.5 text-center text-xs font-bold text-white">表紙</span>
+              <span className="absolute bottom-0 left-0 right-0 bg-brand-700/90 py-0.5 text-center text-xs font-bold text-white">{t.photos.cover}</span>
             ) : (
               <button
                 type="button"
                 onClick={() => makeCover(item)}
                 className="absolute bottom-0 left-0 right-0 bg-black/60 py-0.5 text-center text-xs text-white"
               >
-                表紙にする
+                {t.photos.makeCover}
               </button>
             )}
             <button
               type="button"
               onClick={() => remove(item)}
-              aria-label="この写真を外す"
+              aria-label={t.photos.remove}
               className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-sm text-white"
             >
               ×
@@ -131,7 +133,7 @@ export default function PhotoPicker({
             className="flex aspect-[3/4] flex-col items-center justify-center rounded-md border-2 border-dashed border-zinc-300 text-xs text-zinc-500 dark:border-zinc-700"
           >
             <span className="text-2xl leading-none">＋</span>
-            写真
+            {t.photos.add}
           </button>
         )}
       </div>
@@ -147,7 +149,7 @@ export default function PhotoPicker({
         }}
       />
       <p className="mt-1.5 text-xs text-zinc-500">
-        最大{MAX_PHOTOS}枚まで。1枚目が表紙になります（写真なしでも出品できます）。書き込みのあるページも載せると、相手が判断しやすくなります。
+        {t.photos.hint(MAX_PHOTOS)}
       </p>
       {error && <p className="mt-1 text-xs text-red-700 dark:text-red-400">{error}</p>}
     </div>

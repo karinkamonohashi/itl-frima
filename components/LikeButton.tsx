@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/LangProvider";
 
 // ハートのボタン。押したらすぐ見た目を変え（楽観的更新）、裏で DB に保存する。
 // 失敗したら元に戻す。
@@ -20,6 +21,7 @@ export default function LikeButton({
   const [count, setCount] = useState(initialCount);
   const [, start] = useTransition();
   const [failed, setFailed] = useState(false);
+  const t = useT();
 
   const toggle = (e: React.MouseEvent) => {
     e.preventDefault(); // カードのリンクに反応しないように
@@ -62,7 +64,7 @@ export default function LikeButton({
         type="button"
         onClick={toggle}
         aria-pressed={liked}
-        aria-label={liked ? "いいねを取り消す" : "いいねする"}
+        aria-label={liked ? t.like.remove : t.like.add}
         // 表紙の上に乗るので、値段と同じ黒っぽい丸に。自分が押したら赤、押してなければ白
         className={`flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-full bg-black/60 px-2 backdrop-blur-sm transition active:scale-90 ${
           liked ? "text-rose-300" : "text-white"
@@ -86,7 +88,7 @@ export default function LikeButton({
       }`}
     >
       {heart}
-      {failed ? "失敗しました" : `いいね${count > 0 ? ` ${count}` : ""}`}
+      {failed ? t.like.failed : t.like.label(count)}
     </button>
   );
 }

@@ -1,5 +1,6 @@
 // 取引（「欲しい！」リクエスト）とチャットのデータを DB から読む関数
 import { cache } from "react";
+import type { Dict } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import type { PayMethod } from "@/lib/listings";
 
@@ -109,23 +110,24 @@ export async function listTradesForListing(listingId: string) {
 }
 
 // 立場（買い手か売り手か）によって変わる、状態の説明
-export function statusLabel(t: Pick<Trade, "status" | "buyer_done" | "seller_done">, iAmBuyer: boolean) {
+export function statusLabel(t: Pick<Trade, "status" | "buyer_done" | "seller_done">, iAmBuyer: boolean, d: Dict) {
+  const s = d.trades.stage;
   switch (t.status) {
     case "requested":
-      return iAmBuyer ? "承認待ち" : "リクエストが届いています";
+      return iAmBuyer ? s.requestedBuyer : s.requestedSeller;
     case "accepted": {
       const myDone = iAmBuyer ? t.buyer_done : t.seller_done;
       const theirDone = iAmBuyer ? t.seller_done : t.buyer_done;
-      if (myDone) return "相手の受け渡し確認待ち";
-      if (theirDone) return "受け渡し済みを押してください";
-      return "取引中";
+      if (myDone) return s.waitingOther;
+      if (theirDone) return s.pressDone;
+      return s.accepted;
     }
     case "completed":
-      return "取引完了";
+      return s.completed;
     case "declined":
-      return iAmBuyer ? "見送られました" : "お断りしました";
+      return iAmBuyer ? s.declinedBuyer : s.declinedSeller;
     case "cancelled":
-      return "中止されました";
+      return s.cancelled;
   }
 }
 
