@@ -14,7 +14,7 @@ const STEPS = {
   receive: [
     "チャットに届いたリンクをタップ",
     "PayPay アプリが開くので「受け取る」をタップ",
-    "リンクには期限があるので、届いたら早めに受け取ろう",
+    "リンクには有効期限があります。届いたら早めに受け取ってください",
   ],
 } as const;
 
@@ -46,7 +46,7 @@ export default function PayPayHint({ side, children, className = "" }: Props) {
             </li>
           ))}
           {side === "send" && (
-            <li className="pt-1 text-[11px] text-zinc-500">相手の PayPay ID や電話番号は知らなくて大丈夫です。</li>
+            <li className="pt-1 text-[11px] text-zinc-500">※ 相手の PayPay ID や電話番号を知らなくても送金できます。</li>
           )}
         </ol>
       )}

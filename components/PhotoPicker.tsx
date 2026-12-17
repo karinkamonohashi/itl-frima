@@ -69,7 +69,7 @@ export default function PhotoPicker({
           setItems((prev) => prev.map((i) => (i.key === key ? { ...i, path } : i)));
         } catch (e) {
           console.error("photo upload failed", e);
-          setError("送れなかった写真があります。別の写真で試してください。");
+          setError("アップロードできなかった写真があります。別の写真をお試しください。");
           setItems((prev) => prev.map((i) => (i.key === key ? { ...i, failed: true } : i)));
         }
       }),
@@ -147,7 +147,7 @@ export default function PhotoPicker({
         }}
       />
       <p className="mt-1.5 text-xs text-zinc-500">
-        最大{MAX_PHOTOS}枚。1枚目が表紙になります（なくても出品できます）。書き込みのページを撮っておくと親切です。
+        最大{MAX_PHOTOS}枚まで。1枚目が表紙になります（写真なしでも出品できます）。書き込みのあるページも載せると、相手が判断しやすくなります。
       </p>
       {error && <p className="mt-1 text-xs text-red-700 dark:text-red-400">{error}</p>}
     </div>

@@ -174,7 +174,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         <div className="rounded-xl bg-surface p-6 text-center text-sm text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
           {filtered ? (
             <>
-              <p>見つかりませんでした。授業名や先生名でも試してみてください。</p>
+              <p>該当する教科書が見つかりませんでした。授業名や先生名でもお試しください。</p>
               <Link href="/" className="mt-3 inline-block font-bold text-brand-700 underline dark:text-brand-400">
                 条件をリセット
               </Link>

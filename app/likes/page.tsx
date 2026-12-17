@@ -31,7 +31,7 @@ async function Likes() {
         <p className="text-3xl text-rose-400" aria-hidden>
           ♡
         </p>
-        <p className="mt-2">気になる教科書のハートを押すと、ここに集まります。</p>
+        <p className="mt-2">気になる教科書の ♡ を押すと、ここに表示されます。</p>
         <Link href="/" className="mt-4 inline-block font-bold text-brand-700 underline dark:text-brand-400">
           教科書をさがす
         </Link>

@@ -14,7 +14,7 @@ export default function LoginPrompt({ message = "教科書を見るには、大�
       </Link>
       <p className="mt-4 text-xs">
         <Link href="/guide" className="text-brand-700 underline dark:text-brand-400">
-          はじめての人へ：使い方を見る
+          はじめての方へ：使い方を見る
         </Link>
       </p>
     </div>

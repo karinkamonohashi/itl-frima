@@ -13,9 +13,9 @@ const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
 
 // チャットに入るひとこと（DB の send_thanks が入れる文と同じ。supabase/migrations/0008）
 function chatText(amount: number) {
-  if (amount === 0) return "🙏 ゆずってくれて、ありがとうございました！とても助かります。";
+  if (amount === 0) return "🙏 お譲りいただき、ありがとうございました。大切に使わせていただきます。";
   const label = amount === 150 ? "ジュース代" : amount === 500 ? "お昼代" : "お礼";
-  return `🎁 ゆずってくれてありがとうございます！${label}（${yen(amount)}）を PayPay で送ります。`;
+  return `🎁 お譲りいただき、ありがとうございます。お礼に${label}（${yen(amount)}）を PayPay でお送りします。`;
 }
 
 // 無料の本の取引で出す「お礼」の欄。
@@ -55,7 +55,7 @@ export default function ThanksBox({
           <p className="text-sm font-bold">🙏 「ありがとう」が届きました</p>
         ) : (
           <>
-            <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）を PayPay で送ってくれるそうです</p>
+            <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）が PayPay で届く予定です</p>
             <PayPayHint side="receive" className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
               チャットに届いた PayPay のリンクから受け取れます。
             </PayPayHint>
@@ -70,12 +70,12 @@ export default function ThanksBox({
     return (
       <div className={box}>
         {sent === 0 ? (
-          <p className="text-sm font-bold">🙏 ありがとうを伝えました</p>
+          <p className="text-sm font-bold">🙏 お礼のメッセージを送信しました</p>
         ) : (
           <>
-            <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）を伝えました。PayPay で送ろう</p>
+            <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）をお伝えしました。PayPay で送金してください</p>
             <PayPayHint side="send" className="mt-1 text-xs text-zinc-700 dark:text-zinc-300">
-              PayPay の「送る」でリンクを作って、下のチャットに貼ってね。
+              PayPay の「送る」でリンクを作成し、下のチャットに貼り付けてください。
             </PayPayHint>
           </>
         )}
@@ -88,11 +88,11 @@ export default function ThanksBox({
     return (
       <div className={box}>
         <p className="text-sm font-bold">
-          {confirming === 0 ? "ありがとうを伝えますか？" : `お礼（${yen(confirming)}）を伝えますか？`}
+          {confirming === 0 ? "お礼のメッセージを送信しますか？" : `お礼（${yen(confirming)}）をお伝えしますか？`}
         </p>
-        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">チャットに、あなたの名前でこう送られます：</p>
+        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">次のメッセージが、あなたの名前でチャットに送信されます。</p>
         <p className="mt-1 rounded-lg bg-surface px-3 py-2 text-sm ring-1 ring-zinc-200 dark:ring-zinc-800">{chatText(confirming)}</p>
-        <p className="mt-2 text-xs text-zinc-500">※ 送ったあとは取り消せません。</p>
+        <p className="mt-2 text-xs text-zinc-500">※ 送信後は取り消せません。</p>
         <div className="mt-3 flex gap-2">
           <button
             disabled={pending}
@@ -106,7 +106,7 @@ export default function ThanksBox({
             onClick={() => send(confirming)}
             className="flex-1 rounded-full bg-rose-500 py-2.5 text-sm font-bold text-white disabled:opacity-50"
           >
-            {pending ? "送っています…" : "送る"}
+            {pending ? "送信中…" : "送信する"}
           </button>
         </div>
         {error && <p className="mt-2 text-xs text-red-700 dark:text-red-400">{error}</p>}
@@ -119,7 +119,7 @@ export default function ThanksBox({
     <div className={box}>
       <p className="text-sm font-bold">🎁 お礼を送る（任意）</p>
       <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-        無料でゆずってもらった本です。送らなくても大丈夫。気持ちを伝えたいときだけ、どうぞ。選ぶと、送る前に確認が出ます。
+        無料で譲ってもらった教科書です。お礼は任意です。選ぶと、送信前に確認画面が表示されます。
       </p>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {CHOICES.map((c) => (
@@ -173,7 +173,7 @@ export default function ThanksBox({
         onClick={() => setConfirming(0)}
         className="mt-3 w-full rounded-full border border-zinc-300 py-2 text-sm disabled:opacity-50 dark:border-zinc-700"
       >
-        🙏 ありがとうだけ伝える
+        🙏 お礼のメッセージだけ送る
       </button>
       {error && <p className="mt-2 text-xs text-red-700 dark:text-red-400">{error}</p>}
     </div>

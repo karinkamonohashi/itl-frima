@@ -46,7 +46,7 @@ async function TradeList() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-zinc-100 px-1.5 text-xs dark:bg-zinc-800">{iAmBuyer ? "買う" : "売る"}</span>
+                      <span className="rounded bg-zinc-100 px-1.5 text-xs dark:bg-zinc-800">{iAmBuyer ? "購入" : "出品"}</span>
                       <span className="truncate text-xs font-bold text-brand-700 dark:text-brand-400">{statusLabel(t, iAmBuyer)}</span>
                       <span className="ml-auto shrink-0 text-xs text-zinc-500">{timeAgo(t.lastMessage?.created_at ?? t.updated_at)}</span>
                     </div>
@@ -71,7 +71,7 @@ async function TradeList() {
   if (trades.length === 0) {
     return (
       <p className="mt-6 rounded-lg bg-zinc-100 p-6 text-center text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
-        まだやりとりはありません。欲しい教科書の「欲しい！」を押すと、ここに出ます。
+        まだ取引はありません。教科書の「欲しい！」を押すと、ここに表示されます。
       </p>
     );
   }

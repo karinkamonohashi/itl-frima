@@ -86,7 +86,7 @@ export default function LikeButton({
       }`}
     >
       {heart}
-      {failed ? "失敗…" : `いいね${count > 0 ? ` ${count}` : ""}`}
+      {failed ? "失敗しました" : `いいね${count > 0 ? ` ${count}` : ""}`}
     </button>
   );
 }

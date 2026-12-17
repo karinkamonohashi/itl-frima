@@ -25,10 +25,10 @@ export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) 
       <p className="font-bold">支払い：{PAY_METHOD_LABELS[p.payMethod]}</p>
       {paypay ? (
         <PayPayHint side={iAmBuyer ? "send" : "receive"} className="mt-1 text-zinc-600 dark:text-zinc-400">
-          {iAmBuyer ? "PayPay の「送る」でリンクを作って、下のチャットに貼ってください。" : "チャットに届いた PayPay のリンクから受け取れます。"}
+          {iAmBuyer ? "PayPay の「送る」でリンクを作成し、下のチャットに貼り付けてください。" : "チャットに届いた PayPay のリンクから受け取れます。"}
         </PayPayHint>
       ) : (
-        <p className="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-400">受け渡しのときに現金で。</p>
+        <p className="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-400">受け渡しのときに現金でお支払いください。</p>
       )}
     </div>
   );

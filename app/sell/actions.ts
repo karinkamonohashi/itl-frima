@@ -33,7 +33,7 @@ function readForm(form: FormData, uid: string) {
 
   // 値段の決め方：fixed（値段を決める）／free（無料）
   const mode = String(form.get("mode") ?? "fixed");
-  if (!["fixed", "free"].includes(mode)) return { error: "値段の決め方を選んでください。" } as const;
+  if (!["fixed", "free"].includes(mode)) return { error: "価格の設定を選んでください。" } as const;
   const price = mode === "fixed" ? Number(String(form.get("price") ?? "").trim()) : 0;
   if (!Number.isInteger(price) || price < 0 || price > 100000) {
     return { error: "金額は 0〜100,000 円の整数で入力してください。" } as const;
@@ -41,7 +41,7 @@ function readForm(form: FormData, uid: string) {
   if (mode === "fixed" && price === 0) return { error: "無料で譲るときは「無料」を選んでください。" } as const;
 
   const payMethod = String(form.get("pay_method") ?? "paypay");
-  if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "受け取り方の選び方が正しくありません。" } as const;
+  if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "支払い方法の選び方が正しくありません。" } as const;
 
   // 写真：画面で送っておいたファイルの場所のリスト（JSON）。自分のフォルダのものだけ受け付ける
   let photos: string[] = [];
@@ -95,7 +95,7 @@ export async function updateListing(id: string, _prev: SellState, form: FormData
 
   const { data: before } = await supabase.from("listings").select("seller_id, status, photos").eq("id", id).maybeSingle();
   if (!before || before.seller_id !== uid) return { error: "この出品は編集できません。" };
-  if (!["open", "hidden"].includes(before.status)) return { error: "取引中・取引済みの本は編集できません。" };
+  if (!["open", "hidden"].includes(before.status)) return { error: "取引中・取引済みの教科書は編集できません。" };
 
   const r = readForm(form, uid);
   if ("error" in r) return { error: r.error };

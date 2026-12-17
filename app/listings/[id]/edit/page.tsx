@@ -18,7 +18,7 @@ async function EditForm({ params }: Pick<PageProps<"/listings/[id]/edit">, "para
   if (l.status !== "open" && l.status !== "hidden") {
     return (
       <p className="mt-6 rounded-lg bg-surface p-4 text-sm ring-1 ring-zinc-200 dark:ring-zinc-800">
-        取引中・取引済みの本は編集できません（相手との約束が変わってしまうため）。
+        取引中・取引済みの教科書は編集できません。
       </p>
     );
   }
@@ -62,7 +62,7 @@ async function BackLink({ params }: Pick<PageProps<"/listings/[id]/edit">, "para
   const { id } = await params;
   return (
     <Link href={`/listings/${id}`} className="mt-3 inline-block text-sm text-zinc-500">
-      ← 出品にもどる
+      ← 商品ページに戻る
     </Link>
   );
 }

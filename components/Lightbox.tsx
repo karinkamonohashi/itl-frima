@@ -46,7 +46,7 @@ export default function Lightbox({ onClose, children, label }: { onClose: () => 
         ×
       </button>
       {children}
-      <p className="mt-3 text-xs text-white/60">どこを押しても閉じます</p>
+      <p className="mt-3 text-xs text-white/60">画面をタップすると閉じます</p>
     </div>
   );
 }

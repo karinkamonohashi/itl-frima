@@ -52,7 +52,7 @@ export default function PlaceSender({
             ×
           </button>
         </div>
-        <p className="mt-1 text-xs text-zinc-500">待ち合わせたいところを、地図で押してください。そこに 📍 の印が付きます（市ヶ谷田町キャンパス 1階）。</p>
+        <p className="mt-1 text-xs text-zinc-500">待ち合わせ場所を地図上でタップしてください（市ヶ谷田町キャンパス 1階）。</p>
 
         <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-100 p-2 dark:border-zinc-800 dark:bg-zinc-900">
           <FloorMap pin={pin} onPick={setPin} />
@@ -62,10 +62,10 @@ export default function PlaceSender({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={60}
-          placeholder="ひとこと（例：エレベーターの横あたり）"
+          placeholder="補足（例：エレベーターの横）"
           className="mt-3 w-full rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
         />
-        <p className="mt-2 text-xs text-zinc-500">1階以外の場所は、ふつうのメッセージで送ってね（例：3階の◯◯教室の前）。</p>
+        <p className="mt-2 text-xs text-zinc-500">※ 1階以外の場所は、メッセージでお伝えください（例：3階の◯◯教室の前）。</p>
         {error && <p className="mt-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
         <div className="mt-3 flex gap-2">
@@ -77,7 +77,7 @@ export default function PlaceSender({
             disabled={!pin || sending}
             className="flex-1 rounded-full bg-brand-700 py-2.5 text-sm font-bold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
           >
-            {sending ? "送っています…" : pin ? "この場所を送る" : "地図を押してね"}
+            {sending ? "送信中…" : pin ? "この場所を送信する" : "地図をタップしてください"}
           </button>
         </div>
       </div>

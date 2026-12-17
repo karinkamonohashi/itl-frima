@@ -39,7 +39,13 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
 
       {trade.status === "accepted" && !myDone && (
         <button disabled={pending} onClick={() => run(markHandedOver)} className={`${primary} w-full`}>
-          {iAmBuyer ? "受け取って支払いました" : "渡して代金を受け取りました"}
+          {(trade.listing?.price ?? 0) > 0
+              ? iAmBuyer
+                ? "受け取って支払いました"
+                : "渡して代金を受け取りました"
+              : iAmBuyer
+                ? "受け取りました"
+                : "渡しました"}
         </button>
       )}
 

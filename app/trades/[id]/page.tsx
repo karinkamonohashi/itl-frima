@@ -14,27 +14,27 @@ import { getTrade, statusLabel } from "@/lib/trades";
 // 状態ごとの「次にやること」の説明
 function guide(status: string, iAmBuyer: boolean, myDone: boolean) {
   if (status === "requested")
-    return iAmBuyer ? "出品者の承認を待っています。承認されるとチャットできます。" : "承認すると、ほかの人のリクエストは自動でお断りになります。";
+    return iAmBuyer ? "出品者の承認待ちです。承認されると、チャットが使えるようになります。" : "承認すると、ほかの方からのリクエストは自動的にお断りされます。";
   if (status === "accepted")
     return myDone
       ? "相手が「受け渡し済み」を押すと取引完了です。"
-      : "チャットで日時を決めて、学内で手渡ししましょう。終わったら下のボタンを押してください。";
-  if (status === "completed") return "取引が完了しました。ありがとうございました！";
-  if (status === "declined") return iAmBuyer ? "今回は見送られました。" : "このリクエストはお断りしました。";
+      : "チャットで日時と場所を決めて、学内で受け渡しをしてください。受け渡しが終わったら、下のボタンを押してください。";
+  if (status === "completed") return "取引が完了しました。";
+  if (status === "declined") return iAmBuyer ? "このリクエストは承認されませんでした。" : "このリクエストはお断りしました。";
   return "この取引は中止されました。";
 }
 
 // チャットの定型文（押すと入力欄に入るだけ。直してから送れる）
 function suggestionsFor(status: string, iAmBuyer: boolean) {
-  if (status === "completed") return ["ありがとうございました！"];
+  if (status === "completed") return ["ありがとうございました。"];
   if (status !== "accepted") return [];
   return [
-    "よろしくお願いします！",
-    "何曜日の何限のあとなら空いてますか？",
-    "◯曜の◯限のあと、1階のエントランスでどうですか？",
-    "着きました！",
-    "少し遅れます、すみません！",
-    ...(iAmBuyer ? ["受け取りました、ありがとうございます！"] : []),
+    "よろしくお願いいたします。",
+    "ご都合のよい曜日と時限を教えてください。",
+    "◯曜◯限のあと、1階エントランスでいかがでしょうか。",
+    "到着しました。",
+    "申し訳ありません、少し遅れます。",
+    ...(iAmBuyer ? ["受け取りました。ありがとうございました。"] : []),
   ];
 }
 
@@ -62,7 +62,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{t.listing.title}</p>
             <p className="text-sm text-zinc-500">
-              {formatPrice(t.listing.price)}・{iAmBuyer ? "出品者" : "買い手"}：{other}
+              {formatPrice(t.listing.price)}・{iAmBuyer ? "出品者" : "購入者"}：{other}
             </p>
           </div>
         </Link>
@@ -96,7 +96,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
       <h2 className="mb-2 mt-6 text-sm font-bold">チャット</h2>
       <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} suggestions={suggestionsFor(t.status, iAmBuyer)} />
       <p className="mt-4 text-xs text-zinc-500">
-        LINE などの連絡先の交換はおすすめしません。受け渡しは人の多い時間・場所で。
+        ※ LINE などの連絡先の交換はお控えください。受け渡しは、人の多い時間帯・場所で行ってください。
       </p>
     </>
   );

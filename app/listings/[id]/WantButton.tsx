@@ -70,7 +70,7 @@ export default function WantButton({
       {error ? (
         <p className="mt-2 text-center text-xs text-red-700 dark:text-red-400">{error}</p>
       ) : (
-        <p className="mt-2 text-center text-xs text-zinc-500">承認されたら、チャットで受け渡しの日時を決めます</p>
+        <p className="mt-2 text-center text-xs text-zinc-500">出品者が承認すると、チャットで受け渡しの日時を決められます</p>
       )}
     </>,
   );

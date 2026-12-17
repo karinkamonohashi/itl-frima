@@ -8,17 +8,17 @@ import type { SellState } from "./actions";
 const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養"];
 const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"];
 const PRICE_MODES = [
-  { value: "fixed", label: "値段を決める", note: "いくらで譲るか決める" },
-  { value: "free", label: "無料", note: "タダで譲る" },
+  { value: "fixed", label: "価格を設定", note: "価格を決めて出品します" },
+  { value: "free", label: "無料", note: "0円で譲ります" },
 ] as const;
 const BOOK_ROLES = [
-  { value: "", label: "わからない" },
+  { value: "", label: "不明" },
   { value: "required", label: "指定教科書" },
   { value: "reference", label: "参考図書" },
 ] as const;
 const PAY_METHODS = [
   { value: "paypay", label: "PayPay" },
-  { value: "any", label: "どちらでもOK" },
+  { value: "any", label: "どちらでも可" },
   { value: "cash", label: "現金" },
 ] as const;
 const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900";
@@ -68,7 +68,7 @@ export default function ListingForm({
         <label className="block text-sm font-bold">
           教科書名 <span className="text-red-600">*</span>
           <input name="title" required maxLength={100} defaultValue={initial?.title ?? ""} className={input} placeholder="例：ゼロから始める統計入門" />
-          <span className="mt-1 block text-xs font-normal text-zinc-500">シラバスの『 』の中をそのままコピペでOK</span>
+          <span className="mt-1 block text-xs font-normal text-zinc-500">シラバスの『 』内の書名をそのまま貼り付けられます</span>
         </label>
         <label className="block text-sm font-bold">
           先生名
@@ -76,7 +76,7 @@ export default function ListingForm({
         </label>
 
         <fieldset>
-          <legend className="text-sm font-bold">シラバスでは</legend>
+          <legend className="text-sm font-bold">シラバス上の扱い</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {BOOK_ROLES.map((r) => (
               <label key={r.value} className="flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1.5 text-sm has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50 dark:border-zinc-700 dark:has-[:checked]:bg-brand-950">
@@ -90,7 +90,7 @@ export default function ListingForm({
         <label className="block text-sm font-bold">
           分野
           <select name="category" className={input} defaultValue={initial?.category ?? ""}>
-            <option value="">選ばない</option>
+            <option value="">選択しない</option>
             {CATEGORIES.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -113,7 +113,7 @@ export default function ListingForm({
 
         <fieldset>
           <legend className="text-sm font-bold">
-            値段の決め方 <span className="text-red-600">*</span>
+            価格の設定 <span className="text-red-600">*</span>
           </legend>
           <input type="hidden" name="mode" value={mode} />
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -146,14 +146,14 @@ export default function ListingForm({
           )}
           {mode === "free" && (
             <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-zinc-700 dark:bg-rose-950/40 dark:text-zinc-300">
-              🎁 無料でゆずると、受け取った人が<strong>お礼（ジュース代など）</strong>を PayPay で送ってくれることがあります。相手の任意です。
+              🎁 無料で出品すると、受け取った方から<strong>お礼（ジュース代など）</strong>が PayPay で届くことがあります。相手の任意です。
             </p>
           )}
         </fieldset>
 
         {mode !== "free" && (
           <fieldset>
-            <legend className="text-sm font-bold">受け取り方</legend>
+            <legend className="text-sm font-bold">支払い方法</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {PAY_METHODS.map((m) => (
                 <label
@@ -169,15 +169,15 @@ export default function ListingForm({
         )}
 
         <p className="rounded-lg bg-surface px-3 py-2 text-xs text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
-          📍 受け渡しの場所と日時は、取引が決まってからチャットで決めます（1階の地図で場所を送れます）。
+          📍 受け渡しの日時と場所は、取引が成立してからチャットで決めます（1階の地図で場所を送れます）。
         </p>
 
         <label className="block text-sm font-bold">
-          コメント
-          <textarea name="description" rows={4} maxLength={1000} defaultValue={initial?.description ?? ""} className={input} placeholder="書き込みの量、使った授業、付属品など" />
+          商品の説明
+          <textarea name="description" rows={4} maxLength={1000} defaultValue={initial?.description ?? ""} className={input} placeholder="書き込みの量、付属品の有無など" />
         </label>
 
-        <p className="text-xs text-zinc-500">コピー本・PDF・過去問の解答は出品できません。</p>
+        <p className="text-xs text-zinc-500">※ コピー本・PDF・過去問の解答は出品できません。</p>
 
         {state.error && (
           <p role="alert" className="rounded-lg bg-red-100 px-4 py-2 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
@@ -186,7 +186,7 @@ export default function ListingForm({
         )}
 
         <button disabled={pending || uploading} className="w-full rounded-full bg-brand-700 py-3 font-bold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
-          {pending ? pendingLabel : uploading ? "写真を送っています…" : submitLabel}
+          {pending ? pendingLabel : uploading ? "写真をアップロード中…" : submitLabel}
         </button>
       </form>
   );
