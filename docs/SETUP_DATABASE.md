@@ -9,7 +9,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0001_profiles_and_listings.sql` | プロフィールと出品 | ✅ |
 | `0002_transactions_and_messages.sql` | 「欲しい！」リクエスト・取引・チャット | ✅ |
 | `0003_likes.sql` | いいね（気になる教科書の保存） | ✅ |
-| `0004_test_accounts.sql` | テスト用アカウントの名簿（大学メール以外で動作確認するため） | まだ |
+| `0004_test_accounts.sql` | テスト用アカウントの名簿（大学メール以外で動作確認するため） | ✅ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く
