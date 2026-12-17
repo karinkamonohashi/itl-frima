@@ -10,7 +10,7 @@ import DeleteButton from "./DeleteButton";
 import LikeButton from "@/components/LikeButton";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 import { findSpotByName } from "@/lib/meet-spots";
-import { coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
+import { BOOK_ROLE_LABELS, coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
 import { PaymentSummary } from "@/components/PaymentGuide";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
 
@@ -40,10 +40,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           : { text: "非公開", cls: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
   const spot = findSpotByName(l.meet_place);
   const rows: [string, string | null][] = [
-    ["授業", l.course],
     ["先生", l.professor],
-    ["著者", l.author],
-    ["ISBN", l.isbn],
     ["受け渡し", l.meet_place],
   ];
   const sellerName = l.seller?.nickname || "iTL の学生";
@@ -57,7 +54,16 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 
         <div>
           <div className="flex items-start gap-3">
-            <h1 className="min-w-0 flex-1 text-xl font-bold leading-snug">{l.title}</h1>
+            <div className="min-w-0 flex-1">
+              {/* 授業名が主役。教科書名はその下 */}
+              {l.book_role && (
+                <span className="mb-1 inline-block rounded bg-brand-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
+                  {BOOK_ROLE_LABELS[l.book_role]}
+                </span>
+              )}
+              <h1 className="text-xl font-bold leading-snug">{l.course ?? l.title}</h1>
+              {l.course && <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{l.title}</p>}
+            </div>
             {isMine ? (
               <div className="flex shrink-0 flex-col items-center rounded-xl border border-zinc-300 px-3 py-1.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
                 <span className="text-base font-bold tabular-nums">{likeCount}</span>

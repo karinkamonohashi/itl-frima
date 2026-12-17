@@ -15,13 +15,16 @@ export const PAY_METHOD_LABELS: Record<PayMethod, string> = {
   cash: "現金",
 };
 
+// シラバスでの位置づけ（任意）
+export type BookRole = "required" | "reference";
+export const BOOK_ROLE_LABELS: Record<BookRole, string> = { required: "指定教科書", reference: "参考図書" };
+
 export type Listing = {
   id: string;
   seller_id: string;
   title: string;
-  author: string | null;
-  isbn: string | null;
   course: string | null;
+  book_role: BookRole | null;
   professor: string | null;
   category: string | null;
   condition: string;
@@ -35,7 +38,7 @@ export type Listing = {
 };
 
 const COLUMNS =
-  "id, seller_id, title, author, isbn, course, professor, category, condition, price, pay_method, meet_place, description, status, created_at";
+  "id, seller_id, title, course, book_role, professor, category, condition, price, pay_method, meet_place, description, status, created_at";
 
 // 今ログインしている人のID（ログインしていなければ null）
 // cache で包むと、1回の表示の中で何度呼んでも確認は1回だけで済む（速くなる）
@@ -53,7 +56,7 @@ export type ListOptions = {
   freeOnly?: boolean; // 無料のみ
 };
 
-// 一覧と検索。q は書名・著者・授業名・先生名のどれかに含まれていればヒット
+// 一覧と検索。q は授業名・教科書名・先生名のどれかに含まれていればヒット
 export async function listListings({ q, category, sort = "new", openOnly, freeOnly }: ListOptions) {
   const supabase = await createClient();
   let query = supabase.from("listings").select(COLUMNS).neq("status", "hidden");
@@ -66,7 +69,7 @@ export async function listListings({ q, category, sort = "new", openOnly, freeOn
   const word = (q ?? "").replace(/[,()%*\\]/g, " ").trim();
   if (word) {
     const p = `%${word}%`;
-    query = query.or(`title.ilike.${p},author.ilike.${p},course.ilike.${p},professor.ilike.${p}`);
+    query = query.or(`course.ilike.${p},title.ilike.${p},professor.ilike.${p}`);
   }
 
   query =

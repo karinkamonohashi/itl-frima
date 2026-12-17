@@ -13,6 +13,11 @@ const PRICE_MODES = [
   { value: "fixed", label: "値段を決める", note: "いくらで譲るか決める" },
   { value: "free", label: "無料", note: "タダで譲る" },
 ] as const;
+const BOOK_ROLES = [
+  { value: "", label: "わからない" },
+  { value: "required", label: "指定教科書" },
+  { value: "reference", label: "参考図書" },
+] as const;
 const PAY_METHODS = [
   { value: "paypay", label: "PayPay" },
   { value: "any", label: "どちらでもOK" },
@@ -33,7 +38,7 @@ export default function SellPage() {
       <form action={formAction} className="mt-4 space-y-5">
         <div className="flex gap-4">
           <div className="w-24 shrink-0">
-            <BookCover title={title || "書名"} color="#2e7d5b" />
+            <BookCover title={title || "教科書名"} color="#2e7d5b" />
           </div>
           <div className="flex flex-1 flex-col justify-center rounded-lg border-2 border-dashed border-zinc-300 p-3 text-center text-sm text-zinc-500 dark:border-zinc-700">
             写真を追加（最大4枚）
@@ -41,29 +46,32 @@ export default function SellPage() {
           </div>
         </div>
 
+        {/* みんな授業名で探すので、授業名がいちばん上 */}
         <label className="block text-sm font-bold">
-          書名 <span className="text-red-600">*</span>
-          <input name="title" required maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} className={input} placeholder="例：情報法入門" />
+          授業名 <span className="text-red-600">*</span>
+          <input name="course" required maxLength={60} className={input} placeholder="例：統計学入門" />
         </label>
         <label className="block text-sm font-bold">
-          著者
-          <input name="author" maxLength={100} className={input} placeholder="例：山本 健一" />
+          教科書名 <span className="text-red-600">*</span>
+          <input name="title" required maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} className={input} placeholder="例：ゼロから始める統計入門" />
+          <span className="mt-1 block text-xs font-normal text-zinc-500">シラバスの『 』の中をそのままコピペでOK</span>
         </label>
         <label className="block text-sm font-bold">
-          ISBN（バーコードの数字）
-          <input name="isbn" inputMode="numeric" maxLength={17} className={input} placeholder="例：9784000000000" />
+          先生名
+          <input name="professor" maxLength={40} className={input} placeholder="例：佐藤先生" />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm font-bold">
-            授業名
-            <input name="course" maxLength={60} className={input} placeholder="例：情報法概論" />
-          </label>
-          <label className="block text-sm font-bold">
-            先生名
-            <input name="professor" maxLength={40} className={input} placeholder="例：佐藤先生" />
-          </label>
-        </div>
+        <fieldset>
+          <legend className="text-sm font-bold">シラバスでは</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {BOOK_ROLES.map((r) => (
+              <label key={r.value} className="flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1.5 text-sm has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50 dark:border-zinc-700 dark:has-[:checked]:bg-brand-950">
+                <input type="radio" name="book_role" value={r.value} defaultChecked={r.value === ""} className="accent-brand-700" />
+                {r.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <label className="block text-sm font-bold">
           分野

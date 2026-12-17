@@ -121,7 +121,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             name="q"
             defaultValue={cur.q}
             enterKeyHint="search"
-            placeholder="書名・授業名・先生名でさがす"
+            placeholder="授業名・教科書名・先生名でさがす"
             aria-label="教科書をさがす"
             className="w-full rounded-full bg-surface py-2.5 pl-11 pr-4 text-base ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-brand-500 dark:ring-zinc-800"
           />

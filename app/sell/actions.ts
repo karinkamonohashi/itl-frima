@@ -19,8 +19,14 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) return { error: "出品するにはログインしてください。" };
 
+  const course = text(form, "course", 60);
+  if (!course) return { error: "授業名を入力してください。" };
   const title = text(form, "title", 100);
-  if (!title) return { error: "書名を入力してください。" };
+  if (!title) return { error: "教科書名を入力してください。" };
+
+  // 指定教科書／参考図書（任意。空なら null）
+  const bookRole = text(form, "book_role", 20);
+  if (bookRole && !["required", "reference"].includes(bookRole)) return { error: "指定／参考の選び方が正しくありません。" };
 
   const condition = String(form.get("condition") ?? "");
   if (!(CONDITIONS as readonly string[]).includes(condition)) return { error: "状態を選んでください。" };
@@ -42,9 +48,6 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
   const payMethod = String(form.get("pay_method") ?? "paypay");
   if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "受け取り方の選び方が正しくありません。" };
 
-  const isbnRaw = text(form, "isbn", 20)?.replace(/[\s-]/g, "") ?? null;
-  if (isbnRaw && !/^[0-9X]{10,13}$/.test(isbnRaw)) return { error: "ISBN は10桁か13桁の数字で入力してください。" };
-
   const meetPlace = text(form, "meet_place", 40);
   if (!meetPlace) return { error: "受け渡し場所を選んでください。" };
 
@@ -52,9 +55,8 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
     .from("listings")
     .insert({
       title,
-      author: text(form, "author", 100),
-      isbn: isbnRaw,
-      course: text(form, "course", 60),
+      course,
+      book_role: bookRole,
       professor: text(form, "professor", 40),
       category,
       condition,

@@ -54,9 +54,15 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
         )}
       </div>
       <Link href={href} className="block">
-        <p className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug group-hover:underline">{l.title}</p>
+        {/* 授業名で探す人が多いので、授業名を大きく・教科書名を小さく */}
+        <p className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug group-hover:underline">
+          {l.book_role === "required" && (
+            <span className="mr-1 inline-block rounded bg-brand-100 px-1 align-[1px] text-[10px] font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">指定</span>
+          )}
+          {l.course ?? l.title}
+        </p>
         <p className="truncate text-xs text-zinc-500">
-          {[l.course, l.professor].filter(Boolean).join("・") || "授業名なし"}
+          {l.course ? [l.title, l.professor].filter(Boolean).join("・") : l.professor ?? ""}
         </p>
         <p className="mt-0.5 flex items-center gap-0.5 truncate text-[11px] text-zinc-400">
           <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
