@@ -186,7 +186,7 @@ export default function Chat({
             onClick={() => setPlacing(true)}
             className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 py-2 text-sm font-bold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
           >
-            📍 待ち合わせ場所を地図で送る
+            📍 1階の地図で待ち合わせ場所を送る
           </button>
           {suggestions.length > 0 && (
             <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">

@@ -66,10 +66,13 @@ export default function PhotoGallery({ photos, title }: { photos: string[]; titl
           {/* eslint-disable-next-line @next/next/no-img-element -- 画像変換の無料枠を使わないよう、そのまま表示 */}
           <img src={photoUrl(photos[big])} alt={`${title}（${big + 1}枚目）`} className="max-h-[80dvh] w-auto max-w-full rounded-md object-contain" />
           {photos.length > 1 && (
-            <div className="mt-3 flex items-center gap-4 text-white">
+            <div className="mt-3 flex items-center gap-4 text-white" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
-                onClick={() => setBig((big + photos.length - 1) % photos.length)}
+                onClick={(e) => {
+                  e.stopPropagation(); // 矢印は押しても閉じない
+                  setBig((big + photos.length - 1) % photos.length);
+                }}
                 aria-label="前の写真"
                 className="h-10 w-10 rounded-full bg-white/15 text-xl"
               >
@@ -80,7 +83,10 @@ export default function PhotoGallery({ photos, title }: { photos: string[]; titl
               </span>
               <button
                 type="button"
-                onClick={() => setBig((big + 1) % photos.length)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setBig((big + 1) % photos.length);
+                }}
                 aria-label="次の写真"
                 className="h-10 w-10 rounded-full bg-white/15 text-xl"
               >
