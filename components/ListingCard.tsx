@@ -1,25 +1,59 @@
 import Link from "next/link";
 import BookCover from "./BookCover";
-import { coverColor, formatPrice, type Listing } from "@/lib/listings";
+import LikeButton from "./LikeButton";
+import { coverColor, formatPrice, isNew, type Listing } from "@/lib/listings";
 
-export default function ListingCard({ l }: { l: Listing }) {
+// 一覧の1冊ぶん。表紙の上に「値段」「NEW／取引中」「ハート」をのせる。
+// liked を渡さなければハートは出さない（自分の出品一覧など）
+export default function ListingCard({ l, liked }: { l: Listing; liked?: boolean }) {
+  const ribbon =
+    l.status === "sold" ? "SOLD" : l.status === "reserved" ? "取引中" : l.status === "hidden" ? "非公開" : null;
+  const href = `/listings/${l.id}`;
   return (
-    <Link href={`/listings/${l.id}`} className="group block">
+    <div className="group">
+      {/* 表紙。リンクを全面に敷き、その上にハートだけ別のボタンとして重ねる（a の中に button は入れられないため） */}
       <div className="relative">
-        <BookCover title={l.title} color={coverColor(l.id)} />
-        <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-sm font-bold text-white">
+        <div className={ribbon ? "opacity-60" : ""}>
+          <BookCover title={l.title} color={coverColor(l.id)} />
+        </div>
+        <span
+          className={`pointer-events-none absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-sm font-bold shadow-sm ${
+            l.price === 0 ? "bg-accent-400 text-accent-900" : "bg-black/75 text-white"
+          }`}
+        >
           {formatPrice(l.price)}
         </span>
-        {l.status !== "open" && (
-          <span className="absolute left-0 top-0 rounded-br-md bg-zinc-900/85 px-2 py-1 text-xs font-bold text-white">
-            {l.status === "sold" ? "SOLD" : l.status === "reserved" ? "取引中" : "非公開"}
+        {ribbon ? (
+          <span className="pointer-events-none absolute left-0 top-0 rounded-br-md rounded-tl-md bg-zinc-900/90 px-2 py-1 text-xs font-bold text-white">
+            {ribbon}
           </span>
+        ) : (
+          isNew(l.created_at) && (
+            <span className="pointer-events-none absolute left-0 top-0 rounded-br-md rounded-tl-md bg-accent-400 px-1.5 py-0.5 text-[10px] font-black tracking-wide text-accent-900">
+              NEW
+            </span>
+          )
+        )}
+        <Link href={href} aria-label={l.title} className="absolute inset-0 rounded-md" />
+        {liked !== undefined && (
+          <div className="absolute bottom-1.5 right-1.5">
+            <LikeButton listingId={l.id} initialLiked={liked} />
+          </div>
         )}
       </div>
-      <p className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug group-hover:underline">{l.title}</p>
-      <p className="truncate text-xs text-zinc-500">
-        {[l.course, l.professor].filter(Boolean).join("・") || "授業名なし"}
-      </p>
-    </Link>
+      <Link href={href} className="block">
+        <p className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug group-hover:underline">{l.title}</p>
+        <p className="truncate text-xs text-zinc-500">
+          {[l.course, l.professor].filter(Boolean).join("・") || "授業名なし"}
+        </p>
+        <p className="mt-0.5 flex items-center gap-0.5 truncate text-[11px] text-zinc-400">
+          <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+            <path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z" />
+            <circle cx="12" cy="10" r="2" />
+          </svg>
+          {l.meet_place}
+        </p>
+      </Link>
+    </div>
   );
 }

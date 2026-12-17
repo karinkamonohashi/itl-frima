@@ -17,7 +17,7 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
       if (r?.error) setError(r.error);
     });
 
-  const primary = "flex-1 rounded-full bg-emerald-700 py-2.5 font-bold text-white disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950";
+  const primary = "flex-1 rounded-full bg-brand-700 py-2.5 font-bold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950";
   const secondary = "flex-1 rounded-full border border-zinc-300 py-2.5 disabled:opacity-50 dark:border-zinc-700";
 
   const myDone = iAmBuyer ? trade.buyer_done : trade.seller_done;

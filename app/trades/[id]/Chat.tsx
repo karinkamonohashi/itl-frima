@@ -92,11 +92,11 @@ export default function Chat({
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
                 className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
-                  mine ? "rounded-br-sm bg-emerald-700 text-white dark:bg-emerald-600" : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
+                  mine ? "rounded-br-sm bg-brand-700 text-white dark:bg-brand-600" : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
                 }`}
               >
                 {m.body}
-                <div className={`mt-0.5 text-right text-[10px] ${mine ? "text-emerald-100" : "text-zinc-500"}`}>
+                <div className={`mt-0.5 text-right text-[10px] ${mine ? "text-brand-100" : "text-zinc-500"}`}>
                   {new Date(m.created_at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
                 </div>
               </div>
@@ -107,7 +107,7 @@ export default function Chat({
       </div>
 
       {canSend && (
-        <form onSubmit={send} className="sticky bottom-16 mt-3 flex gap-2 bg-white/95 py-2 dark:bg-zinc-950/95">
+        <form onSubmit={send} className="sticky bottom-20 mt-3 flex gap-2 bg-background/95 py-2">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -115,7 +115,7 @@ export default function Chat({
             placeholder="メッセージ"
             className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
           />
-          <button disabled={sending || !text.trim()} className="rounded-full bg-emerald-700 px-4 font-bold text-white disabled:opacity-40 dark:bg-emerald-500 dark:text-zinc-950">
+          <button disabled={sending || !text.trim()} className="rounded-full bg-brand-700 px-4 font-bold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950">
             送信
           </button>
         </form>

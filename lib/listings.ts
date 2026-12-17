@@ -35,12 +35,22 @@ export async function getCurrentUserId() {
   return (data?.claims?.sub as string | undefined) ?? null;
 }
 
+export type ListOptions = {
+  q?: string;
+  category?: string;
+  sort?: "new" | "cheap";
+  openOnly?: boolean; // 販売中のみ
+  freeOnly?: boolean; // 無料のみ
+};
+
 // 一覧と検索。q は書名・著者・授業名・先生名のどれかに含まれていればヒット
-export async function listListings({ q, category }: { q?: string; category?: string }) {
+export async function listListings({ q, category, sort = "new", openOnly, freeOnly }: ListOptions) {
   const supabase = await createClient();
-  let query = supabase.from("listings").select(COLUMNS).neq("status", "hidden").order("created_at", { ascending: false }).limit(60);
+  let query = supabase.from("listings").select(COLUMNS).neq("status", "hidden");
 
   if (category) query = query.eq("category", category);
+  if (openOnly) query = query.eq("status", "open");
+  if (freeOnly) query = query.eq("price", 0);
 
   // 検索ワードから、検索の書き方を壊す記号を取り除く
   const word = (q ?? "").replace(/[,()%*\\]/g, " ").trim();
@@ -49,9 +59,19 @@ export async function listListings({ q, category }: { q?: string; category?: str
     query = query.or(`title.ilike.${p},author.ilike.${p},course.ilike.${p},professor.ilike.${p}`);
   }
 
-  const { data, error } = await query;
+  query =
+    sort === "cheap"
+      ? query.order("price", { ascending: true }).order("created_at", { ascending: false })
+      : query.order("created_at", { ascending: false });
+
+  const { data, error } = await query.limit(60);
   if (error) throw error;
   return (data ?? []) as Listing[];
+}
+
+// 出品から3日以内なら「NEW」
+export function isNew(iso: string) {
+  return Date.now() - new Date(iso).getTime() < 3 * 86400 * 1000;
 }
 
 export async function getListing(id: string) {

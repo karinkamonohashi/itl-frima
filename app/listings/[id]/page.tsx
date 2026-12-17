@@ -6,6 +6,8 @@ import LoginPrompt from "@/components/LoginPrompt";
 import MeetMap from "@/components/MeetMap";
 import WantButton from "./WantButton";
 import DeleteButton from "./DeleteButton";
+import LikeButton from "@/components/LikeButton";
+import { getMyLikedIds } from "@/lib/likes";
 import { findSpotByName } from "@/lib/meet-spots";
 import { coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
@@ -19,18 +21,25 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   if (!l) notFound();
 
   const isMine = l.seller_id === userId;
-  const [myTradeId, sellerTrades] = await Promise.all([
+  const [myTradeId, sellerTrades, likedIds] = await Promise.all([
     isMine ? null : findMyActiveTrade(l.id, userId),
     isMine ? listTradesForListing(l.id) : [],
+    isMine ? new Set<string>() : getMyLikedIds(),
   ]);
+  const statusPill =
+    l.status === "open"
+      ? { text: "販売中", cls: "bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" }
+      : l.status === "reserved"
+        ? { text: "取引中", cls: "bg-accent-100 text-accent-900 dark:bg-accent-900/50 dark:text-accent-100" }
+        : l.status === "sold"
+          ? { text: "SOLD", cls: "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900" }
+          : { text: "非公開", cls: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
   const spot = findSpotByName(l.meet_place);
   const rows: [string, string | null][] = [
     ["授業", l.course],
     ["先生", l.professor],
-    ["分野", l.category],
     ["著者", l.author],
     ["ISBN", l.isbn],
-    ["状態", l.condition],
     ["受け渡し", l.meet_place],
   ];
   const sellerName = l.seller?.nickname || "iTL の学生";
@@ -43,9 +52,22 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
         </div>
 
         <div>
-          <h1 className="text-xl font-bold leading-snug">{l.title}</h1>
-          <p className="mt-2 text-3xl font-black text-emerald-800 dark:text-emerald-400">{formatPrice(l.price)}</p>
-          <p className="mt-1 text-xs text-zinc-500">{timeAgo(l.created_at)}に出品</p>
+          <div className="flex items-start gap-3">
+            <h1 className="min-w-0 flex-1 text-xl font-bold leading-snug">{l.title}</h1>
+            {!isMine && <LikeButton listingId={l.id} initialLiked={likedIds.has(l.id)} variant="full" />}
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <p className={`text-3xl font-black ${l.price === 0 ? "text-accent-500" : ""}`}>{formatPrice(l.price)}</p>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusPill.cls}`}>{statusPill.text}</span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+            {[l.condition, l.category].filter(Boolean).map((t) => (
+              <span key={t} className="rounded-md bg-surface px-2 py-1 text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-300 dark:ring-zinc-800">
+                {t}
+              </span>
+            ))}
+            <span className="px-1 py-1 text-zinc-500">{timeAgo(l.created_at)}に出品</span>
+          </div>
 
           <dl className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
             {rows
@@ -73,8 +95,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             </>
           )}
 
-          <div className="mt-5 flex items-center gap-3 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-900">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 font-bold text-white">
+          <div className="mt-5 flex items-center gap-3 rounded-xl bg-surface p-3 ring-1 ring-zinc-200 dark:ring-zinc-800">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 font-bold text-white">
               {sellerName.slice(0, 1)}
             </div>
             <div className="text-sm">
@@ -107,7 +129,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 
 export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
   return (
-    <main className="pb-28">
+    <main className="pb-40">
       <Link href="/" className="mt-3 inline-block text-sm text-zinc-500">
         ← 一覧へ
       </Link>

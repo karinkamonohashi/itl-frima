@@ -22,16 +22,16 @@ export default function WantButton({
   const [error, setError] = useState<string | null>(null);
 
   const bar = (child: React.ReactNode) => (
-    <div className="fixed inset-x-0 bottom-16 z-10 border-t border-zinc-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+    <div className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 border-t border-zinc-200 bg-surface/95 px-4 py-3 backdrop-blur dark:border-zinc-800">
       <div className="mx-auto max-w-3xl">{child}</div>
     </div>
   );
   const btn = "block w-full rounded-full py-3 text-center font-bold";
-  const primary = `${btn} bg-emerald-700 text-white disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950`;
+  const primary = `${btn} bg-brand-700 text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950`;
 
   if (isMine) {
     return bar(
-      <Link href="/trades" className={`${btn} border border-emerald-700 text-emerald-800 dark:border-emerald-500 dark:text-emerald-300`}>
+      <Link href="/trades" className={`${btn} border border-brand-700 text-brand-800 dark:border-brand-500 dark:text-brand-300`}>
         {requestCount > 0 ? `リクエストが${requestCount}件あります → やりとりへ` : "あなたの出品です（やりとりを見る）"}
       </Link>,
     );
@@ -70,7 +70,7 @@ export default function WantButton({
       {error ? (
         <p className="mt-2 text-center text-xs text-red-700 dark:text-red-400">{error}</p>
       ) : (
-        <p className="mt-2 text-center text-xs text-zinc-500">出品者が承認すると、チャットで受け渡しの日時を決められます。</p>
+        <p className="mt-2 text-center text-xs text-zinc-500">承認されたら、チャットで受け渡しの日時を決めます</p>
       )}
     </>,
   );

@@ -1,0 +1,85 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+// ハートのボタン。押したらすぐ見た目を変え（楽観的更新）、裏で DB に保存する。
+// 失敗したら元に戻す。
+export default function LikeButton({
+  listingId,
+  initialLiked,
+  variant = "icon",
+}: {
+  listingId: string;
+  initialLiked: boolean;
+  variant?: "icon" | "full";
+}) {
+  const [liked, setLiked] = useState(initialLiked);
+  const [, start] = useTransition();
+  const [failed, setFailed] = useState(false);
+
+  const toggle = (e: React.MouseEvent) => {
+    e.preventDefault(); // カードのリンクに反応しないように
+    e.stopPropagation();
+    const next = !liked;
+    setLiked(next);
+    setFailed(false);
+    start(async () => {
+      const supabase = createClient();
+      const { error } = next
+        ? await supabase.from("likes").insert({ listing_id: listingId })
+        : await supabase.from("likes").delete().eq("listing_id", listingId);
+      // 2回押し（すでにいいね済み）は成功とみなす
+      if (error && error.code !== "23505") {
+        setLiked(!next);
+        setFailed(true);
+      }
+    });
+  };
+
+  const heart = (
+    <svg
+      viewBox="0 0 24 24"
+      className={variant === "icon" ? "h-4 w-4" : "h-5 w-5"}
+      fill={liked ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z" />
+    </svg>
+  );
+
+  if (variant === "icon") {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={liked}
+        aria-label={liked ? "いいねを取り消す" : "いいねする"}
+        className={`flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition active:scale-90 dark:bg-zinc-900/90 ${
+          liked ? "text-rose-500" : "text-zinc-500"
+        }`}
+      >
+        {heart}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={liked}
+      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-[11px] transition active:scale-95 ${
+        liked
+          ? "border-rose-300 bg-rose-50 text-rose-600 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+          : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+      }`}
+    >
+      {heart}
+      {failed ? "失敗…" : liked ? "いいね済み" : "いいね"}
+    </button>
+  );
+}

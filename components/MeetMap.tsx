@@ -54,7 +54,7 @@ export default function MeetMap({
         ))}
 
         {/* 正面入口 */}
-        <rect x={43} y={167.5} width={15} height={3} className="fill-emerald-600/30" />
+        <rect x={43} y={167.5} width={15} height={3} className="fill-brand-600/30" />
         <text x={50.5} y={166} textAnchor="middle" className="fill-zinc-500" style={{ fontSize: 2.4 }}>
           正面入口
         </text>
@@ -72,17 +72,17 @@ export default function MeetMap({
               aria-label={onSelect ? `${s.name}を選ぶ` : undefined}
             >
               {onSelect && <circle cy={-3} r={6} className="fill-transparent" />}
-              {on && <circle r={5} className="fill-emerald-500/25" />}
+              {on && <circle r={5} className="fill-brand-500/25" />}
               <path
                 d="M0 0 C-3.2 -3.6 -3.2 -7.6 0 -7.6 C3.2 -7.6 3.2 -3.6 0 0Z"
-                className={on ? "fill-emerald-600" : "fill-zinc-400 dark:fill-zinc-500"}
+                className={on ? "fill-brand-600" : "fill-zinc-400 dark:fill-zinc-500"}
               />
               <circle cy={-5.2} r={1.1} className="fill-white" />
               {on && (
                 <text
                   y={-9.5}
                   textAnchor="middle"
-                  className="fill-emerald-800 font-bold dark:fill-emerald-300"
+                  className="fill-brand-800 font-bold dark:fill-brand-300"
                   style={{ fontSize: 3.4, paintOrder: "stroke", stroke: "var(--background)", strokeWidth: 1.2 }}
                 >
                   {s.name}

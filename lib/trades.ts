@@ -116,6 +116,25 @@ export function statusLabel(t: Pick<Trade, "status" | "buyer_done" | "seller_don
   }
 }
 
+// 自分が次に何かする必要があるか（リクエストに答える／受け渡し済みを押す）
+export function needsMyAction(t: Pick<Trade, "status" | "buyer_id" | "buyer_done" | "seller_done">, userId: string) {
+  const iAmBuyer = t.buyer_id === userId;
+  return (t.status === "requested" && !iAmBuyer) || (t.status === "accepted" && !(iAmBuyer ? t.buyer_done : t.seller_done));
+}
+
+// 下のメニューのバッジ用：自分の対応待ちの取引の数
+export async function countTradesNeedingMe(userId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("transactions")
+    .select("status, buyer_id, buyer_done, seller_done")
+    .in("status", ["requested", "accepted"])
+    .limit(100);
+  return ((data ?? []) as Pick<Trade, "status" | "buyer_id" | "buyer_done" | "seller_done">[]).filter((t) =>
+    needsMyAction(t, userId),
+  ).length;
+}
+
 export function isActive(status: TradeStatus) {
   return status === "requested" || status === "accepted";
 }

@@ -22,7 +22,7 @@ async function MyListings({ userId }: { userId: string }) {
       {items.length === 0 ? (
         <p className="text-sm text-zinc-500">
           まだ出品していません。
-          <Link href="/sell" className="ml-1 font-bold text-emerald-700 underline dark:text-emerald-400">
+          <Link href="/sell" className="ml-1 font-bold text-brand-700 underline dark:text-brand-400">
             出品する
           </Link>
         </p>
@@ -54,7 +54,7 @@ async function Account() {
         <p className="text-sm">ログインしていません</p>
         <Link
           href="/login"
-          className="mt-4 inline-block rounded-full bg-emerald-700 px-6 py-2.5 text-white dark:bg-emerald-500 dark:text-zinc-950"
+          className="mt-4 inline-block rounded-full bg-brand-700 px-6 py-2.5 text-white dark:bg-brand-500 dark:text-zinc-950"
         >
           大学アカウントでログイン
         </Link>
@@ -65,7 +65,7 @@ async function Account() {
   return (
     <div className="mt-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-xl font-bold text-white">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-xl font-bold text-white">
           {email.slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0">
@@ -74,9 +74,22 @@ async function Account() {
         </div>
       </div>
       <MyListings userId={userId!} />
-      <ul className="mt-6 divide-y divide-zinc-200 border-y border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
+      <ul className="mt-6 divide-y divide-zinc-200 overflow-hidden rounded-xl bg-surface text-sm ring-1 ring-zinc-200 dark:divide-zinc-800 dark:ring-zinc-800">
+        {[
+          ["/likes", "いいねした教科書"],
+          ["/trades", "やりとり（取引の一覧）"],
+        ].map(([href, m]) => (
+          <li key={href}>
+            <Link href={href} className="flex justify-between px-4 py-3">
+              {m}
+              <span className="text-zinc-400" aria-hidden>
+                ›
+              </span>
+            </Link>
+          </li>
+        ))}
         {["購入した教科書", "評価", "プロフィールを編集", "利用規約"].map((m) => (
-          <li key={m} className="flex justify-between py-3">
+          <li key={m} className="flex justify-between px-4 py-3 text-zinc-500">
             {m}
             <span className="text-xs text-zinc-400">準備中</span>
           </li>

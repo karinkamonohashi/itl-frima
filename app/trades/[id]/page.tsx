@@ -54,8 +54,8 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
         </Link>
       )}
 
-      <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
-        <p className="font-bold text-emerald-900 dark:text-emerald-200">{statusLabel(t, iAmBuyer)}</p>
+      <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-900 dark:bg-brand-950/40">
+        <p className="font-bold text-brand-900 dark:text-brand-200">{statusLabel(t, iAmBuyer)}</p>
         <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{guide(t.status, iAmBuyer, myDone)}</p>
         {t.status === "accepted" && (
           <p className="mt-2 text-xs text-zinc-500">

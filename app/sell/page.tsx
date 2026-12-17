@@ -72,8 +72,8 @@ export default function SellPage() {
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {CONDITIONS.map((c, i) => (
-              <label key={c} className="flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1.5 text-sm has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-50 dark:border-zinc-700 dark:has-[:checked]:bg-emerald-950">
-                <input type="radio" name="condition" value={c} defaultChecked={i === 1} className="accent-emerald-700" />
+              <label key={c} className="flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1.5 text-sm has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50 dark:border-zinc-700 dark:has-[:checked]:bg-brand-950">
+                <input type="radio" name="condition" value={c} defaultChecked={i === 1} className="accent-brand-700" />
                 {c}
               </label>
             ))}
@@ -89,7 +89,7 @@ export default function SellPage() {
             </div>
           </label>
           <label className="mt-2 flex items-center gap-2 text-sm">
-            <input name="free" type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} className="h-4 w-4 accent-emerald-700" />
+            <input name="free" type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} className="h-4 w-4 accent-brand-700" />
             無料で譲る
           </label>
         </div>
@@ -109,7 +109,7 @@ export default function SellPage() {
                 onClick={() => setPlace(p)}
                 className={`rounded-full border px-3 py-1 text-sm ${
                   place === p
-                    ? "border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950"
+                    ? "border-brand-700 bg-brand-700 text-white dark:border-brand-500 dark:bg-brand-500 dark:text-zinc-950"
                     : "border-zinc-300 dark:border-zinc-700"
                 }`}
               >
@@ -132,7 +132,7 @@ export default function SellPage() {
           </p>
         )}
 
-        <button disabled={pending} className="w-full rounded-full bg-emerald-700 py-3 font-bold text-white disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950">
+        <button disabled={pending} className="w-full rounded-full bg-brand-700 py-3 font-bold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
           {pending ? "出品しています…" : "出品する"}
         </button>
       </form>
