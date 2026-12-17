@@ -6,9 +6,11 @@ const isFree = ({ price }: Props) => price === 0;
 
 // 商品ページ用：払い方（1行だけ）
 export function PaymentSummary(p: Props) {
+  // 無料なら値段のところに「無料」と大きく出ているので、ここは出さない
+  if (isFree(p)) return null;
   return (
     <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-      {isFree(p) ? "無料（お金のやりとりなし）" : `支払い：${PAY_METHOD_LABELS[p.payMethod]}`}
+      支払い：{PAY_METHOD_LABELS[p.payMethod]}
     </p>
   );
 }
