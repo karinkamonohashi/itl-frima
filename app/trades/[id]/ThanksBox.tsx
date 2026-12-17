@@ -1,5 +1,6 @@
 "use client";
 
+import PayPayHint from "@/components/PayPayHint";
 import { useState, useTransition } from "react";
 import { sendThanks } from "../actions";
 
@@ -55,9 +56,9 @@ export default function ThanksBox({
         ) : (
           <>
             <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）を PayPay で送ってくれるそうです</p>
-            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+            <PayPayHint side="receive" className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
               チャットに届いた PayPay のリンクから受け取れます。
-            </p>
+            </PayPayHint>
           </>
         )}
       </div>
@@ -73,9 +74,9 @@ export default function ThanksBox({
         ) : (
           <>
             <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）を伝えました。PayPay で送ろう</p>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-              PayPay の「送る」でリンクを作って、下のチャットに貼ってね（ID を教え合わなくて OK）。
-            </p>
+            <PayPayHint side="send" className="mt-1 text-xs text-zinc-700 dark:text-zinc-300">
+              PayPay の「送る」でリンクを作って、下のチャットに貼ってね。
+            </PayPayHint>
           </>
         )}
       </div>

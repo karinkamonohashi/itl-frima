@@ -1,3 +1,4 @@
+import PayPayHint from "./PayPayHint";
 import { PAY_METHOD_LABELS, type PayMethod } from "@/lib/listings";
 
 type Props = { price: number; payMethod: PayMethod };
@@ -22,13 +23,13 @@ export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) 
   return (
     <div className="mt-4 rounded-xl bg-surface p-4 text-sm ring-1 ring-zinc-200 dark:ring-zinc-800">
       <p className="font-bold">支払い：{PAY_METHOD_LABELS[p.payMethod]}</p>
-      <p className="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-400">
-        {paypay
-          ? iAmBuyer
-            ? "PayPay の「送る」でリンクを作って、下のチャットに貼ってください（ID を教え合わなくて OK）。"
-            : "チャットに届いた PayPay のリンクから受け取れます。"
-          : "受け渡しのときに現金で。"}
-      </p>
+      {paypay ? (
+        <PayPayHint side={iAmBuyer ? "send" : "receive"} className="mt-1 text-zinc-600 dark:text-zinc-400">
+          {iAmBuyer ? "PayPay の「送る」でリンクを作って、下のチャットに貼ってください。" : "チャットに届いた PayPay のリンクから受け取れます。"}
+        </PayPayHint>
+      ) : (
+        <p className="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-400">受け渡しのときに現金で。</p>
+      )}
     </div>
   );
 }
