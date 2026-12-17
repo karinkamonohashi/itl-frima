@@ -122,6 +122,11 @@ export default function SellPage() {
               </div>
             </label>
           )}
+          {mode === "free" && (
+            <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-zinc-700 dark:bg-rose-950/40 dark:text-zinc-300">
+              🎁 無料でゆずると、受け取った人が<strong>お礼（ジュース代など）</strong>を PayPay で送ってくれることがあります（相手が決めること・任意です）。
+            </p>
+          )}
         </fieldset>
 
         {mode !== "free" && (

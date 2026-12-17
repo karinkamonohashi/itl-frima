@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PaymentSteps } from "@/components/PaymentGuide";
+import ThanksBox from "./ThanksBox";
 import { ListSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -68,6 +69,10 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
           <TradeActions trade={t} iAmBuyer={iAmBuyer} />
         </div>
       </div>
+
+      {t.listing && t.listing.price === 0 && (t.status === "accepted" || t.status === "completed") && (
+        <ThanksBox tradeId={t.id} iAmBuyer={iAmBuyer} sent={t.thanks_amount} />
+      )}
 
       {t.listing && (t.status === "accepted" || t.status === "requested") && (
         <PaymentSteps

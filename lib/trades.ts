@@ -13,6 +13,7 @@ export type Trade = {
   status: TradeStatus;
   buyer_done: boolean;
   seller_done: boolean;
+  thanks_amount: number | null; // お礼（null = まだ／0 = ありがとうだけ／1以上 = PayPay で送る金額）
   created_at: string;
   updated_at: string;
   listing: {
@@ -36,7 +37,7 @@ export type Message = {
 
 // 買い手・売り手のプロフィールを、それぞれ別の名前で一緒に取ってくる
 const TRADE_COLUMNS =
-  "id, listing_id, buyer_id, seller_id, status, buyer_done, seller_done, created_at, updated_at, " +
+  "id, listing_id, buyer_id, seller_id, status, buyer_done, seller_done, thanks_amount, created_at, updated_at, " +
   "listing:listings(id, title, price, pay_method, meet_place), " +
   "buyer:profiles!transactions_buyer_fk(nickname), " +
   "seller:profiles!transactions_seller_fk(nickname)";

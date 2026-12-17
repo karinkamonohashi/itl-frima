@@ -7,7 +7,7 @@ export type ActionResult = { error?: string };
 
 // DB の関数（supabase/migrations/0002）を呼ぶ。
 // 誰が何をしていいかの確認は DB 側の関数がやるので、ここでは呼ぶだけ。
-async function call(fn: string, args: Record<string, string>) {
+async function call(fn: string, args: Record<string, string | number>) {
   const supabase = await createClient();
   return supabase.rpc(fn, args);
 }
@@ -35,4 +35,12 @@ export async function cancelTrade(txId: string) {
 }
 export async function markHandedOver(txId: string) {
   return step("mark_handed_over", txId);
+}
+
+// 無料の本を受け取る人が、任意でお礼を送る（0 = ありがとうだけ伝える）。supabase/migrations/0008
+export async function sendThanks(txId: string, amount: number): Promise<ActionResult> {
+  if (!Number.isInteger(amount) || amount < 0 || amount > 5000) return { error: "お礼の金額は 0〜5,000 円にしてください" };
+  const { error } = await call("send_thanks", { p_tx_id: txId, p_amount: amount });
+  if (error) return { error: error.message };
+  redirect(`/trades/${txId}`);
 }
