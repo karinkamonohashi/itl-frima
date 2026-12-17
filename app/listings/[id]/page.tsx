@@ -58,7 +58,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           <div className="flex items-start gap-3">
             <h1 className="min-w-0 flex-1 text-xl font-bold leading-snug">{l.title}</h1>
             {isMine ? (
-              <div className="flex shrink-0 flex-col items-center rounded-xl bg-rose-50 px-3 py-1.5 text-[11px] text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
+              <div className="flex shrink-0 flex-col items-center rounded-xl border border-zinc-300 px-3 py-1.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
                 <span className="text-base font-bold tabular-nums">{likeCount}</span>
                 いいね
               </div>

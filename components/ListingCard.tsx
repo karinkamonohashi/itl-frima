@@ -42,8 +42,9 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
           </div>
         ) : (
           likeCount > 0 && (
-            <span className="pointer-events-none absolute bottom-1.5 right-1.5 flex h-8 items-center gap-0.5 rounded-full bg-white/90 px-2 text-xs font-bold text-rose-500 shadow-sm dark:bg-zinc-900/90">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+            // 自分の出品など、自分では押していない本の数は白いハートで
+            <span className="pointer-events-none absolute bottom-1.5 right-1.5 flex h-8 items-center gap-0.5 rounded-full bg-black/55 px-2 text-xs font-bold text-white shadow-sm backdrop-blur">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
                 <path d="M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z" />
               </svg>
               <span className="tabular-nums">{likeCount}</span>

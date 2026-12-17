@@ -63,8 +63,9 @@ export default function LikeButton({
         onClick={toggle}
         aria-pressed={liked}
         aria-label={liked ? "いいねを取り消す" : "いいねする"}
-        className={`flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-full bg-white/90 px-2 shadow-sm backdrop-blur transition active:scale-90 dark:bg-zinc-900/90 ${
-          liked ? "text-rose-500" : "text-zinc-500"
+        // 表紙の上に乗るので、値段と同じ黒っぽい丸に。自分が押したら赤、押してなければ白
+        className={`flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-full bg-black/55 px-2 shadow-sm backdrop-blur transition active:scale-90 ${
+          liked ? "text-rose-400" : "text-white"
         }`}
       >
         {heart}
