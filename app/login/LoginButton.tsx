@@ -31,8 +31,8 @@ export default function LoginButton({ test = false }: { test?: boolean }) {
       disabled={loading}
       className={
         test
-          ? "rounded-full border border-zinc-400 px-6 py-3 text-sm text-zinc-700 disabled:opacity-50 dark:text-zinc-300"
-          : "rounded-full bg-zinc-900 px-6 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+          ? "h-11 rounded-lg border border-zinc-400 px-6 text-sm text-zinc-700 disabled:opacity-50 dark:text-zinc-300"
+          : "h-11 rounded-lg bg-zinc-900 px-6 text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
       }
     >
       {loading ? "移動中…" : test ? "テスト用アカウントでログイン" : "大学アカウントでログイン"}

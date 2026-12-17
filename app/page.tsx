@@ -28,10 +28,10 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       href={href}
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm transition ${
+      className={`flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] transition ${
         active
-          ? "bg-brand-700 font-bold text-white dark:bg-brand-400 dark:text-brand-950"
-          : "bg-surface text-zinc-700 ring-1 ring-zinc-200 dark:text-zinc-300 dark:ring-zinc-800"
+          ? "bg-brand-700 font-semibold text-white dark:bg-brand-400 dark:text-brand-950"
+          : "bg-white text-zinc-700 ring-1 ring-zinc-300 ring-inset dark:bg-transparent dark:text-zinc-300 dark:ring-zinc-700"
       }`}
     >
       {children}
@@ -123,7 +123,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             enterKeyHint="search"
             placeholder="授業名・教科書名・先生名でさがす"
             aria-label="教科書をさがす"
-            className="w-full rounded-full bg-surface py-2.5 pl-11 pr-4 text-base ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-brand-500 dark:ring-zinc-800"
+            className="h-11 w-full rounded-full bg-zinc-100 pl-11 pr-4 text-base outline-none focus:ring-2 focus:ring-brand-500 dark:bg-zinc-900"
           />
         </form>
 
@@ -140,7 +140,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </div>
 
       <div className="mb-3 mt-4 flex items-center justify-between gap-2">
-        <h2 className="shrink-0 text-base font-bold">
+        <h2 className="shrink-0 text-[17px] font-bold md:text-2xl">
           {filtered ? (
             <>
               検索結果 <span className="text-brand-700 dark:text-brand-400">{items.length}</span>件
@@ -189,7 +189,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+        <div className="grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6">
           {items.map((l) => (
             <ListingCard
               key={l.id}

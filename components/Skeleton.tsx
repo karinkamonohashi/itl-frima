@@ -3,7 +3,7 @@ const box = "animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-800";
 
 export function GridSkeleton({ count = 12 }: { count?: number }) {
   return (
-    <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6" aria-label="読み込み中">
+    <div className="mt-4 grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6" aria-label="読み込み中">
       {Array.from({ length: count }, (_, i) => (
         <div key={i}>
           <div className={`${box} aspect-[3/4]`} />

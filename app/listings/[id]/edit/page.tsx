@@ -50,7 +50,7 @@ export default function EditListingPage({ params }: PageProps<"/listings/[id]/ed
       <Suspense fallback={<DetailSkeleton />}>
         <BackLink params={params} />
       </Suspense>
-      <h1 className="mt-2 text-xl font-bold">出品を編集する</h1>
+      <h1 className="mt-2 text-[17px] font-bold md:text-2xl">出品を編集する</h1>
       <Suspense fallback={<DetailSkeleton />}>
         <EditForm params={params} />
       </Suspense>

@@ -8,7 +8,7 @@ export default function LoginPrompt({ message = "教科書を見るには、大�
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{message}</p>
       <Link
         href="/login"
-        className="mt-5 inline-block rounded-full bg-brand-700 px-6 py-3 font-bold text-white dark:bg-brand-500 dark:text-zinc-950"
+        className="mt-5 inline-flex h-11 items-center rounded-lg bg-brand-700 px-6 text-sm font-semibold text-white dark:bg-brand-500 dark:text-zinc-950"
       >
         大学アカウントでログイン
       </Link>

@@ -19,10 +19,10 @@ const FAQ = [
 export default function GuidePage() {
   return (
     <main className="mx-auto w-full pb-10 md:max-w-2xl">
-      <p className="mt-4 inline-block rounded-full bg-accent-100 px-2 py-0.5 text-[11px] text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
+      <p className="mt-4 inline-block rounded-full bg-accent-100 px-2 py-0.5 text-xs text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
         仮の内容です
       </p>
-      <h1 className="mt-2 text-xl font-bold">使い方</h1>
+      <h1 className="mt-2 text-[17px] font-bold md:text-2xl">使い方</h1>
       <ol className="mt-4 space-y-3">
         {STEPS.map((s) => (
           <li key={s.n} className="flex gap-3 rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
@@ -37,7 +37,7 @@ export default function GuidePage() {
         ))}
       </ol>
 
-      <h2 className="mt-8 text-base font-bold">よくある質問</h2>
+      <h2 className="mt-8 text-lg font-semibold md:text-xl">よくある質問</h2>
       <dl className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-800">
         {FAQ.map(([q, a]) => (
           <div key={q} className="py-3">

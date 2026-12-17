@@ -21,7 +21,7 @@ const PAY_METHODS = [
   { value: "any", label: "どちらでも可" },
   { value: "cash", label: "現金" },
 ] as const;
-const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900";
+const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900";
 
 // 編集のときに最初から入れておく値
 export type ListingInitial = {
@@ -130,7 +130,7 @@ export default function ListingForm({
                 }`}
               >
                 <span className="block font-bold">{m.label}</span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">{m.note}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-zinc-500">{m.note}</span>
               </button>
             ))}
           </div>
@@ -185,7 +185,7 @@ export default function ListingForm({
           </p>
         )}
 
-        <button disabled={pending || uploading} className="w-full rounded-full bg-brand-700 py-3 font-bold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
+        <button disabled={pending || uploading} className="h-11 w-full rounded-lg bg-brand-700 text-sm font-semibold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
           {pending ? pendingLabel : uploading ? "写真をアップロード中…" : submitLabel}
         </button>
       </form>

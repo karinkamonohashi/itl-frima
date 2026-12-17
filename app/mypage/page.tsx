@@ -21,7 +21,7 @@ async function MyListings({ userId }: { userId: string }) {
   const counts = await getLikeCounts(items.map((l) => l.id));
   return (
     <section className="mt-6">
-      <h2 className="mb-3 text-base font-bold">出品した教科書（{items.length}）</h2>
+      <h2 className="mb-3 text-lg font-semibold md:text-xl">出品した教科書（{items.length}）</h2>
       {items.length === 0 ? (
         <p className="text-sm text-zinc-500">
           まだ出品していません。
@@ -57,7 +57,7 @@ async function Account() {
         <p className="text-sm">ログインしていません</p>
         <Link
           href="/login"
-          className="mt-4 inline-block rounded-full bg-brand-700 px-6 py-2.5 text-white dark:bg-brand-500 dark:text-zinc-950"
+          className="mt-4 inline-flex h-11 items-center rounded-lg bg-brand-700 px-6 text-sm font-semibold text-white dark:bg-brand-500 dark:text-zinc-950"
         >
           大学アカウントでログイン
         </Link>
@@ -110,7 +110,7 @@ async function Account() {
 export default function MyPage() {
   return (
     <main className="mx-auto w-full pb-8 md:max-w-3xl">
-      <h1 className="mt-4 text-xl font-bold">マイページ</h1>
+      <h1 className="mt-4 text-[17px] font-bold md:text-2xl">マイページ</h1>
       <Suspense fallback={<ListSkeleton rows={2} />}>
         <Account />
       </Suspense>

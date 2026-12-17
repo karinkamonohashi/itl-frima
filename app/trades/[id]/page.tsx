@@ -93,7 +93,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
         />
       )}
 
-      <h2 className="mb-2 mt-6 text-sm font-bold">チャット</h2>
+      <h2 className="mb-2 mt-6 text-lg font-semibold">チャット</h2>
       <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} suggestions={suggestionsFor(t.status, iAmBuyer)} />
       <p className="mt-4 text-xs text-zinc-500">
         ※ LINE などの連絡先の交換はお控えください。受け渡しは、人の多い時間帯・場所で行ってください。

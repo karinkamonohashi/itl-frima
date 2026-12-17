@@ -26,7 +26,7 @@ export default function WantButton({
       <div className="mx-auto max-w-5xl md:max-w-sm md:mx-0">{child}</div>
     </div>
   );
-  const btn = "block w-full rounded-full py-3 text-center font-bold";
+  const btn = "flex h-11 w-full items-center justify-center rounded-lg text-sm font-semibold";
   const primary = `${btn} bg-brand-700 text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950`;
 
   if (isMine) {

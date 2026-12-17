@@ -97,14 +97,14 @@ export default function ThanksBox({
           <button
             disabled={pending}
             onClick={() => setConfirming(null)}
-            className="flex-1 rounded-full border border-zinc-300 py-2.5 text-sm disabled:opacity-50 dark:border-zinc-700"
+            className="h-11 flex-1 rounded-lg border border-zinc-300 text-sm disabled:opacity-50 dark:border-zinc-700"
           >
             やめる
           </button>
           <button
             disabled={pending}
             onClick={() => send(confirming)}
-            className="flex-1 rounded-full bg-rose-500 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            className="h-11 flex-1 rounded-lg bg-rose-500 text-sm font-semibold text-white disabled:opacity-50"
           >
             {pending ? "送信中…" : "送信する"}
           </button>
@@ -171,7 +171,7 @@ export default function ThanksBox({
       <button
         disabled={pending}
         onClick={() => setConfirming(0)}
-        className="mt-3 w-full rounded-full border border-zinc-300 py-2 text-sm disabled:opacity-50 dark:border-zinc-700"
+        className="mt-3 h-10 w-full rounded-lg border border-zinc-300 text-sm disabled:opacity-50 dark:border-zinc-700"
       >
         🙏 お礼のメッセージだけ送る
       </button>

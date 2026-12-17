@@ -101,15 +101,15 @@ export default function PhotoPicker({
             {/* eslint-disable-next-line @next/next/no-img-element -- 手元のプレビュー画像 */}
             <img src={item.preview} alt={`写真${idx + 1}`} className={`h-full w-full object-cover ${item.path ? "" : "opacity-50"}`} />
             {!item.path && (
-              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white drop-shadow">送信中…</span>
+              <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">送信中…</span>
             )}
             {idx === 0 ? (
-              <span className="absolute bottom-0 left-0 right-0 bg-brand-700/90 py-0.5 text-center text-[10px] font-bold text-white">表紙</span>
+              <span className="absolute bottom-0 left-0 right-0 bg-brand-700/90 py-0.5 text-center text-xs font-bold text-white">表紙</span>
             ) : (
               <button
                 type="button"
                 onClick={() => makeCover(item)}
-                className="absolute bottom-0 left-0 right-0 bg-black/55 py-0.5 text-center text-[10px] text-white"
+                className="absolute bottom-0 left-0 right-0 bg-black/55 py-0.5 text-center text-xs text-white"
               >
                 表紙にする
               </button>

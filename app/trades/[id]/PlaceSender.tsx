@@ -63,19 +63,19 @@ export default function PlaceSender({
           onChange={(e) => setNote(e.target.value)}
           maxLength={60}
           placeholder="補足（例：エレベーターの横）"
-          className="mt-3 w-full rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
+          className="mt-3 h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-900"
         />
         <p className="mt-2 text-xs text-zinc-500">※ 1階以外の場所は、メッセージでお伝えください（例：3階の◯◯教室の前）。</p>
         {error && <p className="mt-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
         <div className="mt-3 flex gap-2">
-          <button onClick={onClose} className="flex-1 rounded-full border border-zinc-300 py-2.5 text-sm dark:border-zinc-700">
+          <button onClick={onClose} className="h-11 flex-1 rounded-lg border border-zinc-300 text-sm dark:border-zinc-700">
             やめる
           </button>
           <button
             onClick={send}
             disabled={!pin || sending}
-            className="flex-1 rounded-full bg-brand-700 py-2.5 text-sm font-bold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
+            className="h-11 flex-1 rounded-lg bg-brand-700 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
           >
             {sending ? "送信中…" : pin ? "この場所を送信する" : "地図をタップしてください"}
           </button>

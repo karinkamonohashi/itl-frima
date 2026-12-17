@@ -57,7 +57,7 @@ async function Likes() {
 export default function LikesPage() {
   return (
     <main className="pb-8">
-      <h1 className="mt-4 text-xl font-bold">いいね</h1>
+      <h1 className="mt-4 text-[17px] font-bold md:text-2xl">いいね</h1>
       <Suspense fallback={<GridSkeleton count={6} />}>
         <Likes />
       </Suspense>

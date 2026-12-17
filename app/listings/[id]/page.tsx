@@ -9,7 +9,7 @@ import WantButton from "./WantButton";
 import DeleteButton from "./DeleteButton";
 import LikeButton from "@/components/LikeButton";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
-import { BOOK_ROLE_LABELS, coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
+import { BOOK_ROLE_LABELS, coverColor, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
 import { PaymentSummary } from "@/components/PaymentGuide";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
 
@@ -58,15 +58,15 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             <div className="min-w-0 flex-1">
               {/* 授業名が主役。教科書名はその下 */}
               {l.book_role && (
-                <span className="mb-1 inline-block rounded bg-brand-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
+                <span className="mb-1 inline-block rounded bg-brand-100 px-1.5 py-0.5 text-xs font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
                   {BOOK_ROLE_LABELS[l.book_role]}
                 </span>
               )}
-              <h1 className="text-xl font-bold leading-snug">{l.course ?? l.title}</h1>
+              <h1 className="text-xl font-semibold md:text-2xl">{l.course ?? l.title}</h1>
               {l.course && <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{l.title}</p>}
             </div>
             {isMine ? (
-              <div className="flex shrink-0 flex-col items-center rounded-xl border border-zinc-300 px-3 py-1.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+              <div className="flex shrink-0 flex-col items-center rounded-xl border border-zinc-300 px-3 py-1.5 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
                 <span className="text-base font-bold tabular-nums">{likeCount}</span>
                 いいね
               </div>
@@ -75,7 +75,14 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             )}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <p className={`text-3xl font-black ${l.price === 0 ? "text-accent-500" : ""}`}>{formatPrice(l.price)}</p>
+            {l.price === 0 ? (
+              <p className="text-2xl font-semibold text-accent-500">無料</p>
+            ) : (
+              <p className="flex items-baseline gap-0.5">
+                <span className="text-sm text-zinc-500">¥</span>
+                <span className="text-2xl tabular-nums">{l.price.toLocaleString()}</span>
+              </p>
+            )}
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusPill.cls}`}>{statusPill.text}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
@@ -101,8 +108,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             {rows
               .filter(([, v]) => v)
               .map(([k, v]) => (
-                <div key={k} className="flex gap-4 py-2.5">
-                  <dt className="w-20 shrink-0 text-zinc-500">{k}</dt>
+                <div key={k} className="flex gap-4 py-3">
+                  <dt className="w-24 shrink-0 font-semibold">{k}</dt>
                   <dd className="min-w-0 break-words">{v}</dd>
                 </div>
               ))}
@@ -110,8 +117,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 
           {l.description && (
             <>
-              <h2 className="mt-5 text-sm font-bold">出品者のコメント</h2>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">{l.description}</p>
+              <h2 className="mt-6 text-lg font-semibold md:text-xl">商品の説明</h2>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{l.description}</p>
             </>
           )}
 
@@ -133,7 +140,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
               {(l.status === "open" || l.status === "hidden") && (
                 <Link
                   href={`/listings/${l.id}/edit`}
-                  className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-bold dark:border-zinc-700"
+                  className="inline-flex h-9 items-center rounded-lg border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
                 >
                   ✏️ 編集する
                 </Link>

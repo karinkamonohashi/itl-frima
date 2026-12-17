@@ -20,6 +20,38 @@
   --color-brand-900: #0e443b;
   --color-brand-950: #052722;
 
+  /*
+   * 文字（メルカリの Web 版を実際に測った数字に合わせる）
+   *  - フォント：Helvetica Neue / ヒラギノ / メイリオ
+   *  - 本文 15px・行の高さ 1.4、小さい文字 12px、見出し 17〜24px
+   *  - text-sm を「本文」として使っているので 15px にしてある
+   */
+  --font-sans: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+  --text-xs: 0.75rem; /* 12px：日時・注意書きなど */
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem; /* 15px：本文 */
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.4;
+  --text-lg: 1.125rem; /* 18px：見出し（スマホ） */
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.25rem; /* 20px：商品名（スマホ）・見出し（パソコン） */
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem; /* 24px：商品名・値段（パソコン） */
+  --text-2xl--line-height: 1.4;
+
+  /*
+   * グレー（メルカリと同じ考え方：本文 #333、補足 #666、うすい補足 #999、線 #ccc）
+   * 暗い背景で使う 700〜950 は Tailwind 標準のまま
+   */
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f5f5f5;
+  --color-zinc-200: #e5e5e5;
+  --color-zinc-300: #cccccc;
+  --color-zinc-400: #999999;
+  --color-zinc-500: #666666;
+  --color-zinc-600: #555555;
+
   --color-accent-100: #fff3d6;
   --color-accent-400: #f6b73c;
   --color-accent-500: #e99a12;
@@ -27,8 +59,8 @@
 }
 
 :root {
-  --background: #f6f7f6;
-  --foreground: #18181b;
+  --background: #ffffff;
+  --foreground: #333333;
   --surface: #ffffff;
 }
 
@@ -49,7 +81,9 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.4;
 }
 
 /* 横スクロールするチップの列で、スクロールバーを隠す */

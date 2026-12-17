@@ -79,7 +79,7 @@ export default function LikeButton({
       type="button"
       onClick={toggle}
       aria-pressed={liked}
-      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-[11px] transition active:scale-95 ${
+      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-xs transition active:scale-95 ${
         liked
           ? "border-rose-300 bg-rose-50 text-rose-600 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
           : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"

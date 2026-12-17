@@ -30,7 +30,7 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
           </span>
         ) : (
           isNew(l.created_at) && (
-            <span className="pointer-events-none absolute left-0 top-0 rounded-br-md rounded-tl-md bg-accent-400 px-1.5 py-0.5 text-[10px] font-black tracking-wide text-accent-900">
+            <span className="pointer-events-none absolute left-0 top-0 rounded-br-md rounded-tl-md bg-accent-400 px-1.5 py-0.5 text-xs font-black tracking-wide text-accent-900">
               NEW
             </span>
           )
@@ -55,9 +55,9 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
       </div>
       <Link href={href} className="block">
         {/* 授業名で探す人が多いので、授業名を大きく・教科書名を小さく */}
-        <p className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug group-hover:underline">
+        <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug group-hover:underline">
           {l.book_role === "required" && (
-            <span className="mr-1 inline-block rounded bg-brand-100 px-1 align-[1px] text-[10px] font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">指定</span>
+            <span className="mr-1 inline-block rounded bg-brand-100 px-1 align-[1px] text-xs font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">指定</span>
           )}
           {l.course ?? l.title}
         </p>

@@ -138,11 +138,11 @@ export default function Chat({
                     className="relative block w-full bg-zinc-100 p-1.5 dark:bg-zinc-900"
                   >
                     <FloorMap pin={{ x: m.pin_x, y: m.pin_y }} small />
-                    <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] text-white">🔍 拡大</span>
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-xs text-white">🔍 拡大</span>
                   </button>
                   <div className={`px-3 py-1.5 text-sm ${mine ? "bg-brand-700 text-white dark:bg-brand-600" : "bg-zinc-100 dark:bg-zinc-800"}`}>
                     {m.body}
-                    <div className={`mt-0.5 text-right text-[10px] ${mine ? "text-brand-100" : "text-zinc-500"}`}>
+                    <div className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100" : "text-zinc-500"}`}>
                       1階・{new Date(m.created_at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
                     </div>
                   </div>
@@ -164,7 +164,7 @@ export default function Chat({
               >
                 {m.body}
                 <div
-                  className={`mt-0.5 text-right text-[10px] ${mine ? "text-brand-100" : "text-zinc-500"}`}
+                  className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100" : "text-zinc-500"}`}
                 >
                   {new Date(m.created_at).toLocaleTimeString("ja-JP", {
                     hour: "2-digit",
@@ -184,7 +184,7 @@ export default function Chat({
           <button
             type="button"
             onClick={() => setPlacing(true)}
-            className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 py-2 text-sm font-bold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+            className="mb-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
           >
             📍 1階の地図で待ち合わせ場所を送る
           </button>

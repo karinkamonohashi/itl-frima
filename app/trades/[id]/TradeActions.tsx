@@ -17,8 +17,8 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
       if (r?.error) setError(r.error);
     });
 
-  const primary = "flex-1 rounded-full bg-brand-700 py-2.5 font-bold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950";
-  const secondary = "flex-1 rounded-full border border-zinc-300 py-2.5 disabled:opacity-50 dark:border-zinc-700";
+  const primary = "h-11 flex-1 rounded-lg bg-brand-700 text-sm font-semibold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950";
+  const secondary = "h-11 flex-1 rounded-lg border border-zinc-300 text-sm disabled:opacity-50 dark:border-zinc-700";
 
   const myDone = iAmBuyer ? trade.buyer_done : trade.seller_done;
   // リクエスト段階の出品者には「お断りする」があるので、中止ボタンは出さない（同じ意味のボタンが2つになるため）

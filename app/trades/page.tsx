@@ -87,7 +87,7 @@ async function TradeList() {
 export default function TradesPage() {
   return (
     <main className="mx-auto w-full pb-8 md:max-w-2xl">
-      <h1 className="mt-4 text-xl font-bold">やりとり</h1>
+      <h1 className="mt-4 text-[17px] font-bold md:text-2xl">やりとり</h1>
       <Suspense fallback={<ListSkeleton />}>
         <TradeList />
       </Suspense>

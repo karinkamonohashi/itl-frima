@@ -47,14 +47,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </span>
               <span>
                 <span className="block text-base font-black tracking-tight text-brand-800 dark:text-brand-300">わうわう教科書</span>
-                <span className="block text-[10px] text-zinc-500">国際情報学部（iTL）の教科書フリマ</span>
+                <span className="block text-xs text-zinc-500">国際情報学部（iTL）の教科書フリマ</span>
               </span>
             </Link>
             <div className="flex items-center gap-3">
               <Suspense fallback={<HeaderNavView pathname="" />}>
                 <HeaderNavWithBadge />
               </Suspense>
-              <span className="rounded-full bg-accent-100 px-2 py-0.5 text-[11px] text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
+              <span className="rounded-full bg-accent-100 px-2 py-0.5 text-xs text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
                 試作版
               </span>
             </div>

@@ -34,7 +34,7 @@ export default function TermsPage() {
       <p className="mt-4 rounded-lg bg-accent-100 px-3 py-2 text-xs text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
         これは<strong>案（たたき台）</strong>です。正式に公開する前に見直します。
       </p>
-      <h1 className="mt-4 text-xl font-bold">利用規約（案）</h1>
+      <h1 className="mt-4 text-[17px] font-bold md:text-2xl">利用規約（案）</h1>
       {SECTIONS.map(([title, items], i) => (
         <section key={title} className="mt-6">
           <h2 className="text-base font-bold">
