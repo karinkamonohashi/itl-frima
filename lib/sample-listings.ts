@@ -23,8 +23,6 @@ export type Listing = {
 // 国際情報学部（iTL）向けの分野。授業の大まかなくくり
 export const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養"];
 
-// 受け渡し場所（仮）。市ヶ谷田町キャンパスの地図ができたら、そこの名前に合わせる
-export const MEET_PLACES = ["1階エントランス", "1階ラウンジ", "図書室前", "学生ラウンジ", "その他"];
 
 export const SAMPLE_LISTINGS: Listing[] = [
   { id: "1", title: "情報法入門", author: "山本 健一", course: "情報法概論", professor: "佐藤先生", category: "法・政策", condition: "書き込み少し", price: 1200, meetPlace: "1階ラウンジ", description: "1年前期で使いました。重要なところに蛍光ペンで線を引いています。書き込みは数ページだけです。", seller: { nickname: "じょうほうほう", grade: "2年", rating: 4.9, trades: 7 }, postedAt: "12分前", color: "#1f4e79", status: "open" },

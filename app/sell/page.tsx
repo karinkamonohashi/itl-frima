@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import BookCover from "@/components/BookCover";
-import { CATEGORIES, MEET_PLACES } from "@/lib/sample-listings";
+import MeetMap from "@/components/MeetMap";
+import { CATEGORIES } from "@/lib/sample-listings";
+import { MEET_PLACES } from "@/lib/meet-spots";
 
 const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"];
 const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900";
@@ -11,6 +13,7 @@ export default function SellPage() {
   const [title, setTitle] = useState("");
   const [free, setFree] = useState(false);
   const [done, setDone] = useState(false);
+  const [place, setPlace] = useState(MEET_PLACES[0]);
 
   if (done) {
     return (
@@ -98,12 +101,29 @@ export default function SellPage() {
           </label>
         </div>
 
-        <label className="block text-sm font-bold">
-          受け渡し場所
-          <select className={input}>
-            {MEET_PLACES.map((p) => <option key={p}>{p}</option>)}
-          </select>
-        </label>
+        <div>
+          <p className="text-sm font-bold">受け渡し場所</p>
+          <p className="mt-0.5 text-xs text-zinc-500">地図のピンを押すか、下から選んでください。</p>
+          <div className="mt-2">
+            <MeetMap selected={place} onSelect={setPlace} />
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {MEET_PLACES.map((p) => (
+              <button
+                type="button"
+                key={p}
+                onClick={() => setPlace(p)}
+                className={`rounded-full border px-3 py-1 text-sm ${
+                  place === p
+                    ? "border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950"
+                    : "border-zinc-300 dark:border-zinc-700"
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <label className="block text-sm font-bold">
           コメント

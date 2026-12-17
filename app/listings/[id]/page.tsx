@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/BookCover";
 import WantButton from "./WantButton";
+import MeetMap from "@/components/MeetMap";
+import { findSpotByName } from "@/lib/meet-spots";
 import { SAMPLE_LISTINGS, findListing, formatPrice } from "@/lib/sample-listings";
 
 // サンプルの出品は数が決まっているので、ビルド時に全ページを作っておく
@@ -49,6 +51,14 @@ export default async function ListingPage({ params }: PageProps<"/listings/[id]"
               </div>
             ))}
           </dl>
+
+          {findSpotByName(l.meetPlace) && (
+            <div className="mt-4">
+              <h2 className="text-sm font-bold">受け渡し場所：{l.meetPlace}</h2>
+              <p className="mb-2 text-xs text-zinc-500">{findSpotByName(l.meetPlace)?.hint}</p>
+              <MeetMap selected={l.meetPlace} />
+            </div>
+          )}
 
           <h2 className="mt-5 text-sm font-bold">出品者のコメント</h2>
           <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{l.description}</p>
