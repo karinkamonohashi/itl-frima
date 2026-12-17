@@ -3,68 +3,30 @@ import { PAY_METHOD_LABELS, type PayMethod } from "@/lib/listings";
 type Props = { price: number; payMethod: PayMethod };
 
 const isFree = ({ price }: Props) => price === 0;
-const usesPayPay = (m: PayMethod) => m !== "cash";
 
-// 商品ページ用：払い方のまとめ（小さめ）
+// 商品ページ用：払い方（1行だけ）
 export function PaymentSummary(p: Props) {
-  if (isFree(p)) {
-    return <Box title="お金のやりとりなし">無料で譲ります。受け渡しのときにお金は要りません。</Box>;
-  }
   return (
-    <Box title={`支払い：${PAY_METHOD_LABELS[p.payMethod]}（会ったときにその場で）`}>
-      本を見て確かめてから、その場で払えます。前払いは要りません。
-    </Box>
+    <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+      {isFree(p) ? "無料（お金のやりとりなし）" : `支払い：${PAY_METHOD_LABELS[p.payMethod]}`}
+    </p>
   );
 }
 
-// 取引画面用：当日の流れ
+// 取引画面用：払い方（PayPay はリンクで送る。会わなくても送れる）
 export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) {
-  const free = isFree(p);
-  const steps: string[] = ["会ったら、まず本の状態をいっしょに確かめる"];
-
-  if (!free) {
-    if (usesPayPay(p.payMethod)) {
-      steps.push(
-        iAmBuyer
-          ? "その場で PayPay：相手が見せる「受け取る」の QR コードを読み取って送る" +
-              (p.payMethod === "any" ? "（現金でもOK）" : "")
-          : "その場で PayPay：アプリの「受け取る」で自分の QR コードを見せる" + (p.payMethod === "any" ? "（現金でもOK）" : ""),
-      );
-      steps.push(iAmBuyer ? "相手の画面で、届いたことを確かめてもらう" : "PayPay の履歴で、届いたことを確かめる");
-    } else {
-      steps.push("その場で現金で払う（おつりが出ないように用意しておくと楽）");
-    }
-  }
-  steps.push("おたがいに、この画面の「受け渡し済み」を押す");
-
+  if (isFree(p)) return null;
+  const paypay = p.payMethod !== "cash";
   return (
-    <div className="mt-4 rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
-      <p className="text-sm font-bold">当日の流れ{free ? "" : `（支払い：${PAY_METHOD_LABELS[p.payMethod]}）`}</p>
-      <ol className="mt-2 space-y-1.5 text-sm">
-        {steps.map((s, i) => (
-          <li key={s} className="flex gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-[11px] font-bold text-white dark:bg-brand-400 dark:text-brand-950">
-              {i + 1}
-            </span>
-            <span className="leading-snug">{s}</span>
-          </li>
-        ))}
-      </ol>
-      {!free && (
-        <p className="mt-3 rounded-lg bg-accent-100 px-3 py-2 text-xs leading-relaxed text-accent-900 dark:bg-accent-900/40 dark:text-accent-100">
-          ⚠️ お金はアプリを通りません。<strong>本を受け取る前に送る「前払い」はおすすめしません</strong>
-          （相手が来られなかったとき、返ってこないことがあります）。
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Box({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="mt-4 rounded-xl bg-surface p-3 text-sm ring-1 ring-zinc-200 dark:ring-zinc-800">
-      <p className="font-bold">{title}</p>
-      <p className="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-400">{children}</p>
+    <div className="mt-4 rounded-xl bg-surface p-4 text-sm ring-1 ring-zinc-200 dark:ring-zinc-800">
+      <p className="font-bold">支払い：{PAY_METHOD_LABELS[p.payMethod]}</p>
+      <p className="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-400">
+        {paypay
+          ? iAmBuyer
+            ? "PayPay の「送る」でリンクを作って、下のチャットに貼ってください（ID を教え合わなくて OK）。"
+            : "チャットに届いた PayPay のリンクから受け取れます。"
+          : "受け渡しのときに現金で。"}
+      </p>
     </div>
   );
 }

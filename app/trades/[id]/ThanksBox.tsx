@@ -45,7 +45,7 @@ export default function ThanksBox({
           <>
             <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）を PayPay で送ってくれるそうです</p>
             <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-              会っているときは「受け取る」の QR コードを見せてね。あとから届くときは、チャットのリンクから受け取れます。
+              チャットに届いた PayPay のリンクから受け取れます。
             </p>
           </>
         )}
@@ -62,13 +62,9 @@ export default function ThanksBox({
         ) : (
           <>
             <p className="text-sm font-bold">🎁 お礼（¥{sent.toLocaleString("ja-JP")}）を伝えました。PayPay で送ろう</p>
-            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-              <li>・<strong>会っているとき</strong>：相手の「受け取る」の QR コードを読み取って送る</li>
-              <li>
-                ・<strong>あとから送るとき</strong>：PayPay の「送る」で<strong>リンクを作って</strong>、下のチャットに貼る（ID
-                を教え合わなくてOK）
-              </li>
-            </ul>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+              PayPay の「送る」でリンクを作って、下のチャットに貼ってね（ID を教え合わなくて OK）。
+            </p>
           </>
         )}
       </div>

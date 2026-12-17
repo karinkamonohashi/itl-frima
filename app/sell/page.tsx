@@ -14,8 +14,8 @@ const PRICE_MODES = [
   { value: "free", label: "無料", note: "タダで譲る" },
 ] as const;
 const PAY_METHODS = [
-  { value: "any", label: "どちらでもOK" },
   { value: "paypay", label: "PayPay" },
+  { value: "any", label: "どちらでもOK" },
   { value: "cash", label: "現金" },
 ] as const;
 const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900";
@@ -138,14 +138,11 @@ export default function SellPage() {
                   key={m.value}
                   className="flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1.5 text-sm has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50 dark:border-zinc-700 dark:has-[:checked]:bg-brand-950"
                 >
-                  <input type="radio" name="pay_method" value={m.value} defaultChecked={m.value === "any"} className="accent-brand-700" />
+                  <input type="radio" name="pay_method" value={m.value} defaultChecked={m.value === "paypay"} className="accent-brand-700" />
                   {m.label}
                 </label>
               ))}
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-              おすすめ：<strong>会ったときに、その場で PayPay</strong>（「受け取る」の QR コードを見せるだけ）。お金はアプリを通りません。
-            </p>
           </fieldset>
         )}
 

@@ -39,7 +39,7 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
   }
   if (mode === "fixed" && price === 0) return { error: "無料で譲るときは「無料」を選んでください。" };
 
-  const payMethod = String(form.get("pay_method") ?? "any");
+  const payMethod = String(form.get("pay_method") ?? "paypay");
   if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "受け取り方の選び方が正しくありません。" };
 
   const isbnRaw = text(form, "isbn", 20)?.replace(/[\s-]/g, "") ?? null;

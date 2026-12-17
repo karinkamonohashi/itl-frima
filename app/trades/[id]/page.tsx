@@ -20,7 +20,7 @@ function guide(status: string, iAmBuyer: boolean, myDone: boolean) {
   if (status === "accepted")
     return myDone
       ? "相手が「受け渡し済み」を押すと取引完了です。"
-      : "チャットで日時を決めて、学内で手渡ししましょう。お金のやりとりは受け渡しのときに直接（現金・PayPay など）。終わったら下のボタンを押してください。";
+      : "チャットで日時を決めて、学内で手渡ししましょう。終わったら下のボタンを押してください。";
   if (status === "completed") return "取引が完了しました。ありがとうございました！";
   if (status === "declined") return iAmBuyer ? "今回は見送られました。" : "このリクエストはお断りしました。";
   return "この取引は中止されました。";
@@ -74,7 +74,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
         <ThanksBox tradeId={t.id} iAmBuyer={iAmBuyer} sent={t.thanks_amount} />
       )}
 
-      {t.listing && (t.status === "accepted" || t.status === "requested") && (
+      {t.listing && t.status === "accepted" && (
         <PaymentSteps
           iAmBuyer={iAmBuyer}
           price={t.listing.price}
@@ -94,8 +94,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
       <h2 className="mb-2 mt-6 text-sm font-bold">チャット</h2>
       <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} />
       <p className="mt-4 text-xs text-zinc-500">
-        LINE などの連絡先の交換はおすすめしません。受け渡しは人の多い時間・場所で。PayPay はその場で QR
-        コードを読み取れば、ID を教え合わなくても送れます。
+        LINE などの連絡先の交換はおすすめしません。受け渡しは人の多い時間・場所で。
       </p>
     </>
   );
