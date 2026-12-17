@@ -8,7 +8,8 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 |---|---|---|
 | `0001_profiles_and_listings.sql` | プロフィールと出品 | ✅ |
 | `0002_transactions_and_messages.sql` | 「欲しい！」リクエスト・取引・チャット | ✅ |
-| `0003_likes.sql` | いいね（気になる教科書の保存） | まだ |
+| `0003_likes.sql` | いいね（気になる教科書の保存） | ✅ |
+| `0004_test_accounts.sql` | テスト用アカウントの名簿（大学メール以外で動作確認するため） | まだ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く
@@ -76,3 +77,22 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 
 実行のしかたは上と同じ（SQL Editor → New query → 貼る → Run）。
 ※ 見本の出品者は自分なので、自分では「欲しい！」を押せません。友達のアカウントで試してください。
+
+## 0004：テスト用アカウント（自分ひとりで「2人目」を試す）
+友達がいなくても取引やチャットを試せるように、**名簿に入れたアドレスだけ**は大学メールでなくてもログインできるようにする仕組み。
+
+| 部分 | 意味 |
+|---|---|
+| `test_emails` テーブル | テスト用に許可するアドレスの名簿。アプリからは見えず、SQL Editor（やClaudeのSupabaseコネクタ）からだけ変えられる |
+| `is_university_email` の変更 | 「大学メール **または** 名簿にある」なら OK に。登録・出品・「欲しい！」の全部に効く |
+| `am_i_allowed()` | ログイン直後にアプリが「自分は入ってよい人？」を確認する関数 |
+
+### 使い方
+1. Google Cloud の OAuth 同意画面の「テストユーザー」に、そのアドレス（例：自分の Gmail）を追加する
+2. 名簿に入れる：`insert into public.test_emails (email, note) values ('自分のgmail@gmail.com', 'テスト用');`（小文字で）
+3. `https://wauwaukyoukasho.vercel.app/login?test=1` を開き、「テスト用アカウントでログイン」から Gmail を選ぶ
+   - 別のブラウザやシークレットウィンドウを使うと、大学アカウントと同時にログインしておける
+
+### テストが終わったら
+`delete from public.test_emails where email = '自分のgmail@gmail.com';` で名簿から消す。次のログインからまた大学メールだけに戻る。
+※ 0001 をもう一度実行すると判定が元に戻る（名簿が効かなくなる）ので、そのあとは 0004 も実行し直すこと。

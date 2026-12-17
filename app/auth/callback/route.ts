@@ -27,7 +27,13 @@ export async function GET(request: Request) {
 
   // 大学アカウント以外はログアウトさせる
   // （DB 側でも登録そのものを拒否している。supabase/migrations/0001 を参照）
-  if (!isAllowedEmail(data.user?.email)) {
+  // 大学メールでなくても、DB のテスト用名簿（0004）に入っていれば通す
+  let allowed = isAllowedEmail(data.user?.email);
+  if (!allowed) {
+    const { data: ok } = await supabase.rpc("am_i_allowed");
+    allowed = ok === true;
+  }
+  if (!allowed) {
     await supabase.auth.signOut();
     return NextResponse.redirect(`${origin}/login?error=domain`);
   }

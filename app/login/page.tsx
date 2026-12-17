@@ -21,6 +21,18 @@ async function ErrorMessage({ searchParams }: Pick<PageProps<"/login">, "searchP
   );
 }
 
+// /login?test=1 のときだけ、テスト用ログインのボタンを出す（ふだんの人には見せない）
+async function TestLogin({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+  const { test } = await searchParams;
+  if (test !== "1" || !isSupabaseConfigured) return null;
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
+      <p className="text-xs text-zinc-500">開発者用：テスト用名簿に入っているアドレスだけログインできます</p>
+      <LoginButton test />
+    </div>
+  );
+}
+
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
@@ -36,6 +48,9 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       ) : (
         <p className="text-sm text-zinc-500">（Supabase の設定がまだです）</p>
       )}
+      <Suspense>
+        <TestLogin searchParams={searchParams} />
+      </Suspense>
       <Link href="/" className="text-sm text-zinc-500 underline">
         トップへ戻る
       </Link>
