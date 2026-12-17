@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import BookCover from "@/components/BookCover";
 import MeetMap from "@/components/MeetMap";
+import PhotoPicker from "@/components/PhotoPicker";
 import { MEET_PLACES } from "@/lib/meet-spots";
 import { createListing, type SellState } from "./actions";
 
@@ -27,23 +27,18 @@ const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.
 
 export default function SellPage() {
   const [state, formAction, pending] = useActionState<SellState, FormData>(createListing, {});
-  const [title, setTitle] = useState("");
   const [mode, setMode] = useState<"fixed" | "free">("fixed");
   const [place, setPlace] = useState(MEET_PLACES[0]);
+  const [uploading, setUploading] = useState(false);
 
   return (
     <main className="mx-auto w-full pb-8 md:max-w-2xl">
       <h1 className="mt-4 text-xl font-bold">教科書を出品する</h1>
 
       <form action={formAction} className="mt-4 space-y-5">
-        <div className="flex gap-4">
-          <div className="w-24 shrink-0">
-            <BookCover title={title || "教科書名"} color="#2e7d5b" />
-          </div>
-          <div className="flex flex-1 flex-col justify-center rounded-lg border-2 border-dashed border-zinc-300 p-3 text-center text-sm text-zinc-500 dark:border-zinc-700">
-            写真を追加（最大4枚）
-            <span className="mt-1 text-xs">※ 写真は次のアップデートで使えるようになります</span>
-          </div>
+        <div>
+          <p className="mb-2 text-sm font-bold">写真</p>
+          <PhotoPicker onBusyChange={setUploading} />
         </div>
 
         {/* みんな授業名で探すので、授業名がいちばん上 */}
@@ -53,7 +48,7 @@ export default function SellPage() {
         </label>
         <label className="block text-sm font-bold">
           教科書名 <span className="text-red-600">*</span>
-          <input name="title" required maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} className={input} placeholder="例：ゼロから始める統計入門" />
+          <input name="title" required maxLength={100} className={input} placeholder="例：ゼロから始める統計入門" />
           <span className="mt-1 block text-xs font-normal text-zinc-500">シラバスの『 』の中をそのままコピペでOK</span>
         </label>
         <label className="block text-sm font-bold">
@@ -192,8 +187,8 @@ export default function SellPage() {
           </p>
         )}
 
-        <button disabled={pending} className="w-full rounded-full bg-brand-700 py-3 font-bold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
-          {pending ? "出品しています…" : "出品する"}
+        <button disabled={pending || uploading} className="w-full rounded-full bg-brand-700 py-3 font-bold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
+          {pending ? "出品しています…" : uploading ? "写真を送っています…" : "出品する"}
         </button>
       </form>
     </main>

@@ -60,7 +60,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
       {t.listing && (
         <Link href={`/listings/${t.listing.id}`} className="mt-3 flex items-center gap-3 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-900">
           <div className="w-10 shrink-0">
-            <BookCover title="" color={coverColor(t.listing.id)} />
+            <BookCover title="" color={coverColor(t.listing.id)} photo={t.listing.photos?.[0]} />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{t.listing.title}</p>

@@ -22,6 +22,7 @@ export type Trade = {
     price: number;
     pay_method: PayMethod;
     meet_place: string;
+    photos: string[];
   } | null;
   buyer: { nickname: string | null } | null;
   seller: { nickname: string | null } | null;
@@ -39,7 +40,7 @@ export type Message = {
 // 買い手・売り手のプロフィールを、それぞれ別の名前で一緒に取ってくる
 const TRADE_COLUMNS =
   "id, listing_id, buyer_id, seller_id, status, buyer_done, seller_done, thanks_amount, created_at, updated_at, " +
-  "listing:listings(id, title, price, pay_method, meet_place), " +
+  "listing:listings(id, title, price, pay_method, meet_place, photos), " +
   "buyer:profiles!transactions_buyer_fk(nickname), " +
   "seller:profiles!transactions_seller_fk(nickname)";
 

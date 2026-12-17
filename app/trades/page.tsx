@@ -42,7 +42,7 @@ async function TradeList() {
               <li key={t.id}>
                 <Link href={`/trades/${t.id}`} className="flex gap-3 py-3">
                   <div className="w-12 shrink-0">
-                    <BookCover title="" color={coverColor(t.listing_id)} />
+                    <BookCover title="" color={coverColor(t.listing_id)} photo={t.listing?.photos?.[0]} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

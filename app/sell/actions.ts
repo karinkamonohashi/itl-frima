@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, CONDITIONS } from "@/lib/listings";
+import { MAX_PHOTOS, isOwnPhotoPath } from "@/lib/photos";
 
 export type SellState = { error?: string };
 
@@ -48,6 +49,17 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
   const payMethod = String(form.get("pay_method") ?? "paypay");
   if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "受け取り方の選び方が正しくありません。" };
 
+  // 写真：画面で送っておいたファイルの場所のリスト（JSON）。自分のフォルダのものだけ受け付ける
+  let photos: string[] = [];
+  try {
+    const raw: unknown = JSON.parse(String(form.get("photos") ?? "[]"));
+    if (Array.isArray(raw)) photos = raw.filter((p): p is string => typeof p === "string");
+  } catch {}
+  const uid = String(claims.claims.sub);
+  if (photos.length > MAX_PHOTOS || photos.some((p) => !isOwnPhotoPath(p, uid))) {
+    return { error: "写真をもう一度選び直してください。" };
+  }
+
   const meetPlace = text(form, "meet_place", 40);
   if (!meetPlace) return { error: "受け渡し場所を選んでください。" };
 
@@ -57,6 +69,7 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
       title,
       course,
       book_role: bookRole,
+      photos,
       professor: text(form, "professor", 40),
       category,
       condition,

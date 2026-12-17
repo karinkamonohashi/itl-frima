@@ -3,6 +3,7 @@ import { DetailSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/BookCover";
+import PhotoGallery from "@/components/PhotoGallery";
 import LoginPrompt from "@/components/LoginPrompt";
 import MeetMap from "@/components/MeetMap";
 import WantButton from "./WantButton";
@@ -49,7 +50,11 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
     <>
       <div className="mt-3 grid gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:gap-10">
         <div className="mx-auto w-48 md:sticky md:top-20 md:w-full md:self-start">
-          <BookCover title={l.title} color={coverColor(l.id)} size="lg" />
+          {l.photos?.length ? (
+            <PhotoGallery photos={l.photos} title={l.title} />
+          ) : (
+            <BookCover title={l.title} color={coverColor(l.id)} size="lg" />
+          )}
         </div>
 
         <div>

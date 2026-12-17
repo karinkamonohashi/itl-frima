@@ -1,0 +1,15 @@
+// 出品写真の置き場所（Supabase Storage）。ブラウザでもサーバーでも使える
+import { SUPABASE_URL } from "@/lib/supabase/config";
+
+export const PHOTO_BUCKET = "listing-photos";
+export const MAX_PHOTOS = 4;
+
+// 保存したパス（"ユーザーID/ランダム.jpg"）から、表示用の URL を作る
+export function photoUrl(path: string) {
+  return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
+}
+
+// 自分のフォルダの、アプリが作った名前のファイルだけ OK（DB の listing_photos_ok と同じルール）
+export function isOwnPhotoPath(path: string, userId: string) {
+  return new RegExp(`^${userId}/[0-9a-f-]{36}\\.(jpg|webp)$`).test(path);
+}

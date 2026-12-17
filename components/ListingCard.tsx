@@ -15,7 +15,7 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
       {/* 表紙。リンクを全面に敷き、その上にハートだけ別のボタンとして重ねる（a の中に button は入れられないため） */}
       <div className="relative">
         <div className={ribbon ? "opacity-60" : ""}>
-          <BookCover title={l.title} color={coverColor(l.id)} />
+          <BookCover title={l.title} color={coverColor(l.id)} photo={l.photos?.[0]} />
         </div>
         <span
           className={`pointer-events-none absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-sm font-bold shadow-sm ${

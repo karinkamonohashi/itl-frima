@@ -25,6 +25,7 @@ export type Listing = {
   title: string;
   course: string | null;
   book_role: BookRole | null;
+  photos: string[]; // Storage のパス。1枚目が表紙
   professor: string | null;
   category: string | null;
   condition: string;
@@ -38,7 +39,7 @@ export type Listing = {
 };
 
 const COLUMNS =
-  "id, seller_id, title, course, book_role, professor, category, condition, price, pay_method, meet_place, description, status, created_at";
+  "id, seller_id, title, course, book_role, photos, professor, category, condition, price, pay_method, meet_place, description, status, created_at";
 
 // 今ログインしている人のID（ログインしていなければ null）
 // cache で包むと、1回の表示の中で何度呼んでも確認は1回だけで済む（速くなる）
