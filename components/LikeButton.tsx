@@ -64,12 +64,12 @@ export default function LikeButton({
         aria-pressed={liked}
         aria-label={liked ? "いいねを取り消す" : "いいねする"}
         // 表紙の上に乗るので、値段と同じ黒っぽい丸に。自分が押したら赤、押してなければ白
-        className={`flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-full bg-black/55 px-2 shadow-sm backdrop-blur transition active:scale-90 ${
-          liked ? "text-rose-400" : "text-white"
+        className={`flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-full bg-black/60 px-2 backdrop-blur-sm transition active:scale-90 ${
+          liked ? "text-rose-300" : "text-white"
         }`}
       >
         {heart}
-        {count > 0 && <span className="text-xs font-bold tabular-nums">{count}</span>}
+        {count > 0 && <span className="text-xs font-semibold tabular-nums text-white">{count}</span>}
       </button>
     );
   }
@@ -81,7 +81,7 @@ export default function LikeButton({
       aria-pressed={liked}
       className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-xs transition active:scale-95 ${
         liked
-          ? "border-rose-300 bg-rose-50 text-rose-600 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+          ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
           : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
       }`}
     >

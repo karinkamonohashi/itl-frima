@@ -75,7 +75,15 @@
     --background: #0b0d0c;
     --foreground: #ececec;
     --surface: #161918;
+    /* 暗い画面では、補足のグレー文字を明るくする（#666 だと黒背景でコントラスト 3.4 しかなく読みにくい → #8f8f8f で 5 以上） */
+    --color-zinc-500: #8f8f8f;
   }
+}
+
+/* 入力欄の「例：」の文字。ブラウザまかせだと薄すぎる（白背景で 2.8）ので、補足文字と同じグレーにして 4.5 以上にする */
+::placeholder {
+  color: var(--color-zinc-500);
+  opacity: 1;
 }
 
 body {

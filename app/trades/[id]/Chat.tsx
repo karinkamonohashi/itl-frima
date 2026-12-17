@@ -138,11 +138,11 @@ export default function Chat({
                     className="relative block w-full bg-zinc-100 p-1.5 dark:bg-zinc-900"
                   >
                     <FloorMap pin={{ x: m.pin_x, y: m.pin_y }} small />
-                    <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-xs text-white">🔍 拡大</span>
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-1.5 py-0.5 text-xs text-white">🔍 拡大</span>
                   </button>
                   <div className={`px-3 py-1.5 text-sm ${mine ? "bg-brand-700 text-white dark:bg-brand-600" : "bg-zinc-100 dark:bg-zinc-800"}`}>
                     {m.body}
-                    <div className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100" : "text-zinc-500"}`}>
+                    <div className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100 dark:text-white" : "text-zinc-500"}`}>
                       1階・{new Date(m.created_at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
                     </div>
                   </div>
@@ -164,7 +164,7 @@ export default function Chat({
               >
                 {m.body}
                 <div
-                  className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100" : "text-zinc-500"}`}
+                  className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100 dark:text-white" : "text-zinc-500"}`}
                 >
                   {new Date(m.created_at).toLocaleTimeString("ja-JP", {
                     hour: "2-digit",
@@ -179,29 +179,27 @@ export default function Chat({
       </div>
 
       {canSend && (
-        <div className="sticky bottom-20 md:bottom-0 mt-3 bg-background/95 py-2">
-          {/* 何のボタンか一目でわかるように、アイコンだけにせず言葉で書く */}
-          <button
-            type="button"
-            onClick={() => setPlacing(true)}
-            className="mb-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
-          >
-            📍 1階の地図で待ち合わせ場所を送る
-          </button>
-          {suggestions.length > 0 && (
-            <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-              {suggestions.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => pickSuggestion(s)}
-                  className="shrink-0 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs text-brand-900 dark:border-brand-900 dark:bg-brand-950/50 dark:text-brand-100"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 mt-3 border-t border-zinc-200 bg-background px-4 pb-2 pt-2 md:bottom-0 dark:border-zinc-800">
+          {/* 場所を送るボタンは定型文と同じ列に入れて、入力欄まわりを小さく保つ（メッセージが見やすいように） */}
+          <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+            <button
+              type="button"
+              onClick={() => setPlacing(true)}
+              className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-rose-300 px-3 text-xs font-semibold text-rose-700 dark:border-rose-800 dark:text-rose-300"
+            >
+              📍 地図で場所を送る
+            </button>
+            {suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => pickSuggestion(s)}
+                className="flex h-8 shrink-0 items-center rounded-full border border-zinc-300 px-3 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
           <form onSubmit={send} className="flex gap-2">
             <input
               ref={input}
@@ -209,11 +207,11 @@ export default function Chat({
               onChange={(e) => setText(e.target.value)}
               maxLength={1000}
               placeholder="メッセージ"
-              className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
+              className="h-10 min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 text-base dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
               disabled={sending || !text.trim()}
-              className="rounded-full bg-brand-700 px-4 font-bold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
+              className="h-10 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
             >
               送信
             </button>

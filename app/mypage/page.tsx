@@ -87,7 +87,7 @@ async function Account() {
           <li key={href}>
             <Link href={href} className="flex justify-between px-4 py-3">
               {m}
-              <span className="text-zinc-400" aria-hidden>
+              <span className="text-zinc-500" aria-hidden>
                 ›
               </span>
             </Link>
@@ -96,7 +96,7 @@ async function Account() {
         {["購入した教科書", "評価", "プロフィールを編集"].map((m) => (
           <li key={m} className="flex justify-between px-4 py-3 text-zinc-500">
             {m}
-            <span className="text-xs text-zinc-400">準備中</span>
+            <span className="text-xs text-zinc-500">準備中</span>
           </li>
         ))}
       </ul>
