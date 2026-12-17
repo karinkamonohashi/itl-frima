@@ -8,13 +8,16 @@ import { createClient } from "@/lib/supabase/client";
 export default function LikeButton({
   listingId,
   initialLiked,
+  initialCount = 0,
   variant = "icon",
 }: {
   listingId: string;
   initialLiked: boolean;
+  initialCount?: number; // この本のいいねの数（自分のぶんも含む）
   variant?: "icon" | "full";
 }) {
   const [liked, setLiked] = useState(initialLiked);
+  const [count, setCount] = useState(initialCount);
   const [, start] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -23,6 +26,7 @@ export default function LikeButton({
     e.stopPropagation();
     const next = !liked;
     setLiked(next);
+    setCount((c) => Math.max(0, c + (next ? 1 : -1)));
     setFailed(false);
     start(async () => {
       const supabase = createClient();
@@ -32,6 +36,7 @@ export default function LikeButton({
       // 2回押し（すでにいいね済み）は成功とみなす
       if (error && error.code !== "23505") {
         setLiked(!next);
+        setCount((c) => Math.max(0, c + (next ? -1 : 1)));
         setFailed(true);
       }
     });
@@ -58,11 +63,12 @@ export default function LikeButton({
         onClick={toggle}
         aria-pressed={liked}
         aria-label={liked ? "いいねを取り消す" : "いいねする"}
-        className={`flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition active:scale-90 dark:bg-zinc-900/90 ${
+        className={`flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-full bg-white/90 px-2 shadow-sm backdrop-blur transition active:scale-90 dark:bg-zinc-900/90 ${
           liked ? "text-rose-500" : "text-zinc-500"
         }`}
       >
         {heart}
+        {count > 0 && <span className="text-xs font-bold tabular-nums">{count}</span>}
       </button>
     );
   }
@@ -79,7 +85,7 @@ export default function LikeButton({
       }`}
     >
       {heart}
-      {failed ? "失敗…" : liked ? "いいね済み" : "いいね"}
+      {failed ? "失敗…" : `いいね${count > 0 ? ` ${count}` : ""}`}
     </button>
   );
 }

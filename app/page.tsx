@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import ListingCard from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
 import { CATEGORIES, getCurrentUserId, listListings } from "@/lib/listings";
-import { getMyLikedIds } from "@/lib/likes";
+import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 
 // 検索・絞り込み・並び替えは、ぜんぶ URL（?q=...&f=...&sort=...）に入れる。
 // こうすると「戻る」ボタンや、URL を友達に送るだけで同じ画面を再現できる。
@@ -78,11 +78,13 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
   let items: Awaited<ReturnType<typeof listListings>>;
   let liked: Set<string>;
+  let counts: Map<string, number>;
   try {
     [items, liked] = await Promise.all([
       listListings({ q: cur.q, category: cur.f, sort: cur.sort, openOnly: cur.open, freeOnly: cur.free }),
       getMyLikedIds(),
     ]);
+    counts = await getLikeCounts(items.map((l) => l.id));
   } catch (e) {
     console.error("listListings failed", e);
     return (
@@ -189,7 +191,12 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       ) : (
         <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
           {items.map((l) => (
-            <ListingCard key={l.id} l={l} liked={l.seller_id === userId ? undefined : liked.has(l.id)} />
+            <ListingCard
+              key={l.id}
+              l={l}
+              liked={l.seller_id === userId ? undefined : liked.has(l.id)}
+              likeCount={counts.get(l.id) ?? 0}
+            />
           ))}
         </div>
       )}

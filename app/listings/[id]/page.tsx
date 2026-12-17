@@ -8,7 +8,7 @@ import MeetMap from "@/components/MeetMap";
 import WantButton from "./WantButton";
 import DeleteButton from "./DeleteButton";
 import LikeButton from "@/components/LikeButton";
-import { getMyLikedIds } from "@/lib/likes";
+import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 import { findSpotByName } from "@/lib/meet-spots";
 import { coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
@@ -22,11 +22,13 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   if (!l) notFound();
 
   const isMine = l.seller_id === userId;
-  const [myTradeId, sellerTrades, likedIds] = await Promise.all([
+  const [myTradeId, sellerTrades, likedIds, likeCounts] = await Promise.all([
     isMine ? null : findMyActiveTrade(l.id, userId),
     isMine ? listTradesForListing(l.id) : [],
     isMine ? new Set<string>() : getMyLikedIds(),
+    getLikeCounts([l.id]),
   ]);
+  const likeCount = likeCounts.get(l.id) ?? 0;
   const statusPill =
     l.status === "open"
       ? { text: "販売中", cls: "bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" }
@@ -55,7 +57,14 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
         <div>
           <div className="flex items-start gap-3">
             <h1 className="min-w-0 flex-1 text-xl font-bold leading-snug">{l.title}</h1>
-            {!isMine && <LikeButton listingId={l.id} initialLiked={likedIds.has(l.id)} variant="full" />}
+            {isMine ? (
+              <div className="flex shrink-0 flex-col items-center rounded-xl bg-rose-50 px-3 py-1.5 text-[11px] text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
+                <span className="text-base font-bold tabular-nums">{likeCount}</span>
+                いいね
+              </div>
+            ) : (
+              <LikeButton listingId={l.id} initialLiked={likedIds.has(l.id)} initialCount={likeCount} variant="full" />
+            )}
           </div>
           <div className="mt-2 flex items-center gap-2">
             <p className={`text-3xl font-black ${l.price === 0 ? "text-accent-500" : ""}`}>{formatPrice(l.price)}</p>

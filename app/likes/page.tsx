@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import ListingCard from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
 import { getCurrentUserId } from "@/lib/listings";
-import { listMyLikes } from "@/lib/likes";
+import { getLikeCounts, listMyLikes } from "@/lib/likes";
 
 // いいねした教科書の一覧（本人にしか見えない）
 async function Likes() {
@@ -12,8 +12,10 @@ async function Likes() {
   if (!userId) return <LoginPrompt message="いいねした教科書を見るには、大学アカウントでログインしてください。" />;
 
   let items: Awaited<ReturnType<typeof listMyLikes>>;
+  let counts: Map<string, number>;
   try {
     items = await listMyLikes();
+    counts = await getLikeCounts(items.map((l) => l.id));
   } catch (e) {
     console.error("listMyLikes failed", e);
     return (
@@ -45,7 +47,7 @@ async function Likes() {
       </p>
       <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
         {items.map((l) => (
-          <ListingCard key={l.id} l={l} liked />
+          <ListingCard key={l.id} l={l} liked likeCount={counts.get(l.id) ?? 0} />
         ))}
       </div>
     </>

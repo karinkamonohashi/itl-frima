@@ -24,3 +24,14 @@ export async function listMyLikes() {
   // 出品者が非公開にした本は RLS で listing が null になるので除く
   return (data ?? []).map((r) => r.listing as unknown as Listing | null).filter((l): l is Listing => !!l);
 }
+
+// 出品ごとのいいねの数（だれが押したかは返ってこない。supabase/migrations/0005 を参照）
+export async function getLikeCounts(ids: string[]) {
+  const counts = new Map<string, number>();
+  if (ids.length === 0) return counts;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("like_counts", { ids });
+  // 0005 未実行のときも、画面は壊さず「数なし」にする
+  for (const r of (data ?? []) as { listing_id: string; n: number }[]) counts.set(r.listing_id, r.n);
+  return counts;
+}

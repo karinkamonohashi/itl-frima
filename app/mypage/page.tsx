@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import ListingCard from "@/components/ListingCard";
 import { listMyListings } from "@/lib/listings";
+import { getLikeCounts } from "@/lib/likes";
 
 async function logout() {
   "use server";
@@ -17,6 +18,7 @@ async function logout() {
 // 自分の出品の一覧
 async function MyListings({ userId }: { userId: string }) {
   const items = await listMyListings(userId).catch(() => []);
+  const counts = await getLikeCounts(items.map((l) => l.id));
   return (
     <section className="mt-6">
       <h2 className="mb-3 text-base font-bold">出品した教科書（{items.length}）</h2>
@@ -30,7 +32,7 @@ async function MyListings({ userId }: { userId: string }) {
       ) : (
         <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
           {items.map((l) => (
-            <ListingCard key={l.id} l={l} />
+            <ListingCard key={l.id} l={l} likeCount={counts.get(l.id) ?? 0} />
           ))}
         </div>
       )}

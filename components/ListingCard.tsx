@@ -5,7 +5,8 @@ import { coverColor, formatPrice, isNew, type Listing } from "@/lib/listings";
 
 // 一覧の1冊ぶん。表紙の上に「値段」「NEW／取引中」「ハート」をのせる。
 // liked を渡さなければハートは出さない（自分の出品一覧など）
-export default function ListingCard({ l, liked }: { l: Listing; liked?: boolean }) {
+// likeCount はいいねの数。liked がない（ハートを押せない）ときは、数だけ表示する
+export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; liked?: boolean; likeCount?: number }) {
   const ribbon =
     l.status === "sold" ? "SOLD" : l.status === "reserved" ? "取引中" : l.status === "hidden" ? "非公開" : null;
   const href = `/listings/${l.id}`;
@@ -35,10 +36,20 @@ export default function ListingCard({ l, liked }: { l: Listing; liked?: boolean 
           )
         )}
         <Link href={href} aria-label={l.title} className="absolute inset-0 rounded-md" />
-        {liked !== undefined && (
+        {liked !== undefined ? (
           <div className="absolute bottom-1.5 right-1.5">
-            <LikeButton listingId={l.id} initialLiked={liked} />
+            <LikeButton listingId={l.id} initialLiked={liked} initialCount={likeCount} />
           </div>
+        ) : (
+          likeCount > 0 && (
+            <span className="pointer-events-none absolute bottom-1.5 right-1.5 flex h-8 items-center gap-0.5 rounded-full bg-white/90 px-2 text-xs font-bold text-rose-500 shadow-sm dark:bg-zinc-900/90">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+                <path d="M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z" />
+              </svg>
+              <span className="tabular-nums">{likeCount}</span>
+              <span className="sr-only">人がいいね</span>
+            </span>
+          )
         )}
       </div>
       <Link href={href} className="block">
