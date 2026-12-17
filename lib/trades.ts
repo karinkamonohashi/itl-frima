@@ -1,0 +1,121 @@
+// 取引（「欲しい！」リクエスト）とチャットのデータを DB から読む関数
+import { createClient } from "@/lib/supabase/server";
+
+export type TradeStatus = "requested" | "accepted" | "declined" | "cancelled" | "completed";
+
+export type Trade = {
+  id: string;
+  listing_id: string;
+  buyer_id: string;
+  seller_id: string;
+  status: TradeStatus;
+  buyer_done: boolean;
+  seller_done: boolean;
+  created_at: string;
+  updated_at: string;
+  listing: { id: string; title: string; price: number; meet_place: string } | null;
+  buyer: { nickname: string | null } | null;
+  seller: { nickname: string | null } | null;
+};
+
+export type Message = {
+  id: string;
+  transaction_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+// 買い手・売り手のプロフィールを、それぞれ別の名前で一緒に取ってくる
+const TRADE_COLUMNS =
+  "id, listing_id, buyer_id, seller_id, status, buyer_done, seller_done, created_at, updated_at, " +
+  "listing:listings(id, title, price, meet_place), " +
+  "buyer:profiles!transactions_buyer_fk(nickname), " +
+  "seller:profiles!transactions_seller_fk(nickname)";
+
+// 自分が関わる取引の一覧（RLS により、自分が当事者のものしか返ってこない）
+export async function listMyTrades() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select(TRADE_COLUMNS)
+    .order("updated_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  const trades = (data ?? []) as unknown as Trade[];
+
+  // 各取引の最新メッセージ
+  const last = new Map<string, Message>();
+  if (trades.length) {
+    const { data: msgs } = await supabase
+      .from("messages")
+      .select("id, transaction_id, sender_id, body, created_at")
+      .in("transaction_id", trades.map((t) => t.id))
+      .order("created_at", { ascending: false })
+      .limit(300);
+    for (const m of (msgs ?? []) as Message[]) if (!last.has(m.transaction_id)) last.set(m.transaction_id, m);
+  }
+  return trades.map((t) => ({ ...t, lastMessage: last.get(t.id) ?? null }));
+}
+
+export async function getTrade(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("transactions").select(TRADE_COLUMNS).eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  const { data: msgs } = await supabase
+    .from("messages")
+    .select("id, transaction_id, sender_id, body, created_at")
+    .eq("transaction_id", id)
+    .order("created_at", { ascending: true })
+    .limit(500);
+  return { trade: data as unknown as Trade, messages: (msgs ?? []) as Message[] };
+}
+
+// この出品について、自分（買い手）の進行中の取引があればその id
+export async function findMyActiveTrade(listingId: string, userId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("transactions")
+    .select("id")
+    .eq("listing_id", listingId)
+    .eq("buyer_id", userId)
+    .in("status", ["requested", "accepted"])
+    .maybeSingle();
+  return (data?.id as string | undefined) ?? null;
+}
+
+// この出品に届いている取引（売り手用）
+export async function listTradesForListing(listingId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("transactions")
+    .select("id, status")
+    .eq("listing_id", listingId)
+    .in("status", ["requested", "accepted"]);
+  return (data ?? []) as { id: string; status: TradeStatus }[];
+}
+
+// 立場（買い手か売り手か）によって変わる、状態の説明
+export function statusLabel(t: Pick<Trade, "status" | "buyer_done" | "seller_done">, iAmBuyer: boolean) {
+  switch (t.status) {
+    case "requested":
+      return iAmBuyer ? "承認待ち" : "リクエストが届いています";
+    case "accepted": {
+      const myDone = iAmBuyer ? t.buyer_done : t.seller_done;
+      const theirDone = iAmBuyer ? t.seller_done : t.buyer_done;
+      if (myDone) return "相手の受け渡し確認待ち";
+      if (theirDone) return "受け渡し済みを押してください";
+      return "取引中";
+    }
+    case "completed":
+      return "取引完了";
+    case "declined":
+      return iAmBuyer ? "見送られました" : "お断りしました";
+    case "cancelled":
+      return "中止されました";
+  }
+}
+
+export function isActive(status: TradeStatus) {
+  return status === "requested" || status === "accepted";
+}

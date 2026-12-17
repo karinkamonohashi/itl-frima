@@ -1,0 +1,67 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { acceptRequest, cancelTrade, declineRequest, markHandedOver, type ActionResult } from "../actions";
+import type { Trade } from "@/lib/trades";
+
+// 取引の状態と立場に応じて、押せるボタンを出す
+export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuyer: boolean }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+
+  const run = (fn: (id: string) => Promise<ActionResult>) =>
+    start(async () => {
+      setError(null);
+      const r = await fn(trade.id);
+      if (r?.error) setError(r.error);
+    });
+
+  const primary = "flex-1 rounded-full bg-emerald-700 py-2.5 font-bold text-white disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950";
+  const secondary = "flex-1 rounded-full border border-zinc-300 py-2.5 disabled:opacity-50 dark:border-zinc-700";
+
+  const myDone = iAmBuyer ? trade.buyer_done : trade.seller_done;
+  const canCancel = trade.status === "requested" || trade.status === "accepted";
+
+  return (
+    <div className="space-y-3">
+      {trade.status === "requested" && !iAmBuyer && (
+        <div className="flex gap-3">
+          <button disabled={pending} onClick={() => run(acceptRequest)} className={primary}>
+            承認する
+          </button>
+          <button disabled={pending} onClick={() => run(declineRequest)} className={secondary}>
+            お断りする
+          </button>
+        </div>
+      )}
+
+      {trade.status === "accepted" && !myDone && (
+        <button disabled={pending} onClick={() => run(markHandedOver)} className={`${primary} w-full`}>
+          {iAmBuyer ? "受け取って支払いました" : "渡して代金を受け取りました"}
+        </button>
+      )}
+
+      {canCancel &&
+        (confirmCancel ? (
+          <div className="rounded-lg border border-red-300 p-3 text-sm dark:border-red-900">
+            <p>{iAmBuyer && trade.status === "requested" ? "リクエストを取り下げますか？" : "この取引を中止しますか？"}</p>
+            <div className="mt-2 flex gap-3">
+              <button disabled={pending} onClick={() => run(cancelTrade)} className="rounded-full bg-red-700 px-4 py-1.5 font-bold text-white disabled:opacity-50">
+                中止する
+              </button>
+              <button onClick={() => setConfirmCancel(false)} className="underline">
+                やめる
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button onClick={() => setConfirmCancel(true)} className="text-sm text-red-700 underline dark:text-red-400">
+            {iAmBuyer && trade.status === "requested" ? "リクエストを取り下げる" : "取引を中止する"}
+          </button>
+        ))}
+
+      {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
+    </div>
+  );
+}

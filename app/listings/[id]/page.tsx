@@ -8,6 +8,7 @@ import WantButton from "./WantButton";
 import DeleteButton from "./DeleteButton";
 import { findSpotByName } from "@/lib/meet-spots";
 import { coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
+import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
 
 async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   const userId = await getCurrentUserId();
@@ -18,6 +19,10 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   if (!l) notFound();
 
   const isMine = l.seller_id === userId;
+  const [myTradeId, sellerTrades] = await Promise.all([
+    isMine ? null : findMyActiveTrade(l.id, userId),
+    isMine ? listTradesForListing(l.id) : [],
+  ]);
   const spot = findSpotByName(l.meet_place);
   const rows: [string, string | null][] = [
     ["授業", l.course],
@@ -89,7 +94,13 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
         </div>
       </div>
 
-      {!isMine && <WantButton status={l.status} />}
+      <WantButton
+        listingId={l.id}
+        status={l.status}
+        isMine={isMine}
+        myTradeId={myTradeId}
+        requestCount={sellerTrades.filter((t) => t.status === "requested").length}
+      />
     </>
   );
 }
