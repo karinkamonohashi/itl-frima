@@ -35,7 +35,7 @@ export default function FloorMap({
       onClick={pick}
       className={`mx-auto block w-full ${small ? "" : "max-w-[300px]"} ${onPick ? "cursor-crosshair touch-manipulation" : ""}`}
       role="img"
-      aria-label={pin ? "1階マップ（ピンの位置が待ち合わせ場所）" : "1階マップ"}
+      aria-label={pin ? "1階マップ（📍 の印が待ち合わせ場所）" : "1階マップ"}
     >
       {/* 建物の床 */}
       <polygon points={OUTLINE} className="fill-white stroke-zinc-400 dark:fill-zinc-950 dark:stroke-zinc-600" strokeWidth={0.6} />

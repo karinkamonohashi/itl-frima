@@ -5,7 +5,7 @@ import FloorMap, { type Pin } from "@/components/FloorMap";
 import { createClient } from "@/lib/supabase/client";
 import type { Message } from "@/lib/trades";
 
-// 待ち合わせ場所を送る画面。1階の地図の好きなところを押してピンを置き、ひとこと添えて送る
+// 待ち合わせ場所を送る画面。1階の地図の好きなところを押して印を付け、ひとこと添えて送る
 export default function PlaceSender({
   tradeId,
   onClose,
@@ -52,7 +52,7 @@ export default function PlaceSender({
             ×
           </button>
         </div>
-        <p className="mt-1 text-xs text-zinc-500">地図の好きなところを押すと、ピンが置けます（市ヶ谷田町キャンパス 1階）。</p>
+        <p className="mt-1 text-xs text-zinc-500">待ち合わせたいところを、地図で押してください。そこに 📍 の印が付きます（市ヶ谷田町キャンパス 1階）。</p>
 
         <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-100 p-2 dark:border-zinc-800 dark:bg-zinc-900">
           <FloorMap pin={pin} onPick={setPin} />

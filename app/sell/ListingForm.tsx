@@ -169,7 +169,7 @@ export default function ListingForm({
         )}
 
         <p className="rounded-lg bg-surface px-3 py-2 text-xs text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
-          📍 受け渡しの場所と日時は、取引が決まってからチャットで決めます（1階の地図にピンを置いて送れます）。
+          📍 受け渡しの場所と日時は、取引が決まってからチャットで決めます（1階の地図で場所を送れます）。
         </p>
 
         <label className="block text-sm font-bold">

@@ -18,6 +18,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0010_trade_notices.sql` | 取引が動いたとき、チャットにアプリからのお知らせが自動で入る | ✅ |
 | `0011_listing_photos.sql` | 出品に写真を最大4枚つけられる（Storage の写真置き場も作る） | ✅ |
 | `0012_meet_pins.sql` | 受け渡し場所は出品のときに決めず、チャットで1階の地図にピンを置いて送る | ✅ |
+| `0013_notice_wording.sql` | 承認のお知らせの言い方を「地図で場所を送る」に変える | ✅ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く

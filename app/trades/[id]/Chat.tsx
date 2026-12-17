@@ -125,7 +125,7 @@ export default function Chat({
           }
           const mine = m.sender_id === userId;
           if (m.kind === "place" && m.pin_x != null && m.pin_y != null) {
-            // 待ち合わせ場所のピン：小さい地図＋ひとこと
+            // 待ち合わせ場所：小さい地図＋ひとこと
             return (
               <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div className={`w-36 overflow-hidden rounded-2xl ring-1 ${mine ? "rounded-br-sm ring-brand-700" : "rounded-bl-sm ring-zinc-300 dark:ring-zinc-700"}`}>
@@ -172,6 +172,14 @@ export default function Chat({
 
       {canSend && (
         <div className="sticky bottom-20 md:bottom-0 mt-3 bg-background/95 py-2">
+          {/* 何のボタンか一目でわかるように、アイコンだけにせず言葉で書く */}
+          <button
+            type="button"
+            onClick={() => setPlacing(true)}
+            className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 py-2 text-sm font-bold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+          >
+            📍 待ち合わせ場所を地図で送る
+          </button>
           {suggestions.length > 0 && (
             <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
               {suggestions.map((s) => (
@@ -187,14 +195,6 @@ export default function Chat({
             </div>
           )}
           <form onSubmit={send} className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setPlacing(true)}
-            aria-label="待ち合わせ場所を地図で送る"
-            className="shrink-0 rounded-full border border-zinc-300 px-3 text-lg dark:border-zinc-700"
-          >
-            📍
-          </button>
             <input
               ref={input}
               value={text}
