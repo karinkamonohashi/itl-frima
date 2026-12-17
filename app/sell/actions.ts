@@ -1,0 +1,66 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { CATEGORIES, CONDITIONS } from "@/lib/listings";
+
+export type SellState = { error?: string };
+
+// 文字を取り出して前後の空白を消す。空なら null
+function text(form: FormData, key: string, max: number) {
+  const v = String(form.get(key) ?? "").trim();
+  return v ? v.slice(0, max) : null;
+}
+
+// 出品フォームから呼ばれる。入力をチェックして DB に保存する。
+// 画面側のチェックは飛ばされることがあるので、ここでも必ずチェックする（DB 側にも制約がある）。
+export async function createListing(_prev: SellState, form: FormData): Promise<SellState> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims) return { error: "出品するにはログインしてください。" };
+
+  const title = text(form, "title", 100);
+  if (!title) return { error: "書名を入力してください。" };
+
+  const condition = String(form.get("condition") ?? "");
+  if (!(CONDITIONS as readonly string[]).includes(condition)) return { error: "状態を選んでください。" };
+
+  const category = text(form, "category", 20);
+  if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: "分野の選び方が正しくありません。" };
+
+  const free = form.get("free") === "on";
+  const price = free ? 0 : Number(form.get("price"));
+  if (!Number.isInteger(price) || price < 0 || price > 100000) {
+    return { error: "価格は 0〜100,000 円の整数で入力してください。" };
+  }
+
+  const isbnRaw = text(form, "isbn", 20)?.replace(/[\s-]/g, "") ?? null;
+  if (isbnRaw && !/^[0-9X]{10,13}$/.test(isbnRaw)) return { error: "ISBN は10桁か13桁の数字で入力してください。" };
+
+  const meetPlace = text(form, "meet_place", 40);
+  if (!meetPlace) return { error: "受け渡し場所を選んでください。" };
+
+  const { data, error } = await supabase
+    .from("listings")
+    .insert({
+      title,
+      author: text(form, "author", 100),
+      isbn: isbnRaw,
+      course: text(form, "course", 60),
+      professor: text(form, "professor", 40),
+      category,
+      condition,
+      price,
+      meet_place: meetPlace,
+      description: text(form, "description", 1000),
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    console.error("createListing failed", error);
+    return { error: "保存できませんでした。時間をおいてもう一度お試しください。" };
+  }
+
+  redirect(`/listings/${data.id}`);
+}

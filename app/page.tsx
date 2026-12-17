@@ -1,15 +1,29 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import ListingCard from "@/components/ListingCard";
-import { CATEGORIES, searchListings } from "@/lib/sample-listings";
+import LoginPrompt from "@/components/LoginPrompt";
+import { CATEGORIES, getCurrentUserId, listListings } from "@/lib/listings";
 
 // 検索ワードと分野の絞り込みは URL（?q=...&f=...）から読む。
-// リクエストごとに変わる部分なので Suspense で囲む。
+// ログイン状態と DB を読むので、リクエストごとに描画する（Suspense で囲む）。
 async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const userId = await getCurrentUserId();
+  if (!userId) return <LoginPrompt />;
+
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const f = typeof sp.f === "string" ? sp.f : "";
-  const items = searchListings(q, f);
+  let items: Awaited<ReturnType<typeof listListings>>;
+  try {
+    items = await listListings({ q, category: f });
+  } catch (e) {
+    console.error("listListings failed", e);
+    return (
+      <p className="mt-8 rounded-lg bg-red-100 p-6 text-center text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
+        教科書の一覧を読み込めませんでした。データベースの準備（docs/SETUP_DATABASE.md）が済んでいるか確認してください。
+      </p>
+    );
+  }
 
   const chip = (label: string, value: string) => {
     const params = new URLSearchParams();
@@ -42,9 +56,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           placeholder="書名・授業名・先生名でさがす"
           className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900"
         />
-        <button className="rounded-full bg-emerald-700 px-4 text-white dark:bg-emerald-500 dark:text-zinc-950">
-          検索
-        </button>
+        <button className="rounded-full bg-emerald-700 px-4 text-white dark:bg-emerald-500 dark:text-zinc-950">検索</button>
       </form>
 
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -52,14 +64,21 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         {CATEGORIES.map((c) => chip(c, c))}
       </div>
 
-      <h2 className="mb-3 mt-6 text-base font-bold">
-        {q || f ? `検索結果 ${items.length}件` : "新着の教科書"}
-      </h2>
+      <h2 className="mb-3 mt-6 text-base font-bold">{q || f ? `検索結果 ${items.length}件` : "新着の教科書"}</h2>
 
       {items.length === 0 ? (
-        <p className="rounded-lg bg-zinc-100 p-6 text-center text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
-          見つかりませんでした。授業名や先生名でも試してみてください。
-        </p>
+        <div className="rounded-lg bg-zinc-100 p-6 text-center text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+          {q || f ? (
+            <p>見つかりませんでした。授業名や先生名でも試してみてください。</p>
+          ) : (
+            <>
+              <p>まだ出品がありません。</p>
+              <Link href="/sell" className="mt-3 inline-block font-bold text-emerald-700 underline dark:text-emerald-400">
+                最初の1冊を出品する
+              </Link>
+            </>
+          )}
+        </div>
       ) : (
         <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
           {items.map((l) => (

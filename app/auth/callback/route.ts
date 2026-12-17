@@ -8,6 +8,12 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
 
+  // DB 側で登録を拒否されたとき（大学アカウント以外）は、Supabase がエラー付きで戻してくる
+  const errorDescription = searchParams.get("error_description") ?? "";
+  if (errorDescription.includes("Database error saving new user")) {
+    return NextResponse.redirect(`${origin}/login?error=domain`);
+  }
+
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=no_code`);
   }
@@ -20,7 +26,7 @@ export async function GET(request: Request) {
   }
 
   // 大学アカウント以外はログアウトさせる
-  // （本番では DB 側でも登録そのものを拒否する。DESIGN.md 5章を参照）
+  // （DB 側でも登録そのものを拒否している。supabase/migrations/0001 を参照）
   if (!isAllowedEmail(data.user?.email)) {
     await supabase.auth.signOut();
     return NextResponse.redirect(`${origin}/login?error=domain`);

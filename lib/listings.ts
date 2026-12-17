@@ -1,0 +1,99 @@
+// 出品データの型と、DB（Supabase の listings テーブル）から読む関数。
+import { createClient } from "@/lib/supabase/server";
+
+export const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養"] as const;
+export const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"] as const;
+export const GRADES = ["1年", "2年", "3年", "4年", "その他"] as const;
+
+export type ListingStatus = "open" | "reserved" | "sold" | "hidden";
+
+export type Listing = {
+  id: string;
+  seller_id: string;
+  title: string;
+  author: string | null;
+  isbn: string | null;
+  course: string | null;
+  professor: string | null;
+  category: string | null;
+  condition: string;
+  price: number;
+  meet_place: string;
+  description: string | null;
+  status: ListingStatus;
+  created_at: string;
+  seller?: { nickname: string | null; grade: string | null } | null;
+};
+
+const COLUMNS =
+  "id, seller_id, title, author, isbn, course, professor, category, condition, price, meet_place, description, status, created_at";
+
+// 今ログインしている人のID（ログインしていなければ null）
+export async function getCurrentUserId() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return (data?.claims?.sub as string | undefined) ?? null;
+}
+
+// 一覧と検索。q は書名・著者・授業名・先生名のどれかに含まれていればヒット
+export async function listListings({ q, category }: { q?: string; category?: string }) {
+  const supabase = await createClient();
+  let query = supabase.from("listings").select(COLUMNS).neq("status", "hidden").order("created_at", { ascending: false }).limit(60);
+
+  if (category) query = query.eq("category", category);
+
+  // 検索ワードから、検索の書き方を壊す記号を取り除く
+  const word = (q ?? "").replace(/[,()%*\\]/g, " ").trim();
+  if (word) {
+    const p = `%${word}%`;
+    query = query.or(`title.ilike.${p},author.ilike.${p},course.ilike.${p},professor.ilike.${p}`);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []) as Listing[];
+}
+
+export async function getListing(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("listings")
+    .select(`${COLUMNS}, seller:profiles(nickname, grade)`)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return null; // id の形が正しくないときなど
+  return data as Listing | null;
+}
+
+export async function listMyListings(userId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("listings")
+    .select(COLUMNS)
+    .eq("seller_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Listing[];
+}
+
+export function formatPrice(price: number) {
+  return price === 0 ? "無料" : `¥${price.toLocaleString("ja-JP")}`;
+}
+
+// 「12分前」のような表示
+export function timeAgo(iso: string) {
+  const sec = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (sec < 60) return "たった今";
+  if (sec < 3600) return `${Math.floor(sec / 60)}分前`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)}時間前`;
+  if (sec < 86400 * 30) return `${Math.floor(sec / 86400)}日前`;
+  return new Date(iso).toLocaleDateString("ja-JP");
+}
+
+// 写真がまだないので、出品ごとに決まった色の表紙を描く
+const COVER_COLORS = ["#1f4e79", "#2e7d5b", "#b3541e", "#6a3d9a", "#7a1f2b", "#0e6b8a", "#a0476f", "#3d5a1f", "#c27c0e", "#24476b"];
+export function coverColor(id: string) {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return COVER_COLORS[h % COVER_COLORS.length];
+}

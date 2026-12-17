@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BottomNav from "@/components/BottomNav";
+import { Suspense } from "react";
+import BottomNav, { BottomNavView } from "@/components/BottomNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="block text-[11px] text-zinc-500">国際情報学部（iTL）向け</span>
             </Link>
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-              試作版・サンプル表示中
+              試作版
             </span>
           </div>
         </header>
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="mx-auto max-w-3xl px-4 py-6 text-center text-xs text-zinc-500">
           ※ 中央大学とは関係のない、学生による非公式サービスです。
         </footer>
-        <BottomNav />
+        <Suspense fallback={<BottomNavView pathname="" />}>
+          <BottomNav />
+        </Suspense>
       </body>
     </html>
   );

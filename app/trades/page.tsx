@@ -13,7 +13,7 @@ export default function TradesPage() {
   return (
     <main className="pb-8">
       <h1 className="mt-4 text-xl font-bold">やりとり</h1>
-      <p className="mt-1 text-xs text-zinc-500">※ サンプル表示です</p>
+      <p className="mt-1 text-xs text-zinc-500">※ この画面はまだサンプル表示です。「欲しい」リクエストとチャットは次のアップデートで作ります。</p>
       <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
         {TRADES.map((t) => (
           <li key={t.listing.id}>

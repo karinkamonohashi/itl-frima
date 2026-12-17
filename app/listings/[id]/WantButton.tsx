@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 
-export default function WantButton({ status }: { status: "open" | "reserved" | "sold" }) {
+export default function WantButton({ status }: { status: "open" | "reserved" | "sold" | "hidden" }) {
   const [sent, setSent] = useState(false);
   const disabled = status !== "open" || sent;
   const label =
-    status === "sold" ? "売り切れました" : status === "reserved" ? "ほかの人と取引中です" : sent ? "リクエストを送りました（試作）" : "欲しい！";
+    status === "sold" || status === "hidden" ? "現在は取引できません" : status === "reserved" ? "ほかの人と取引中です" : sent ? "リクエストを送りました（試作）" : "欲しい！";
 
   return (
     <div className="fixed inset-x-0 bottom-16 z-10 border-t border-zinc-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">

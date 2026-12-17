@@ -11,8 +11,13 @@ const TABS = [
   { href: "/mypage", label: "マイページ", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0" },
 ];
 
+// 今いるページ（パスは URL から読むので、ページによっては描画を待つ必要がある）
 export default function BottomNav() {
-  const pathname = usePathname();
+  return <BottomNavView pathname={usePathname()} />;
+}
+
+// どのタブも選ばれていない状態でも描けるように、見た目だけの部品を分けておく
+export function BottomNavView({ pathname }: { pathname: string }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
       <ul className="mx-auto grid max-w-3xl grid-cols-5">

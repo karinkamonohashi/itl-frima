@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import ListingCard from "@/components/ListingCard";
+import { listMyListings } from "@/lib/listings";
 
 async function logout() {
   "use server";
@@ -11,13 +13,39 @@ async function logout() {
   redirect("/mypage");
 }
 
+// 自分の出品の一覧
+async function MyListings({ userId }: { userId: string }) {
+  const items = await listMyListings(userId).catch(() => []);
+  return (
+    <section className="mt-6">
+      <h2 className="mb-3 text-base font-bold">出品した教科書（{items.length}）</h2>
+      {items.length === 0 ? (
+        <p className="text-sm text-zinc-500">
+          まだ出品していません。
+          <Link href="/sell" className="ml-1 font-bold text-emerald-700 underline dark:text-emerald-400">
+            出品する
+          </Link>
+        </p>
+      ) : (
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
+          {items.map((l) => (
+            <ListingCard key={l.id} l={l} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 // ログイン状態（Cookie を読むので Suspense で囲む）
 async function Account() {
   let email: string | undefined;
+  let userId: string | undefined;
   if (isSupabaseConfigured) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getClaims();
     email = data?.claims?.email as string | undefined;
+    userId = data?.claims?.sub as string | undefined;
   }
 
   if (!email) {
@@ -45,8 +73,9 @@ async function Account() {
           <p className="truncate text-sm text-zinc-500">{email}</p>
         </div>
       </div>
+      <MyListings userId={userId!} />
       <ul className="mt-6 divide-y divide-zinc-200 border-y border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
-        {["出品した教科書", "購入した教科書", "評価", "プロフィールを編集", "利用規約"].map((m) => (
+        {["購入した教科書", "評価", "プロフィールを編集", "利用規約"].map((m) => (
           <li key={m} className="flex justify-between py-3">
             {m}
             <span className="text-xs text-zinc-400">準備中</span>
