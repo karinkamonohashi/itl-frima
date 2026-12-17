@@ -35,9 +35,9 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
     l.status === "open"
       ? { text: t.labels.status.open, cls: "bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" }
       : l.status === "reserved"
-        ? { text: t.labels.status.reserved, cls: "bg-accent-100 text-accent-900 dark:bg-accent-900/50 dark:text-accent-100" }
+        ? { text: t.labels.status.reserved, cls: "bg-zinc-600 text-white" }
         : l.status === "sold"
-          ? { text: t.labels.status.sold, cls: "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900" }
+          ? { text: t.labels.status.sold, cls: "bg-sold text-white" }
           : { text: t.labels.status.hidden, cls: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
   const rows: [string, string | null][] = [
     [t.detail.rows.course, l.course],

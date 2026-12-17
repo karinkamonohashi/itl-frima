@@ -3,12 +3,12 @@ const box = "animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-800";
 
 export function GridSkeleton({ count = 12 }: { count?: number }) {
   return (
-    <div className="mt-4 grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6" aria-busy="true">
+    <div className="-mx-4 mt-4 grid grid-cols-3 gap-x-0.5 gap-y-3 sm:mx-0 sm:grid-cols-4 sm:gap-x-2 sm:gap-y-5 md:grid-cols-5 md:gap-x-4 md:gap-y-6" aria-busy="true">
       {Array.from({ length: count }, (_, i) => (
         <div key={i}>
-          <div className={`${box} aspect-[3/4]`} />
-          <div className={`${box} mt-2 h-3.5 w-11/12`} />
-          <div className={`${box} mt-1.5 h-3 w-2/3`} />
+          <div className={`${box} aspect-square rounded-lg`} />
+          <div className={`${box} mx-1 mt-2 h-3.5 w-11/12 sm:mx-0`} />
+          <div className={`${box} mx-1 mt-1.5 h-3 w-2/3 sm:mx-0`} />
         </div>
       ))}
     </div>

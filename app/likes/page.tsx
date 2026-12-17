@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GridSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { LISTING_GRID } from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
 import { getCurrentUserId } from "@/lib/listings";
 import { getLikeCounts, listMyLikes } from "@/lib/likes";
@@ -46,7 +46,7 @@ async function Likes() {
       <p className="mt-1 text-xs text-zinc-500">
         {t.likes.summary(items.length, open)}
       </p>
-      <div className="mt-4 grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6">
+      <div className={`mt-4 ${LISTING_GRID}`}>
         {items.map((l) => (
           <ListingCard key={l.id} l={l} liked likeCount={counts.get(l.id) ?? 0} />
         ))}

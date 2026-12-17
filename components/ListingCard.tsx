@@ -1,68 +1,81 @@
 import Link from "next/link";
 import BookCover from "./BookCover";
-import LikeButton from "./LikeButton";
+import LikeButton, { HeartIcon } from "./LikeButton";
 import { coverColor, isNew, type Listing } from "@/lib/listings";
 import { getT } from "@/lib/i18n-server";
 
-// 一覧の1冊ぶん。表紙の上に「値段」「NEW／取引中」「ハート」をのせる。
-// liked を渡さなければハートは出さない（自分の出品一覧など）
-// likeCount はいいねの数。liked がない（ハートを押せない）ときは、数だけ表示する
+// 一覧の並べ方（ホーム・いいね・マイページ・読み込み中で共通）。
+// スマホではメルカリと同じく、画面の端までタイルを敷き詰めて、すき間は 2px だけ
+export const LISTING_GRID =
+  "-mx-4 grid grid-cols-3 gap-x-0.5 gap-y-3 sm:mx-0 sm:grid-cols-4 sm:gap-x-2 sm:gap-y-5 md:grid-cols-5 md:gap-x-4 md:gap-y-6";
+
+// 左上の三角の札の色。SOLD は赤、NEW は青、取引中は「今は買えない」のでグレー
+const CORNER = {
+  sold: "bg-sold",
+  new: "bg-blue-600",
+  reserved: "bg-zinc-600",
+  hidden: "bg-zinc-600",
+} as const;
+
+// 左上の三角の札（メルカリの SOLD と同じ形）。文字は斜めに
+function Corner({ text, color }: { text: string; color: string }) {
+  return (
+    <span className="pointer-events-none absolute left-0 top-0 aspect-square w-[44%] overflow-hidden rounded-tl-lg">
+      <span className={`absolute inset-0 [clip-path:polygon(0_0,100%_0,0_100%)] ${color}`} />
+      <span className="absolute left-[30%] top-[30%] -translate-x-1/2 -translate-y-1/2 -rotate-45 whitespace-nowrap text-[10px] font-bold leading-none tracking-wide text-white">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+// 一覧の1冊ぶん。正方形の表紙の上に、左上に SOLD／NEW／取引中の三角、右上にハート、左下に値段をのせる。
+// liked を渡さなければハートは押せない（自分の出品など）。そのときは数だけ出す
 export default async function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; liked?: boolean; likeCount?: number }) {
   const t = await getT();
-  const ribbon = l.status === "open" ? null : t.labels.status[l.status];
   const href = `/listings/${l.id}`;
+  const corner =
+    l.status === "sold"
+      ? { text: t.labels.status.sold, color: CORNER.sold }
+      : l.status === "reserved" || l.status === "hidden"
+        ? { text: t.labels.status[l.status], color: CORNER[l.status] }
+        : isNew(l.created_at)
+          ? { text: "NEW", color: CORNER.new }
+          : null;
   return (
     <div className="group">
       {/* 表紙。リンクを全面に敷き、その上にハートだけ別のボタンとして重ねる（a の中に button は入れられないため） */}
       <div className="relative">
-        <div className={ribbon ? "opacity-60" : ""}>
-          <BookCover title={l.title} color={coverColor(l.id)} photo={l.photos?.[0]} />
-        </div>
-        {/* 値段の札：メルカリと同じく ¥12px＋数字14px。黒はほんのり透かす（白い表紙の上でも白文字のコントラスト 4.5 以上を保つ 60%） */}
-        <span
-          className={`pointer-events-none absolute bottom-2 left-2 flex h-6 items-baseline gap-px rounded-full px-2 font-semibold leading-6 ${
-            l.price === 0 ? "bg-accent-400 text-accent-900" : "bg-black/60 text-white backdrop-blur-sm"
-          }`}
-        >
+        <BookCover title={l.title} color={coverColor(l.id)} photo={l.photos?.[0]} shape="square" />
+        {/* 値段の札：メルカリと同じく左下に、黒の半透明の丸い札。¥ は小さく、数字は太く */}
+        <span className="pointer-events-none absolute bottom-1.5 left-1 flex h-6 items-baseline gap-px rounded-full bg-black/65 px-2 font-bold leading-6 text-white backdrop-blur-sm">
           {l.price === 0 ? (
             <span className="text-xs">{t.common.free}</span>
           ) : (
             <>
-              <span className="text-xs">¥</span>
-              <span className="text-[14px] tabular-nums">{l.price.toLocaleString()}</span>
+              <span className="text-[11px]">¥</span>
+              <span className="text-[15px] tabular-nums">{l.price.toLocaleString()}</span>
             </>
           )}
         </span>
-        {ribbon ? (
-          <span className="pointer-events-none absolute left-0 top-0 rounded-br-md rounded-tl-md bg-zinc-900/90 px-2 py-1 text-xs font-bold text-white">
-            {ribbon}
-          </span>
-        ) : (
-          isNew(l.created_at) && (
-            <span className="pointer-events-none absolute left-0 top-0 rounded-br-md rounded-tl-md bg-accent-400 px-1.5 py-0.5 text-xs font-black tracking-wide text-accent-900">
-              NEW
-            </span>
-          )
-        )}
-        <Link href={href} aria-label={l.title} className="absolute inset-0 rounded-md" />
-        {liked !== undefined ? (
-          <div className="absolute bottom-1 right-2">
+        {corner && <Corner text={corner.text} color={corner.color} />}
+        <Link href={href} aria-label={l.title} className="absolute inset-0 rounded-lg" />
+        <div className="absolute right-0 top-0">
+          {liked !== undefined ? (
             <LikeButton listingId={l.id} initialLiked={liked} initialCount={likeCount} />
-          </div>
-        ) : (
-          likeCount > 0 && (
-            // 自分の出品など、自分では押していない本の数は白いハートで
-            <span className="pointer-events-none absolute bottom-1 right-2 flex h-8 items-center gap-0.5 rounded-full bg-black/60 px-2 text-xs font-semibold text-white backdrop-blur-sm">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
-                <path d="M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z" />
-              </svg>
-              <span className="tabular-nums">{likeCount}</span>
-              <span className="sr-only">{t.card.likedBy}</span>
-            </span>
-          )
-        )}
+          ) : (
+            likeCount > 0 && (
+              // 自分の出品など、押せないときは数だけ
+              <span className="pointer-events-none flex h-9 items-center gap-0.5 px-1.5 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+                <HeartIcon filled={false} />
+                <span className="text-xs font-bold tabular-nums">{likeCount}</span>
+                <span className="sr-only">{t.card.likedBy}</span>
+              </span>
+            )
+          )}
+        </div>
       </div>
-      <Link href={href} className="block">
+      <Link href={href} className="block px-1 sm:px-0">
         {/* 授業名で探す人が多いので、授業名を大きく・教科書名を小さく */}
         <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug group-hover:underline">
           {l.book_role === "required" && (

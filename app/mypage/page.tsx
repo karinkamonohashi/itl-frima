@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { LISTING_GRID } from "@/components/ListingCard";
 import { listMyListings } from "@/lib/listings";
 import { getLikeCounts } from "@/lib/likes";
 import { getT } from "@/lib/i18n-server";
@@ -33,7 +33,7 @@ async function MyListings({ userId }: { userId: string }) {
           </Link>
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6">
+        <div className={LISTING_GRID}>
           {items.map((l) => (
             <ListingCard key={l.id} l={l} likeCount={counts.get(l.id) ?? 0} />
           ))}

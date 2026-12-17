@@ -114,7 +114,7 @@ export async function listMyListings(userId: string) {
 export { formatPrice, timeAgo } from "@/lib/i18n";
 
 // 写真がまだないので、出品ごとに決まった色の表紙を描く
-const COVER_COLORS = ["#1f4e79", "#2e7d5b", "#b3541e", "#6a3d9a", "#7a1f2b", "#0e6b8a", "#a0476f", "#3d5a1f", "#9a6209", "#24476b"];
+const COVER_COLORS = ["#1f4e79", "#2e7d5b", "#b3541e", "#6a3d9a", "#7a1f2b", "#0e6b8a", "#a0476f", "#3d5a1f", "#4a4f8c", "#24476b"];
 export function coverColor(id: string) {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
