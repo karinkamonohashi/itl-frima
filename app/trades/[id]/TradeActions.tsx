@@ -21,7 +21,8 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
   const secondary = "flex-1 rounded-full border border-zinc-300 py-2.5 disabled:opacity-50 dark:border-zinc-700";
 
   const myDone = iAmBuyer ? trade.buyer_done : trade.seller_done;
-  const canCancel = trade.status === "requested" || trade.status === "accepted";
+  // リクエスト段階の出品者には「お断りする」があるので、中止ボタンは出さない（同じ意味のボタンが2つになるため）
+  const canCancel = (trade.status === "requested" && iAmBuyer) || trade.status === "accepted";
 
   return (
     <div className="space-y-3">
