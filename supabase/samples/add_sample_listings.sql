@@ -29,4 +29,16 @@ from me, (values
   ('知的財産法入門',                       '松本 葵',     '知的財産法',           '見本 十和', '法・政策',   '新品同様',     1800, 'エレベーター前',            '新しい版です。',                   'open',     interval '12 days')
 ) as v(title, author, course, professor, category, condition, price, meet_place, note, status, ago);
 
+-- 0006（お気持ち・支払い方法）を実行済みなら、見本の一部を「お気持ち」「PayPayのみ」「現金のみ」にする
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'listings' and column_name = 'price_type') then
+    update public.listings set price_type = 'thanks', price = 300 where description like '【サンプル】%' and title = 'グローバル社会とメディア';
+    update public.listings set price_type = 'thanks', price = 0   where description like '【サンプル】%' and title = 'TOEIC 単語 1200';
+    update public.listings set pay_method = 'paypay' where description like '【サンプル】%' and title in ('データサイエンス入門', 'グローバル社会とメディア');
+    update public.listings set pay_method = 'cash'   where description like '【サンプル】%' and title = '憲法講義ノート';
+  end if;
+end $$;
+
 select count(*) as "入ったサンプルの数" from public.listings where description like '【サンプル】%';

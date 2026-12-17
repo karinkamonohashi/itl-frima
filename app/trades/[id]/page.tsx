@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PaymentSteps } from "@/components/PaymentGuide";
 import { ListSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -49,7 +50,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{t.listing.title}</p>
             <p className="text-sm text-zinc-500">
-              {formatPrice(t.listing.price)}・{iAmBuyer ? "出品者" : "買い手"}：{other}
+              {formatPrice(t.listing.price, t.listing.price_type)}・{iAmBuyer ? "出品者" : "買い手"}：{other}
             </p>
           </div>
         </Link>
@@ -68,6 +69,15 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
         </div>
       </div>
 
+      {t.listing && (t.status === "accepted" || t.status === "requested") && (
+        <PaymentSteps
+          iAmBuyer={iAmBuyer}
+          price={t.listing.price}
+          priceType={t.listing.price_type}
+          payMethod={t.listing.pay_method}
+        />
+      )}
+
       {spot && t.listing && (t.status === "accepted" || t.status === "requested") && (
         <details className="mt-4">
           <summary className="cursor-pointer text-sm font-bold">受け渡し場所の希望：{t.listing.meet_place}</summary>
@@ -80,7 +90,8 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
       <h2 className="mb-2 mt-6 text-sm font-bold">チャット</h2>
       <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} />
       <p className="mt-4 text-xs text-zinc-500">
-        LINE などの連絡先の交換はおすすめしません。受け渡しは人の多い時間・場所で。
+        LINE などの連絡先の交換はおすすめしません。受け渡しは人の多い時間・場所で。PayPay はその場で QR
+        コードを読み取れば、ID を教え合わなくても送れます。
       </p>
     </>
   );

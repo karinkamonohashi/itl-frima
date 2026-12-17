@@ -19,10 +19,14 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
         </div>
         <span
           className={`pointer-events-none absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-sm font-bold shadow-sm ${
-            l.price === 0 ? "bg-accent-400 text-accent-900" : "bg-black/75 text-white"
+            l.price_type === "thanks"
+              ? "bg-brand-100 text-brand-900"
+              : l.price === 0
+                ? "bg-accent-400 text-accent-900"
+                : "bg-black/75 text-white"
           }`}
         >
-          {formatPrice(l.price)}
+          {formatPrice(l.price, l.price_type)}
         </span>
         {ribbon ? (
           <span className="pointer-events-none absolute left-0 top-0 rounded-br-md rounded-tl-md bg-zinc-900/90 px-2 py-1 text-xs font-bold text-white">

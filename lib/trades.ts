@@ -1,6 +1,7 @@
 // 取引（「欲しい！」リクエスト）とチャットのデータを DB から読む関数
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import type { PayMethod, PriceType } from "@/lib/listings";
 
 export type TradeStatus = "requested" | "accepted" | "declined" | "cancelled" | "completed";
 
@@ -14,7 +15,14 @@ export type Trade = {
   seller_done: boolean;
   created_at: string;
   updated_at: string;
-  listing: { id: string; title: string; price: number; meet_place: string } | null;
+  listing: {
+    id: string;
+    title: string;
+    price: number;
+    price_type: PriceType;
+    pay_method: PayMethod;
+    meet_place: string;
+  } | null;
   buyer: { nickname: string | null } | null;
   seller: { nickname: string | null } | null;
 };
@@ -30,7 +38,7 @@ export type Message = {
 // 買い手・売り手のプロフィールを、それぞれ別の名前で一緒に取ってくる
 const TRADE_COLUMNS =
   "id, listing_id, buyer_id, seller_id, status, buyer_done, seller_done, created_at, updated_at, " +
-  "listing:listings(id, title, price, meet_place), " +
+  "listing:listings(id, title, price, price_type, pay_method, meet_place), " +
   "buyer:profiles!transactions_buyer_fk(nickname), " +
   "seller:profiles!transactions_seller_fk(nickname)";
 

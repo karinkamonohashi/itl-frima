@@ -28,11 +28,19 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
   const category = text(form, "category", 20);
   if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: "分野の選び方が正しくありません。" };
 
-  const free = form.get("free") === "on";
-  const price = free ? 0 : Number(form.get("price"));
+  // 値段の決め方：fixed（値段を決める）／thanks（お気持ち）／free（無料）
+  const mode = String(form.get("mode") ?? "fixed");
+  if (!["fixed", "thanks", "free"].includes(mode)) return { error: "値段の決め方を選んでください。" };
+  const rawPrice = String(form.get("price") ?? "").trim();
+  // お気持ちの目安は空でもよい（0 = 目安なし）。無料は 0
+  const price = mode === "free" || (mode === "thanks" && rawPrice === "") ? 0 : Number(rawPrice);
   if (!Number.isInteger(price) || price < 0 || price > 100000) {
-    return { error: "価格は 0〜100,000 円の整数で入力してください。" };
+    return { error: "金額は 0〜100,000 円の整数で入力してください。" };
   }
+  if (mode === "fixed" && price === 0) return { error: "無料で譲るときは「無料」を選んでください。" };
+
+  const payMethod = String(form.get("pay_method") ?? "any");
+  if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "受け取り方の選び方が正しくありません。" };
 
   const isbnRaw = text(form, "isbn", 20)?.replace(/[\s-]/g, "") ?? null;
   if (isbnRaw && !/^[0-9X]{10,13}$/.test(isbnRaw)) return { error: "ISBN は10桁か13桁の数字で入力してください。" };
@@ -51,6 +59,8 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
       category,
       condition,
       price,
+      price_type: mode === "thanks" ? "thanks" : "fixed",
+      pay_method: payMethod,
       meet_place: meetPlace,
       description: text(form, "description", 1000),
     })
