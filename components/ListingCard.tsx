@@ -64,13 +64,6 @@ export default function ListingCard({ l, liked, likeCount = 0 }: { l: Listing; l
         <p className="truncate text-xs text-zinc-500">
           {l.course ? [l.title, l.professor].filter(Boolean).join("・") : l.professor ?? ""}
         </p>
-        <p className="mt-0.5 flex items-center gap-0.5 truncate text-[11px] text-zinc-400">
-          <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-            <path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z" />
-            <circle cx="12" cy="10" r="2" />
-          </svg>
-          {l.meet_place}
-        </p>
       </Link>
     </div>
   );

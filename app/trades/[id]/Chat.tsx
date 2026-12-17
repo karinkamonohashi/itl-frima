@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Message } from "@/lib/trades";
+import FloorMap from "@/components/FloorMap";
+import PlaceSender from "./PlaceSender";
 
 // 取引のチャット。新しいメッセージは Supabase Realtime で即座に届く
 export default function Chat({
@@ -22,6 +24,7 @@ export default function Chat({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [placing, setPlacing] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -83,7 +86,7 @@ export default function Chat({
     const { data, error } = await supabase
       .from("messages")
       .insert({ transaction_id: tradeId, body })
-      .select("id, transaction_id, sender_id, body, kind, created_at")
+      .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, created_at")
       .single();
     setSending(false);
     if (error) {
@@ -121,6 +124,24 @@ export default function Chat({
             );
           }
           const mine = m.sender_id === userId;
+          if (m.kind === "place" && m.pin_x != null && m.pin_y != null) {
+            // 待ち合わせ場所のピン：小さい地図＋ひとこと
+            return (
+              <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                <div className={`w-36 overflow-hidden rounded-2xl ring-1 ${mine ? "rounded-br-sm ring-brand-700" : "rounded-bl-sm ring-zinc-300 dark:ring-zinc-700"}`}>
+                  <div className="bg-zinc-100 p-1.5 dark:bg-zinc-900">
+                    <FloorMap pin={{ x: m.pin_x, y: m.pin_y }} small />
+                  </div>
+                  <div className={`px-3 py-1.5 text-sm ${mine ? "bg-brand-700 text-white dark:bg-brand-600" : "bg-zinc-100 dark:bg-zinc-800"}`}>
+                    {m.body}
+                    <div className={`mt-0.5 text-right text-[10px] ${mine ? "text-brand-100" : "text-zinc-500"}`}>
+                      1階・{new Date(m.created_at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
           return (
             <div
               key={m.id}
@@ -166,6 +187,14 @@ export default function Chat({
             </div>
           )}
           <form onSubmit={send} className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setPlacing(true)}
+            aria-label="待ち合わせ場所を地図で送る"
+            className="shrink-0 rounded-full border border-zinc-300 px-3 text-lg dark:border-zinc-700"
+          >
+            📍
+          </button>
             <input
               ref={input}
               value={text}
@@ -185,6 +214,16 @@ export default function Chat({
       )}
       {error && (
         <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
+      )}
+      {placing && (
+        <PlaceSender
+          tradeId={tradeId}
+          onClose={() => setPlacing(false)}
+          onSent={(m) => {
+            setPlacing(false);
+            setMessages((prev) => (prev.some((p) => p.id === m.id) ? prev : [...prev, m]));
+          }}
+        />
       )}
     </section>
   );

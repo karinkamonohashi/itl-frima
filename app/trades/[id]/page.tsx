@@ -6,10 +6,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/BookCover";
 import LoginPrompt from "@/components/LoginPrompt";
-import MeetMap from "@/components/MeetMap";
 import Chat from "./Chat";
 import TradeActions from "./TradeActions";
-import { findSpotByName } from "@/lib/meet-spots";
 import { coverColor, formatPrice, getCurrentUserId } from "@/lib/listings";
 import { getTrade, statusLabel } from "@/lib/trades";
 
@@ -27,13 +25,13 @@ function guide(status: string, iAmBuyer: boolean, myDone: boolean) {
 }
 
 // チャットの定型文（押すと入力欄に入るだけ。直してから送れる）
-function suggestionsFor(status: string, iAmBuyer: boolean, place?: string) {
+function suggestionsFor(status: string, iAmBuyer: boolean) {
   if (status === "completed") return ["ありがとうございました！"];
   if (status !== "accepted") return [];
   return [
     "よろしくお願いします！",
     "何曜日の何限のあとなら空いてますか？",
-    `◯曜の◯限のあと、${place ?? "いつもの場所"}でどうですか？`,
+    "◯曜の◯限のあと、1階のエントランスでどうですか？",
     "着きました！",
     "少し遅れます、すみません！",
     ...(iAmBuyer ? ["受け取りました、ありがとうございます！"] : []),
@@ -52,7 +50,6 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
   const iAmBuyer = t.buyer_id === userId;
   const myDone = iAmBuyer ? t.buyer_done : t.seller_done;
   const other = (iAmBuyer ? t.seller?.nickname : t.buyer?.nickname) || "iTL の学生";
-  const spot = t.listing ? findSpotByName(t.listing.meet_place) : undefined;
   const canSend = t.status === "accepted" || t.status === "completed";
 
   return (
@@ -96,17 +93,8 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
         />
       )}
 
-      {spot && t.listing && (t.status === "accepted" || t.status === "requested") && (
-        <details className="mt-4">
-          <summary className="cursor-pointer text-sm font-bold">受け渡し場所の希望：{t.listing.meet_place}</summary>
-          <div className="mt-2">
-            <MeetMap selected={t.listing.meet_place} />
-          </div>
-        </details>
-      )}
-
       <h2 className="mb-2 mt-6 text-sm font-bold">チャット</h2>
-      <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} suggestions={suggestionsFor(t.status, iAmBuyer, t.listing?.meet_place)} />
+      <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} suggestions={suggestionsFor(t.status, iAmBuyer)} />
       <p className="mt-4 text-xs text-zinc-500">
         LINE などの連絡先の交換はおすすめしません。受け渡しは人の多い時間・場所で。
       </p>

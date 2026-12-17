@@ -1,4 +1,4 @@
-// 受け渡しスポットと、市ヶ谷田町キャンパス1階の簡易マップのデータ。
+// 市ヶ谷田町キャンパス1階の簡易マップのデータ（チャットで待ち合わせのピンを置くのに使う）。
 // 大学の案内パンフレットの1階図をもとに、部屋の位置をおおまかに写したもの（簡略化してある）。
 // 座標は横 100 × 縦 170 のマス目（左上が 0,0）。下側が正面入口。
 
@@ -11,7 +11,6 @@ export type Area = {
   kind: "room" | "core";
   small?: boolean; // 小さい部屋は文字も小さく
 };
-export type Spot = { id: string; name: string; hint: string; x: number; y: number };
 
 // 建物の外形（この中が通路・ホール）
 export const OUTLINE = "1.7,1.7 82,1.7 82,62 93,66 93,169 1.7,169";
@@ -36,16 +35,6 @@ export const AREAS: Area[] = [
 // 名前のない丸い部屋（エレベーターの右下）
 export const ROUND_ROOM = { cx: 80.5, cy: 80, r: 13.8 };
 
-export const SPOTS: Spot[] = [
-  { id: "entrance", name: "エントランスホール", hint: "正面入口を入ってすぐ", x: 50, y: 158 },
-  { id: "hall", name: "コミュニケーションホール", hint: "ホールの中央あたり", x: 22, y: 55 },
-  { id: "shop", name: "C's shop前", hint: "売店の入口の前", x: 34, y: 92 },
-  { id: "elevator", name: "エレベーター前", hint: "1階エレベーターホール", x: 54, y: 86 },
-];
-
-export const OTHER_PLACE = "その他";
-export const MEET_PLACES = [...SPOTS.map((s) => s.name), OTHER_PLACE];
-
-export function findSpotByName(name: string) {
-  return SPOTS.find((s) => s.name === name);
-}
+// マップの大きさ（ピンの位置はこの範囲。DB の messages_pin_check と同じ）
+export const MAP_W = 100;
+export const MAP_H = 170;

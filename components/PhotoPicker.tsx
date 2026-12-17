@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { MAX_PHOTOS, PHOTO_BUCKET } from "@/lib/photos";
+import { MAX_PHOTOS, PHOTO_BUCKET, photoUrl } from "@/lib/photos";
 
-type Item = { key: string; preview: string; path?: string; failed?: boolean };
+// saved = 前に保存した写真（編集のとき）。外しても、保存するまでは置き場から消さない
+type Item = { key: string; preview: string; path?: string; failed?: boolean; saved?: boolean };
 
 // スマホの写真は大きい（数MB）ので、送る前に長い辺 1280px の JPEG に小さくする。
 // 描き直すので、写真に入っている位置情報（GPS）などは消える。
@@ -26,10 +27,14 @@ async function shrink(file: File): Promise<Blob> {
 // 出品フォームの写真欄。選んだらすぐ Storage に送り、保存先のパスを hidden の photos に入れる
 export default function PhotoPicker({
   onBusyChange,
+  initial = [],
 }: {
   onBusyChange?: (busy: boolean) => void;
+  initial?: string[];
 }) {
-  const [items, setItems] = useState<Item[]>([]);
+  const [items, setItems] = useState<Item[]>(() =>
+    initial.map((path) => ({ key: path, preview: photoUrl(path), path, saved: true })),
+  );
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -73,8 +78,9 @@ export default function PhotoPicker({
 
   function remove(item: Item) {
     setItems((prev) => prev.filter((i) => i.key !== item.key));
+    if (item.saved) return; // 前に保存した写真は、編集を保存したときにサーバーが消す
     URL.revokeObjectURL(item.preview);
-    // もう送ってあったら、置き場からも消す（失敗しても出品には影響しない）
+    // 今回送った写真なら、置き場からも消す（失敗しても出品には影響しない）
     if (item.path) void createClient().storage.from(PHOTO_BUCKET).remove([item.path]);
   }
 

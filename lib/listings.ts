@@ -31,7 +31,7 @@ export type Listing = {
   condition: string;
   price: number;
   pay_method: PayMethod;
-  meet_place: string;
+  meet_place: string | null; // 使わなくなった（場所はチャットのピンで決める）。古い出品にだけ入っている
   description: string | null;
   status: ListingStatus;
   created_at: string;

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, CONDITIONS } from "@/lib/listings";
-import { MAX_PHOTOS, isOwnPhotoPath } from "@/lib/photos";
+import { MAX_PHOTOS, PHOTO_BUCKET, isOwnPhotoPath } from "@/lib/photos";
 
 export type SellState = { error?: string };
 
@@ -13,41 +13,35 @@ function text(form: FormData, key: string, max: number) {
   return v ? v.slice(0, max) : null;
 }
 
-// 出品フォームから呼ばれる。入力をチェックして DB に保存する。
+// フォームの中身をチェックして、DB に入れる形にする（出品と編集で共通）。
 // 画面側のチェックは飛ばされることがあるので、ここでも必ずチェックする（DB 側にも制約がある）。
-export async function createListing(_prev: SellState, form: FormData): Promise<SellState> {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims) return { error: "出品するにはログインしてください。" };
-
+function readForm(form: FormData, uid: string) {
   const course = text(form, "course", 60);
-  if (!course) return { error: "授業名を入力してください。" };
+  if (!course) return { error: "授業名を入力してください。" } as const;
   const title = text(form, "title", 100);
-  if (!title) return { error: "教科書名を入力してください。" };
+  if (!title) return { error: "教科書名を入力してください。" } as const;
 
   // 指定教科書／参考図書（任意。空なら null）
   const bookRole = text(form, "book_role", 20);
-  if (bookRole && !["required", "reference"].includes(bookRole)) return { error: "指定／参考の選び方が正しくありません。" };
+  if (bookRole && !["required", "reference"].includes(bookRole)) return { error: "指定／参考の選び方が正しくありません。" } as const;
 
   const condition = String(form.get("condition") ?? "");
-  if (!(CONDITIONS as readonly string[]).includes(condition)) return { error: "状態を選んでください。" };
+  if (!(CONDITIONS as readonly string[]).includes(condition)) return { error: "状態を選んでください。" } as const;
 
   const category = text(form, "category", 20);
-  if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: "分野の選び方が正しくありません。" };
+  if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: "分野の選び方が正しくありません。" } as const;
 
   // 値段の決め方：fixed（値段を決める）／free（無料）
   const mode = String(form.get("mode") ?? "fixed");
-  if (!["fixed", "free"].includes(mode)) return { error: "値段の決め方を選んでください。" };
-  const rawPrice = String(form.get("price") ?? "").trim();
-  // 無料は 0。値段を決めるときだけ入力を使う
-  const price = mode === "fixed" ? Number(rawPrice) : 0;
+  if (!["fixed", "free"].includes(mode)) return { error: "値段の決め方を選んでください。" } as const;
+  const price = mode === "fixed" ? Number(String(form.get("price") ?? "").trim()) : 0;
   if (!Number.isInteger(price) || price < 0 || price > 100000) {
-    return { error: "金額は 0〜100,000 円の整数で入力してください。" };
+    return { error: "金額は 0〜100,000 円の整数で入力してください。" } as const;
   }
-  if (mode === "fixed" && price === 0) return { error: "無料で譲るときは「無料」を選んでください。" };
+  if (mode === "fixed" && price === 0) return { error: "無料で譲るときは「無料」を選んでください。" } as const;
 
   const payMethod = String(form.get("pay_method") ?? "paypay");
-  if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "受け取り方の選び方が正しくありません。" };
+  if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "受け取り方の選び方が正しくありません。" } as const;
 
   // 写真：画面で送っておいたファイルの場所のリスト（JSON）。自分のフォルダのものだけ受け付ける
   let photos: string[] = [];
@@ -55,36 +49,72 @@ export async function createListing(_prev: SellState, form: FormData): Promise<S
     const raw: unknown = JSON.parse(String(form.get("photos") ?? "[]"));
     if (Array.isArray(raw)) photos = raw.filter((p): p is string => typeof p === "string");
   } catch {}
-  const uid = String(claims.claims.sub);
   if (photos.length > MAX_PHOTOS || photos.some((p) => !isOwnPhotoPath(p, uid))) {
-    return { error: "写真をもう一度選び直してください。" };
+    return { error: "写真をもう一度選び直してください。" } as const;
   }
 
-  const meetPlace = text(form, "meet_place", 40);
-  if (!meetPlace) return { error: "受け渡し場所を選んでください。" };
-
-  const { data, error } = await supabase
-    .from("listings")
-    .insert({
+  return {
+    values: {
       title,
       course,
       book_role: bookRole,
-      photos,
       professor: text(form, "professor", 40),
       category,
       condition,
       price,
       pay_method: payMethod,
-      meet_place: meetPlace,
       description: text(form, "description", 1000),
-    })
-    .select("id")
-    .single();
+      photos,
+    },
+  } as const;
+}
 
+// 新しく出品する
+export async function createListing(_prev: SellState, form: FormData): Promise<SellState> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims) return { error: "出品するにはログインしてください。" };
+
+  const r = readForm(form, String(claims.claims.sub));
+  if ("error" in r) return { error: r.error };
+
+  const { data, error } = await supabase.from("listings").insert(r.values).select("id").single();
   if (error) {
     console.error("createListing failed", error);
     return { error: "保存できませんでした。時間をおいてもう一度お試しください。" };
   }
-
   redirect(`/listings/${data.id}`);
+}
+
+// 出品を編集する。取引中・取引済みの本は、相手との約束が変わってしまうので編集できない
+export async function updateListing(id: string, _prev: SellState, form: FormData): Promise<SellState> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims) return { error: "編集するにはログインしてください。" };
+  const uid = String(claims.claims.sub);
+
+  const { data: before } = await supabase.from("listings").select("seller_id, status, photos").eq("id", id).maybeSingle();
+  if (!before || before.seller_id !== uid) return { error: "この出品は編集できません。" };
+  if (!["open", "hidden"].includes(before.status)) return { error: "取引中・取引済みの本は編集できません。" };
+
+  const r = readForm(form, uid);
+  if ("error" in r) return { error: r.error };
+
+  // 出品中のままのときだけ書き換える（保存の直前にリクエストが承認された、などを防ぐ）
+  const { data: saved, error } = await supabase
+    .from("listings")
+    .update(r.values)
+    .eq("id", id)
+    .in("status", ["open", "hidden"])
+    .select("id");
+  if (error || !saved?.length) {
+    if (error) console.error("updateListing failed", error);
+    return { error: "保存できませんでした。もう一度お試しください。" };
+  }
+
+  // 外した写真は、置き場からも消す
+  const removed = ((before.photos as string[] | null) ?? []).filter((p) => !r.values.photos.includes(p));
+  if (removed.length) await supabase.storage.from(PHOTO_BUCKET).remove(removed);
+
+  redirect(`/listings/${id}`);
 }

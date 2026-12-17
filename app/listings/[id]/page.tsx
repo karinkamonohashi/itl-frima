@@ -5,12 +5,10 @@ import { notFound } from "next/navigation";
 import BookCover from "@/components/BookCover";
 import PhotoGallery from "@/components/PhotoGallery";
 import LoginPrompt from "@/components/LoginPrompt";
-import MeetMap from "@/components/MeetMap";
 import WantButton from "./WantButton";
 import DeleteButton from "./DeleteButton";
 import LikeButton from "@/components/LikeButton";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
-import { findSpotByName } from "@/lib/meet-spots";
 import { BOOK_ROLE_LABELS, coverColor, formatPrice, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
 import { PaymentSummary } from "@/components/PaymentGuide";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
@@ -39,10 +37,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
         : l.status === "sold"
           ? { text: "SOLD", cls: "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900" }
           : { text: "非公開", cls: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
-  const spot = findSpotByName(l.meet_place);
   const rows: [string, string | null][] = [
     ["先生", l.professor],
-    ["受け渡し", l.meet_place],
   ];
   const sellerName = l.seller?.nickname || "iTL の学生";
 
@@ -112,16 +108,6 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
               ))}
           </dl>
 
-          {spot && (
-            <div className="mt-4">
-              <h2 className="text-sm font-bold">受け渡し場所：{l.meet_place}</h2>
-              <p className="mb-2 text-xs text-zinc-500">{spot.hint}</p>
-              <div className="md:max-w-md">
-                <MeetMap selected={l.meet_place} />
-              </div>
-            </div>
-          )}
-
           {l.description && (
             <>
               <h2 className="mt-5 text-sm font-bold">出品者のコメント</h2>
@@ -143,7 +129,15 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           </div>
 
           {isMine && (
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap items-start gap-4">
+              {(l.status === "open" || l.status === "hidden") && (
+                <Link
+                  href={`/listings/${l.id}/edit`}
+                  className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-bold dark:border-zinc-700"
+                >
+                  ✏️ 編集する
+                </Link>
+              )}
               <DeleteButton id={l.id} />
             </div>
           )}

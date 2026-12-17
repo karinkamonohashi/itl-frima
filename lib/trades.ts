@@ -21,7 +21,6 @@ export type Trade = {
     title: string;
     price: number;
     pay_method: PayMethod;
-    meet_place: string;
     photos: string[];
   } | null;
   buyer: { nickname: string | null } | null;
@@ -33,14 +32,17 @@ export type Message = {
   transaction_id: string;
   sender_id: string;
   body: string;
-  kind: "user" | "system"; // system = アプリからのお知らせ（取引が動いたときに自動で入る）
+  // user = 人が書いた／system = アプリからのお知らせ／place = 待ち合わせ場所のピン
+  kind: "user" | "system" | "place";
+  pin_x: number | null; // place のときだけ。1階マップ上の位置
+  pin_y: number | null;
   created_at: string;
 };
 
 // 買い手・売り手のプロフィールを、それぞれ別の名前で一緒に取ってくる
 const TRADE_COLUMNS =
   "id, listing_id, buyer_id, seller_id, status, buyer_done, seller_done, thanks_amount, created_at, updated_at, " +
-  "listing:listings(id, title, price, pay_method, meet_place, photos), " +
+  "listing:listings(id, title, price, pay_method, photos), " +
   "buyer:profiles!transactions_buyer_fk(nickname), " +
   "seller:profiles!transactions_seller_fk(nickname)";
 
@@ -60,7 +62,7 @@ export async function listMyTrades() {
   if (trades.length) {
     const { data: msgs } = await supabase
       .from("messages")
-      .select("id, transaction_id, sender_id, body, kind, created_at")
+      .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, created_at")
       .in("transaction_id", trades.map((t) => t.id))
       .order("created_at", { ascending: false })
       .limit(300);
@@ -75,7 +77,7 @@ export async function getTrade(id: string) {
   if (error || !data) return null;
   const { data: msgs } = await supabase
     .from("messages")
-    .select("id, transaction_id, sender_id, body, kind, created_at")
+    .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, created_at")
     .eq("transaction_id", id)
     .order("created_at", { ascending: true })
     .limit(500);
