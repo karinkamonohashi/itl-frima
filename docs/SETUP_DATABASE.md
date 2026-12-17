@@ -12,7 +12,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0004_test_accounts.sql` | テスト用アカウントの名簿（大学メール以外で動作確認するため） | ✅ |
 | `0005_like_counts.sql` | いいねの「数」だけをみんなに見せる関数 | ✅ |
 | `0006_price_type_and_payment.sql` | 「お気持ち（お礼）」の値段と、支払い方法 | ✅ |
-| `0007_drop_price_type.sql` | 「お気持ち」をやめる（支払い方法は残す） | まだ |
+| `0007_drop_price_type.sql` | 「お気持ち」をやめる（支払い方法は残す） | ✅ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く
