@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +28,7 @@ async function MyListings({ userId }: { userId: string }) {
           </Link>
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
           {items.map((l) => (
             <ListingCard key={l.id} l={l} />
           ))}
@@ -78,6 +79,8 @@ async function Account() {
         {[
           ["/likes", "いいねした教科書"],
           ["/trades", "やりとり（取引の一覧）"],
+          ["/guide", "使い方・よくある質問"],
+          ["/terms", "利用規約（案）"],
         ].map(([href, m]) => (
           <li key={href}>
             <Link href={href} className="flex justify-between px-4 py-3">
@@ -88,7 +91,7 @@ async function Account() {
             </Link>
           </li>
         ))}
-        {["購入した教科書", "評価", "プロフィールを編集", "利用規約"].map((m) => (
+        {["購入した教科書", "評価", "プロフィールを編集"].map((m) => (
           <li key={m} className="flex justify-between px-4 py-3 text-zinc-500">
             {m}
             <span className="text-xs text-zinc-400">準備中</span>
@@ -104,9 +107,9 @@ async function Account() {
 
 export default function MyPage() {
   return (
-    <main className="pb-8">
+    <main className="mx-auto w-full pb-8 md:max-w-3xl">
       <h1 className="mt-4 text-xl font-bold">マイページ</h1>
-      <Suspense fallback={<div className="h-40" />}>
+      <Suspense fallback={<ListSkeleton rows={2} />}>
         <Account />
       </Suspense>
     </main>

@@ -18,7 +18,7 @@ export default function SellPage() {
   const [place, setPlace] = useState(MEET_PLACES[0]);
 
   return (
-    <main className="pb-8">
+    <main className="mx-auto w-full pb-8 md:max-w-2xl">
       <h1 className="mt-4 text-xl font-bold">教科書を出品する</h1>
 
       <form action={formAction} className="mt-4 space-y-5">

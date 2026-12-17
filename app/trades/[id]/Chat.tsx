@@ -107,7 +107,7 @@ export default function Chat({
       </div>
 
       {canSend && (
-        <form onSubmit={send} className="sticky bottom-20 mt-3 flex gap-2 bg-background/95 py-2">
+        <form onSubmit={send} className="sticky bottom-20 md:bottom-0 mt-3 flex gap-2 bg-background/95 py-2">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}

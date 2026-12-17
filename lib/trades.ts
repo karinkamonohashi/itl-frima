@@ -1,4 +1,5 @@
 // 取引（「欲しい！」リクエスト）とチャットのデータを DB から読む関数
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export type TradeStatus = "requested" | "accepted" | "declined" | "cancelled" | "completed";
@@ -123,7 +124,7 @@ export function needsMyAction(t: Pick<Trade, "status" | "buyer_id" | "buyer_done
 }
 
 // 下のメニューのバッジ用：自分の対応待ちの取引の数
-export async function countTradesNeedingMe(userId: string) {
+export const countTradesNeedingMe = cache(async (userId: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("transactions")
@@ -133,7 +134,7 @@ export async function countTradesNeedingMe(userId: string) {
   return ((data ?? []) as Pick<Trade, "status" | "buyer_id" | "buyer_done" | "seller_done">[]).filter((t) =>
     needsMyAction(t, userId),
   ).length;
-}
+});
 
 export function isActive(status: TradeStatus) {
   return status === "requested" || status === "accepted";

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GridSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import ListingCard from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
@@ -186,7 +187,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
           {items.map((l) => (
             <ListingCard key={l.id} l={l} liked={l.seller_id === userId ? undefined : liked.has(l.id)} />
           ))}
@@ -199,7 +200,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="pb-6">
-      <Suspense fallback={<div className="h-96" />}>
+      <Suspense fallback={<><div className="mt-3 h-11 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" /><GridSkeleton /></>}>
         <Results searchParams={searchParams} />
       </Suspense>
     </main>

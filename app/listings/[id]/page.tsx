@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DetailSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/BookCover";
@@ -46,8 +47,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 
   return (
     <>
-      <div className="mt-3 grid gap-6 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
-        <div className="mx-auto w-48 sm:w-full">
+      <div className="mt-3 grid gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:gap-10">
+        <div className="mx-auto w-48 md:sticky md:top-20 md:w-full md:self-start">
           <BookCover title={l.title} color={coverColor(l.id)} size="lg" />
         </div>
 
@@ -69,6 +70,14 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             <span className="px-1 py-1 text-zinc-500">{timeAgo(l.created_at)}に出品</span>
           </div>
 
+          <WantButton
+            listingId={l.id}
+            status={l.status}
+            isMine={isMine}
+            myTradeId={myTradeId}
+            requestCount={sellerTrades.filter((t) => t.status === "requested").length}
+          />
+
           <dl className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
             {rows
               .filter(([, v]) => v)
@@ -84,7 +93,9 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             <div className="mt-4">
               <h2 className="text-sm font-bold">受け渡し場所：{l.meet_place}</h2>
               <p className="mb-2 text-xs text-zinc-500">{spot.hint}</p>
-              <MeetMap selected={l.meet_place} />
+              <div className="md:max-w-md">
+                <MeetMap selected={l.meet_place} />
+              </div>
             </div>
           )}
 
@@ -116,24 +127,17 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
         </div>
       </div>
 
-      <WantButton
-        listingId={l.id}
-        status={l.status}
-        isMine={isMine}
-        myTradeId={myTradeId}
-        requestCount={sellerTrades.filter((t) => t.status === "requested").length}
-      />
     </>
   );
 }
 
 export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
   return (
-    <main className="pb-40">
+    <main className="pb-40 md:pb-10">
       <Link href="/" className="mt-3 inline-block text-sm text-zinc-500">
         ← 一覧へ
       </Link>
-      <Suspense fallback={<div className="h-96" />}>
+      <Suspense fallback={<DetailSkeleton />}>
         <Detail params={params} />
       </Suspense>
     </main>

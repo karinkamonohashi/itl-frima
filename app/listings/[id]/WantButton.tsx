@@ -22,8 +22,8 @@ export default function WantButton({
   const [error, setError] = useState<string | null>(null);
 
   const bar = (child: React.ReactNode) => (
-    <div className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 border-t border-zinc-200 bg-surface/95 px-4 py-3 backdrop-blur dark:border-zinc-800">
-      <div className="mx-auto max-w-3xl">{child}</div>
+    <div className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 border-t border-zinc-200 bg-surface/95 px-4 py-3 backdrop-blur dark:border-zinc-800 md:static md:mt-5 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="mx-auto max-w-5xl md:max-w-sm md:mx-0">{child}</div>
     </div>
   );
   const btn = "block w-full rounded-full py-3 text-center font-bold";

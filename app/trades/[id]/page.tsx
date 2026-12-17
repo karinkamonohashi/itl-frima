@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/BookCover";
@@ -87,11 +88,11 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
 
 export default function TradePage({ params }: PageProps<"/trades/[id]">) {
   return (
-    <main className="pb-8">
+    <main className="mx-auto w-full pb-8 md:max-w-2xl">
       <Link href="/trades" className="mt-3 inline-block text-sm text-zinc-500">
         ← やりとり一覧へ
       </Link>
-      <Suspense fallback={<div className="h-96" />}>
+      <Suspense fallback={<ListSkeleton rows={3} />}>
         <TradeDetail params={params} />
       </Suspense>
     </main>

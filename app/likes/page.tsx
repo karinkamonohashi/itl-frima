@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GridSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import ListingCard from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
@@ -42,7 +43,7 @@ async function Likes() {
       <p className="mt-1 text-xs text-zinc-500">
         {items.length}冊（うち販売中 {open}冊）・いいねは相手に通知されません
       </p>
-      <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
         {items.map((l) => (
           <ListingCard key={l.id} l={l} liked />
         ))}
@@ -55,7 +56,7 @@ export default function LikesPage() {
   return (
     <main className="pb-8">
       <h1 className="mt-4 text-xl font-bold">いいね</h1>
-      <Suspense fallback={<div className="h-40" />}>
+      <Suspense fallback={<GridSkeleton count={6} />}>
         <Likes />
       </Suspense>
     </main>

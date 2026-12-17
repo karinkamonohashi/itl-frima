@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import BookCover from "@/components/BookCover";
 import LoginPrompt from "@/components/LoginPrompt";
@@ -85,9 +86,9 @@ async function TradeList() {
 
 export default function TradesPage() {
   return (
-    <main className="pb-8">
+    <main className="mx-auto w-full pb-8 md:max-w-2xl">
       <h1 className="mt-4 text-xl font-bold">やりとり</h1>
-      <Suspense fallback={<div className="h-60" />}>
+      <Suspense fallback={<ListSkeleton />}>
         <TradeList />
       </Suspense>
     </main>

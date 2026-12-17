@@ -24,8 +24,8 @@ export default function BottomNav({ tradeBadge = 0 }: { tradeBadge?: number }) {
 // どのタブも選ばれていない状態でも描けるように、見た目だけの部品を分けておく
 export function BottomNavView({ pathname, tradeBadge = 0 }: { pathname: string; tradeBadge?: number }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-zinc-800">
-      <ul className="mx-auto grid max-w-3xl grid-cols-5">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t md:hidden border-zinc-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-zinc-800">
+      <ul className="mx-auto grid max-w-5xl grid-cols-5">
         {TABS.map((t) => {
           const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           const badge = t.href === "/trades" ? tradeBadge : 0;
