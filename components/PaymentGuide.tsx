@@ -5,17 +5,6 @@ type Props = { price: number; payMethod: PayMethod };
 
 const isFree = ({ price }: Props) => price === 0;
 
-// 商品ページ用：払い方（1行だけ）
-export function PaymentSummary(p: Props) {
-  // 無料なら値段のところに「無料」と大きく出ているので、ここは出さない
-  if (isFree(p)) return null;
-  return (
-    <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-      支払い：{PAY_METHOD_LABELS[p.payMethod]}
-    </p>
-  );
-}
-
 // 取引画面用：払い方（PayPay はリンクで送る。会わなくても送れる）
 export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) {
   if (isFree(p)) return null;
