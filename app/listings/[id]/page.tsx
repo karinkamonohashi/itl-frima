@@ -17,7 +17,7 @@ export default async function ListingPage({ params }: PageProps<"/listings/[id]"
   const rows: [string, string][] = [
     ["授業", l.course],
     ["先生", l.professor],
-    ["学部", l.faculty],
+    ["分野", l.category],
     ["著者", l.author],
     ["状態", l.condition],
     ["受け渡し", l.meetPlace],

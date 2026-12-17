@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import ListingCard from "@/components/ListingCard";
-import { FACULTIES, searchListings } from "@/lib/sample-listings";
+import { CATEGORIES, searchListings } from "@/lib/sample-listings";
 
-// 検索ワードと学部の絞り込みは URL（?q=...&f=...）から読む。
+// 検索ワードと分野の絞り込みは URL（?q=...&f=...）から読む。
 // リクエストごとに変わる部分なので Suspense で囲む。
 async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const sp = await searchParams;
@@ -49,7 +49,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
         {chip("すべて", "")}
-        {FACULTIES.map((fa) => chip(fa, fa))}
+        {CATEGORIES.map((c) => chip(c, c))}
       </div>
 
       <h2 className="mb-3 mt-6 text-base font-bold">

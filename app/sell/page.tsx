@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import BookCover from "@/components/BookCover";
-import { FACULTIES } from "@/lib/sample-listings";
+import { CATEGORIES, MEET_PLACES } from "@/lib/sample-listings";
 
 const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"];
-const PLACES = ["図書館前", "生協前", "学食横", "その他"];
 const input = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900";
 
 export default function SellPage() {
@@ -47,7 +46,7 @@ export default function SellPage() {
 
         <label className="block text-sm font-bold">
           書名 <span className="text-red-600">*</span>
-          <input required value={title} onChange={(e) => setTitle(e.target.value)} className={input} placeholder="例：民法総則 第3版" />
+          <input required value={title} onChange={(e) => setTitle(e.target.value)} className={input} placeholder="例：情報法入門" />
         </label>
         <label className="block text-sm font-bold">
           ISBN（バーコードの数字）
@@ -57,7 +56,7 @@ export default function SellPage() {
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm font-bold">
             授業名
-            <input className={input} placeholder="例：民法I" />
+            <input className={input} placeholder="例：情報法概論" />
           </label>
           <label className="block text-sm font-bold">
             先生名
@@ -66,10 +65,10 @@ export default function SellPage() {
         </div>
 
         <label className="block text-sm font-bold">
-          学部
+          分野
           <select className={input} defaultValue="">
             <option value="">選んでください</option>
-            {FACULTIES.map((f) => <option key={f}>{f}</option>)}
+            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
 
@@ -102,7 +101,7 @@ export default function SellPage() {
         <label className="block text-sm font-bold">
           受け渡し場所
           <select className={input}>
-            {PLACES.map((p) => <option key={p}>{p}</option>)}
+            {MEET_PLACES.map((p) => <option key={p}>{p}</option>)}
           </select>
         </label>
 
