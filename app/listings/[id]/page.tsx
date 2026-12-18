@@ -52,7 +52,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 
   return (
     <>
-      <div className="mt-3 grid gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:gap-10">
+      <div className="mt-3 grid gap-6 md:grid-cols-2 md:gap-12">
         <div className="mx-auto w-48 md:sticky md:top-20 md:w-full md:self-start">
           {l.photos?.length ? (
             <PhotoGallery photos={l.photos} title={l.title} />
@@ -174,7 +174,7 @@ async function BackLink() {
 
 export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
   return (
-    <main className="pb-40 md:pb-10">
+    <main className="mx-auto w-full pb-40 md:max-w-[1104px] md:pb-10">
       <BackLink />
       <Suspense fallback={<DetailSkeleton />}>
         <Detail params={params} />

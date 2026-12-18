@@ -101,7 +101,7 @@ async function Account() {
         </Link>
       </div>
       <MyListings userId={userId!} />
-      <ul className="mt-6 divide-y divide-zinc-200 overflow-hidden rounded-xl bg-surface text-sm ring-1 ring-zinc-200 dark:divide-zinc-800 dark:ring-zinc-800">
+      <ul className="mt-6 md:max-w-3xl divide-y divide-zinc-200 overflow-hidden rounded-xl bg-surface text-sm ring-1 ring-zinc-200 dark:divide-zinc-800 dark:ring-zinc-800">
         {[
           ["/likes", t.mypage.links.likes],
           ["/trades", t.mypage.links.trades],

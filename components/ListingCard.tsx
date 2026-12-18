@@ -7,7 +7,7 @@ import { getT } from "@/lib/i18n-server";
 // 一覧の並べ方（ホーム・いいね・マイページ・読み込み中で共通）。
 // スマホではメルカリと同じく、画面の端までタイルを敷き詰めて、すき間は 2px だけ
 export const LISTING_GRID =
-  "-mx-4 grid grid-cols-3 gap-x-0.5 gap-y-3 sm:mx-0 sm:grid-cols-4 sm:gap-x-2 sm:gap-y-5 md:grid-cols-5 md:gap-x-6 md:gap-y-8";
+  "-mx-4 grid grid-cols-3 gap-x-0.5 gap-y-3 sm:mx-0 sm:grid-cols-4 sm:gap-x-2 sm:gap-y-5 md:grid-cols-5 md:gap-x-6 md:gap-y-8 2xl:grid-cols-6";
 
 // 左上の三角の札の色。SOLD は赤、NEW は青、取引中は「今は買えない」のでグレー
 const CORNER = {

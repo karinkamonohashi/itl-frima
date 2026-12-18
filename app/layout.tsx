@@ -58,7 +58,7 @@ const headerCls = "sticky top-0 z-20 h-14 border-b border-zinc-200 bg-surface/95
 function ShellFallback() {
   return (
     <header className={headerCls}>
-      <div className="mx-auto flex h-full max-w-5xl items-center px-4">
+      <div className="mx-auto flex h-full max-w-[1368px] items-center px-4 md:px-9">
         <Logo name="わうわう教科書" />
       </div>
     </header>
@@ -72,7 +72,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <LangProvider lang={lang}>
       <header className={headerCls}>
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4">
+        <div className="mx-auto flex h-full max-w-[1368px] items-center justify-between px-4 md:px-9">
           <Logo name={t.meta.brand} tagline={t.meta.tagline} />
           <div className="flex items-center gap-3">
             <Suspense fallback={<HeaderNavView pathname="" />}>
@@ -84,7 +84,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <div className="mx-auto w-full max-w-5xl flex-1 px-4">{children}</div>
+      <div className="mx-auto w-full max-w-[1368px] flex-1 px-4 md:px-9">{children}</div>
       <Suspense fallback={<BottomNavView pathname="" />}>
         <NavWithBadge />
       </Suspense>
