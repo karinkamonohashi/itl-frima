@@ -6,7 +6,6 @@ import HeaderNav, { HeaderNavView } from "@/components/HeaderNav";
 import { getCurrentUserId } from "@/lib/listings";
 import { countTradesNeedingMe } from "@/lib/trades";
 import LangProvider from "@/components/LangProvider";
-import LangSwitch from "@/components/LangSwitch";
 import { getLang } from "@/lib/i18n-server";
 import { dict } from "@/lib/i18n";
 import "./globals.css";
@@ -66,7 +65,7 @@ function ShellFallback() {
   );
 }
 
-// 言語を決めてから、ヘッダー・本文・フッター・下のメニューを描く
+// 言語を決めてから、ヘッダー・本文・下のメニュー（注意書きのフッターはマイページだけ）を描く
 async function Shell({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const t = dict(lang);
@@ -86,18 +85,6 @@ async function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="mx-auto w-full max-w-5xl flex-1 px-4">{children}</div>
-      <footer className="mx-auto max-w-5xl px-4 py-6 text-center text-xs text-zinc-500">
-        <LangSwitch />
-        <p className="mt-4">{t.footer.unofficial}</p>
-        <p className="mt-2 space-x-3">
-          <Link href="/guide" className="underline">
-            {t.footer.guide}
-          </Link>
-          <Link href="/terms" className="underline">
-            {t.footer.terms}
-          </Link>
-        </p>
-      </footer>
       <Suspense fallback={<BottomNavView pathname="" />}>
         <NavWithBadge />
       </Suspense>

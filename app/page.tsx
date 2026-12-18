@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GridSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { LISTING_GRID } from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
 import { CATEGORIES, getCurrentUserId, listListings } from "@/lib/listings";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
@@ -184,7 +184,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6">
+        <div className={LISTING_GRID}>
           {items.map((l) => (
             <ListingCard
               key={l.id}

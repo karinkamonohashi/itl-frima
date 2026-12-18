@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { LISTING_GRID } from "@/components/ListingCard";
 import { listMyListings } from "@/lib/listings";
 import { getLikeCounts } from "@/lib/likes";
 import { getT } from "@/lib/i18n-server";
@@ -33,7 +33,7 @@ async function MyListings({ userId }: { userId: string }) {
           </Link>
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6">
+        <div className={LISTING_GRID}>
           {items.map((l) => (
             <ListingCard key={l.id} l={l} likeCount={counts.get(l.id) ?? 0} />
           ))}
@@ -65,6 +65,9 @@ async function Account() {
         >
           {t.common.loginWithUni}
         </Link>
+        <div className="mt-6 flex justify-center">
+          <LangSwitch />
+        </div>
       </div>
     );
   }
@@ -123,6 +126,18 @@ export default async function MyPage() {
       <Suspense fallback={<ListSkeleton rows={2} />}>
         <Account />
       </Suspense>
+      {/* 「非公式サービスです」の注意と、使い方・規約へのリンク。全部の画面に出すとうるさいので、ここだけに置く */}
+      <footer className="mt-10 text-center text-xs text-zinc-500">
+        <p>{t.footer.unofficial}</p>
+        <p className="mt-2 space-x-3">
+          <Link href="/guide" className="underline">
+            {t.footer.guide}
+          </Link>
+          <Link href="/terms" className="underline">
+            {t.footer.terms}
+          </Link>
+        </p>
+      </footer>
     </main>
   );
 }
