@@ -5,11 +5,12 @@ import ListingCard from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
 import { getCurrentUserId } from "@/lib/listings";
 import { getLikeCounts, listMyLikes } from "@/lib/likes";
+import { getT } from "@/lib/i18n-server";
 
 // いいねした教科書の一覧（本人にしか見えない）
 async function Likes() {
-  const userId = await getCurrentUserId();
-  if (!userId) return <LoginPrompt message="いいねした教科書を見るには、大学アカウントでログインしてください。" />;
+  const [userId, t] = await Promise.all([getCurrentUserId(), getT()]);
+  if (!userId) return <LoginPrompt kind="likes" />;
 
   let items: Awaited<ReturnType<typeof listMyLikes>>;
   let counts: Map<string, number>;
@@ -20,7 +21,7 @@ async function Likes() {
     console.error("listMyLikes failed", e);
     return (
       <p className="mt-6 rounded-xl bg-red-100 p-6 text-center text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
-        いいねを読み込めませんでした。データベースの準備（0003_likes.sql）が済んでいるか確認してください。
+        {t.likes.loadFailed}
       </p>
     );
   }
@@ -31,9 +32,9 @@ async function Likes() {
         <p className="text-3xl text-rose-400" aria-hidden>
           ♡
         </p>
-        <p className="mt-2">気になる教科書の ♡ を押すと、ここに表示されます。</p>
+        <p className="mt-2">{t.likes.empty}</p>
         <Link href="/" className="mt-4 inline-block font-bold text-brand-700 underline dark:text-brand-400">
-          教科書をさがす
+          {t.likes.browse}
         </Link>
       </div>
     );
@@ -43,9 +44,9 @@ async function Likes() {
   return (
     <>
       <p className="mt-1 text-xs text-zinc-500">
-        {items.length}冊（うち販売中 {open}冊）・いいねは相手に通知されません
+        {t.likes.summary(items.length, open)}
       </p>
-      <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+      <div className="mt-4 grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 md:gap-x-6 md:gap-y-6">
         {items.map((l) => (
           <ListingCard key={l.id} l={l} liked likeCount={counts.get(l.id) ?? 0} />
         ))}
@@ -54,10 +55,11 @@ async function Likes() {
   );
 }
 
-export default function LikesPage() {
+export default async function LikesPage() {
+  const t = await getT();
   return (
     <main className="pb-8">
-      <h1 className="mt-4 text-[17px] font-bold md:text-2xl">いいね</h1>
+      <h1 className="mt-4 text-[17px] font-bold md:text-2xl">{t.likes.title}</h1>
       <Suspense fallback={<GridSkeleton count={6} />}>
         <Likes />
       </Suspense>

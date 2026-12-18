@@ -10,37 +10,31 @@ import Chat from "./Chat";
 import TradeActions from "./TradeActions";
 import { coverColor, formatPrice, getCurrentUserId } from "@/lib/listings";
 import { getTrade, statusLabel } from "@/lib/trades";
+import { getLang } from "@/lib/i18n-server";
+import { dict, type Dict } from "@/lib/i18n";
 
 // 状態ごとの「次にやること」の説明
-function guide(status: string, iAmBuyer: boolean, myDone: boolean) {
-  if (status === "requested")
-    return iAmBuyer ? "出品者の承認待ちです。承認されると、チャットが使えるようになります。" : "承認すると、ほかの方からのリクエストは自動的にお断りされます。";
-  if (status === "accepted")
-    return myDone
-      ? "相手が「受け渡し済み」を押すと取引完了です。"
-      : "チャットで日時と場所を決めて、学内で受け渡しをしてください。受け渡しが終わったら、下のボタンを押してください。";
-  if (status === "completed") return "取引が完了しました。";
-  if (status === "declined") return iAmBuyer ? "このリクエストは承認されませんでした。" : "このリクエストはお断りしました。";
-  return "この取引は中止されました。";
+function guide(d: Dict, status: string, iAmBuyer: boolean, myDone: boolean) {
+  const h = d.trade.help;
+  if (status === "requested") return iAmBuyer ? h.requestedBuyer : h.requestedSeller;
+  if (status === "accepted") return myDone ? h.acceptedDone : h.accepted;
+  if (status === "completed") return h.completed;
+  if (status === "declined") return iAmBuyer ? h.declinedBuyer : h.declinedSeller;
+  return h.cancelled;
 }
 
 // チャットの定型文（押すと入力欄に入るだけ。直してから送れる）
-function suggestionsFor(status: string, iAmBuyer: boolean) {
-  if (status === "completed") return ["ありがとうございました。"];
+function suggestionsFor(d: Dict, status: string, iAmBuyer: boolean) {
+  const s = d.trade.suggestions;
+  if (status === "completed") return [s.thanksDone];
   if (status !== "accepted") return [];
-  return [
-    "よろしくお願いいたします。",
-    "ご都合のよい曜日と時限を教えてください。",
-    "◯曜◯限のあと、1階エントランスでいかがでしょうか。",
-    "到着しました。",
-    "申し訳ありません、少し遅れます。",
-    ...(iAmBuyer ? ["受け取りました。ありがとうございました。"] : []),
-  ];
+  return [s.hello, s.when, s.proposal, s.arrived, s.late, ...(iAmBuyer ? [s.received] : [])];
 }
 
 async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">) {
-  const userId = await getCurrentUserId();
-  if (!userId) return <LoginPrompt message="やりとりを見るには、大学アカウントでログインしてください。" />;
+  const [userId, lang] = await Promise.all([getCurrentUserId(), getLang()]);
+  if (!userId) return <LoginPrompt kind="trades" />;
+  const d = dict(lang);
 
   const { id } = await params;
   const result = await getTrade(id);
@@ -49,7 +43,7 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
 
   const iAmBuyer = t.buyer_id === userId;
   const myDone = iAmBuyer ? t.buyer_done : t.seller_done;
-  const other = (iAmBuyer ? t.seller?.nickname : t.buyer?.nickname) || "iTL の学生";
+  const other = (iAmBuyer ? t.seller?.nickname : t.buyer?.nickname) || d.common.someStudent;
   const canSend = t.status === "accepted" || t.status === "completed";
 
   return (
@@ -62,18 +56,18 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{t.listing.title}</p>
             <p className="text-sm text-zinc-500">
-              {formatPrice(t.listing.price)}・{iAmBuyer ? "出品者" : "購入者"}：{other}
+              {formatPrice(t.listing.price, lang)}{d.card.sep}{iAmBuyer ? d.trade.seller : d.trade.buyer}{lang === "en" ? ": " : "："}{other}
             </p>
           </div>
         </Link>
       )}
 
       <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-900 dark:bg-brand-950/40">
-        <p className="font-bold text-brand-900 dark:text-brand-200">{statusLabel(t, iAmBuyer)}</p>
-        <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{guide(t.status, iAmBuyer, myDone)}</p>
+        <p className="font-bold text-brand-900 dark:text-brand-200">{statusLabel(t, iAmBuyer, d)}</p>
+        <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{guide(d, t.status, iAmBuyer, myDone)}</p>
         {t.status === "accepted" && (
           <p className="mt-2 text-xs text-zinc-500">
-            受け渡し済み：あなた {myDone ? "✓" : "—"} ／ 相手 {(iAmBuyer ? t.seller_done : t.buyer_done) ? "✓" : "—"}
+            {d.trade.handedOver(myDone ? "✓" : "—", (iAmBuyer ? t.seller_done : t.buyer_done) ? "✓" : "—")}
           </p>
         )}
         <div className="mt-3">
@@ -93,20 +87,21 @@ async function TradeDetail({ params }: Pick<PageProps<"/trades/[id]">, "params">
         />
       )}
 
-      <h2 className="mb-2 mt-6 text-lg font-semibold">チャット</h2>
-      <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} suggestions={suggestionsFor(t.status, iAmBuyer)} />
+      <h2 className="mb-2 mt-6 text-lg font-semibold">{d.trade.chat}</h2>
+      <Chat tradeId={t.id} userId={userId} initial={messages} canSend={canSend} suggestions={suggestionsFor(d, t.status, iAmBuyer)} />
       <p className="mt-4 text-xs text-zinc-500">
-        ※ LINE などの連絡先の交換はお控えください。受け渡しは、人の多い時間帯・場所で行ってください。
+        {d.trade.safety}
       </p>
     </>
   );
 }
 
-export default function TradePage({ params }: PageProps<"/trades/[id]">) {
+export default async function TradePage({ params }: PageProps<"/trades/[id]">) {
+  const d = dict(await getLang());
   return (
     <main className="mx-auto w-full pb-8 md:max-w-2xl">
       <Link href="/trades" className="mt-3 inline-block text-sm text-zinc-500">
-        ← やりとり一覧へ
+        {d.trade.back}
       </Link>
       <Suspense fallback={<ListSkeleton rows={3} />}>
         <TradeDetail params={params} />

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ALLOWED_EMAIL_DOMAIN } from "@/lib/supabase/config";
+import { useT } from "@/components/LangProvider";
 
 // test = true のときは「大学アカウント優先」のヒントを外す（テスト用の Gmail などを選べるように）
 export default function LoginButton({ test = false }: { test?: boolean }) {
   const [loading, setLoading] = useState(false);
+  const t = useT();
 
   async function login() {
     setLoading(true);
@@ -35,7 +37,7 @@ export default function LoginButton({ test = false }: { test?: boolean }) {
           : "h-11 rounded-lg bg-zinc-900 px-6 text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
       }
     >
-      {loading ? "移動中…" : test ? "テスト用アカウントでログイン" : "大学アカウントでログイン"}
+      {loading ? t.login.moving : test ? t.login.testAccount : t.common.loginWithUni}
     </button>
   );
 }

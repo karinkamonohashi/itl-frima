@@ -4,6 +4,7 @@
 
 export type Area = {
   name: string;
+  en: string; // 英語の画面で出す名前
   x: number;
   y: number;
   w: number;
@@ -17,19 +18,19 @@ export const OUTLINE = "1.7,1.7 82,1.7 82,62 93,66 93,169 1.7,169";
 
 // 開けた場所の名前（床に書く文字）
 export const OPEN_LABELS = [
-  { name: "コミュニケーションホール", x: 4, y: 40 },
-  { name: "エントランスホール", x: 30, y: 148 },
+  { name: "コミュニケーションホール", short: "コミュニケ…", en: "Communication Hall", enShort: "Comm. Hall", x: 4, y: 40 },
+  { name: "エントランスホール", short: "エントランスホール", en: "Entrance Hall", enShort: "Entrance Hall", x: 30, y: 148 },
 ];
 
 export const AREAS: Area[] = [
-  { name: "保健センター", x: 42, y: 1.7, w: 40, h: 31.7, kind: "room" },
-  { name: "学生相談室", x: 43.1, y: 17.3, w: 8.6, h: 16.1, kind: "room", small: true },
-  { name: "庶務課", x: 65.5, y: 17.3, w: 8.6, h: 15.5, kind: "room", small: true },
-  { name: "中央管理室", x: 74.1, y: 17.3, w: 7.9, h: 15.5, kind: "room", small: true },
-  { name: "階段", x: 48.3, y: 41.4, w: 26.4, h: 10.4, kind: "core" },
-  { name: "エレベーター", x: 44.3, y: 61, w: 32.8, h: 15, kind: "core" },
-  { name: "C's shop", x: 1.7, y: 76, w: 25.3, h: 28, kind: "room" },
-  { name: "トイレ", x: 62.6, y: 96, w: 30.4, h: 27, kind: "room" },
+  { name: "保健センター", en: "Health Center", x: 42, y: 1.7, w: 40, h: 31.7, kind: "room" },
+  { name: "学生相談室", en: "Counsel", x: 43.1, y: 17.3, w: 8.6, h: 16.1, kind: "room", small: true },
+  { name: "庶務課", en: "Admin", x: 65.5, y: 17.3, w: 8.6, h: 15.5, kind: "room", small: true },
+  { name: "中央管理室", en: "Control", x: 74.1, y: 17.3, w: 7.9, h: 15.5, kind: "room", small: true },
+  { name: "階段", en: "Stairs", x: 48.3, y: 41.4, w: 26.4, h: 10.4, kind: "core" },
+  { name: "エレベーター", en: "Elevator", x: 44.3, y: 61, w: 32.8, h: 15, kind: "core" },
+  { name: "C's shop", en: "C's shop", x: 1.7, y: 76, w: 25.3, h: 28, kind: "room" },
+  { name: "トイレ", en: "Restrooms", x: 62.6, y: 96, w: 30.4, h: 27, kind: "room" },
 ];
 
 // 名前のない丸い部屋（エレベーターの右下）

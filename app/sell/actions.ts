@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, CONDITIONS } from "@/lib/listings";
 import { MAX_PHOTOS, PHOTO_BUCKET, isOwnPhotoPath } from "@/lib/photos";
+import { getT } from "@/lib/i18n-server";
+import type { Dict } from "@/lib/i18n";
 
 export type SellState = { error?: string };
 
@@ -15,33 +17,34 @@ function text(form: FormData, key: string, max: number) {
 
 // フォームの中身をチェックして、DB に入れる形にする（出品と編集で共通）。
 // 画面側のチェックは飛ばされることがあるので、ここでも必ずチェックする（DB 側にも制約がある）。
-function readForm(form: FormData, uid: string) {
+function readForm(form: FormData, uid: string, t: Dict) {
+  const e = t.sell;
   const course = text(form, "course", 60);
-  if (!course) return { error: "授業名を入力してください。" } as const;
+  if (!course) return { error: e.errCourse } as const;
   const title = text(form, "title", 100);
-  if (!title) return { error: "教科書名を入力してください。" } as const;
+  if (!title) return { error: e.errTitle } as const;
 
   // 指定教科書／参考図書（任意。空なら null）
   const bookRole = text(form, "book_role", 20);
-  if (bookRole && !["required", "reference"].includes(bookRole)) return { error: "指定／参考の選び方が正しくありません。" } as const;
+  if (bookRole && !["required", "reference"].includes(bookRole)) return { error: e.errBookRole } as const;
 
   const condition = String(form.get("condition") ?? "");
-  if (!(CONDITIONS as readonly string[]).includes(condition)) return { error: "状態を選んでください。" } as const;
+  if (!(CONDITIONS as readonly string[]).includes(condition)) return { error: e.errCondition } as const;
 
   const category = text(form, "category", 20);
-  if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: "分野の選び方が正しくありません。" } as const;
+  if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: e.errCategory } as const;
 
   // 値段の決め方：fixed（値段を決める）／free（無料）
   const mode = String(form.get("mode") ?? "fixed");
-  if (!["fixed", "free"].includes(mode)) return { error: "価格の設定を選んでください。" } as const;
+  if (!["fixed", "free"].includes(mode)) return { error: e.errMode } as const;
   const price = mode === "fixed" ? Number(String(form.get("price") ?? "").trim()) : 0;
   if (!Number.isInteger(price) || price < 0 || price > 100000) {
-    return { error: "金額は 0〜100,000 円の整数で入力してください。" } as const;
+    return { error: e.errPrice } as const;
   }
-  if (mode === "fixed" && price === 0) return { error: "無料で譲るときは「無料」を選んでください。" } as const;
+  if (mode === "fixed" && price === 0) return { error: e.errFixedZero } as const;
 
   const payMethod = String(form.get("pay_method") ?? "paypay");
-  if (!["any", "paypay", "cash"].includes(payMethod)) return { error: "支払い方法の選び方が正しくありません。" } as const;
+  if (!["any", "paypay", "cash"].includes(payMethod)) return { error: e.errPayMethod } as const;
 
   // 写真：画面で送っておいたファイルの場所のリスト（JSON）。自分のフォルダのものだけ受け付ける
   let photos: string[] = [];
@@ -50,7 +53,7 @@ function readForm(form: FormData, uid: string) {
     if (Array.isArray(raw)) photos = raw.filter((p): p is string => typeof p === "string");
   } catch {}
   if (photos.length > MAX_PHOTOS || photos.some((p) => !isOwnPhotoPath(p, uid))) {
-    return { error: "写真をもう一度選び直してください。" } as const;
+    return { error: e.errPhotos } as const;
   }
 
   return {
@@ -71,33 +74,33 @@ function readForm(form: FormData, uid: string) {
 
 // 新しく出品する
 export async function createListing(_prev: SellState, form: FormData): Promise<SellState> {
-  const supabase = await createClient();
+  const [supabase, t] = await Promise.all([createClient(), getT()]);
   const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims) return { error: "出品するにはログインしてください。" };
+  if (!claims?.claims) return { error: t.sell.errLoginSell };
 
-  const r = readForm(form, String(claims.claims.sub));
+  const r = readForm(form, String(claims.claims.sub), t);
   if ("error" in r) return { error: r.error };
 
   const { data, error } = await supabase.from("listings").insert(r.values).select("id").single();
   if (error) {
     console.error("createListing failed", error);
-    return { error: "保存できませんでした。時間をおいてもう一度お試しください。" };
+    return { error: t.sell.errSave };
   }
   redirect(`/listings/${data.id}`);
 }
 
 // 出品を編集する。取引中・取引済みの本は、相手との約束が変わってしまうので編集できない
 export async function updateListing(id: string, _prev: SellState, form: FormData): Promise<SellState> {
-  const supabase = await createClient();
+  const [supabase, t] = await Promise.all([createClient(), getT()]);
   const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims) return { error: "編集するにはログインしてください。" };
+  if (!claims?.claims) return { error: t.sell.errLoginEdit };
   const uid = String(claims.claims.sub);
 
   const { data: before } = await supabase.from("listings").select("seller_id, status, photos").eq("id", id).maybeSingle();
-  if (!before || before.seller_id !== uid) return { error: "この出品は編集できません。" };
-  if (!["open", "hidden"].includes(before.status)) return { error: "取引中・取引済みの教科書は編集できません。" };
+  if (!before || before.seller_id !== uid) return { error: t.sell.errNotEditable };
+  if (!["open", "hidden"].includes(before.status)) return { error: t.sell.editLocked };
 
-  const r = readForm(form, uid);
+  const r = readForm(form, uid, t);
   if ("error" in r) return { error: r.error };
 
   // 出品中のままのときだけ書き換える（保存の直前にリクエストが承認された、などを防ぐ）
@@ -109,7 +112,7 @@ export async function updateListing(id: string, _prev: SellState, form: FormData
     .select("id");
   if (error || !saved?.length) {
     if (error) console.error("updateListing failed", error);
-    return { error: "保存できませんでした。もう一度お試しください。" };
+    return { error: t.sell.errSaveRetry };
   }
 
   // 外した写真は、置き場からも消す

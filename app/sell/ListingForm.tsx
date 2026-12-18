@@ -3,24 +3,14 @@
 import { useActionState, useState } from "react";
 import PhotoPicker from "@/components/PhotoPicker";
 import type { SellState } from "./actions";
+import { useT } from "@/components/LangProvider";
 
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
 const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養"];
 const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"];
-const PRICE_MODES = [
-  { value: "fixed", label: "価格を設定", note: "価格を決めて出品します" },
-  { value: "free", label: "無料", note: "0円で譲ります" },
-] as const;
-const BOOK_ROLES = [
-  { value: "", label: "不明" },
-  { value: "required", label: "指定教科書" },
-  { value: "reference", label: "参考図書" },
-] as const;
-const PAY_METHODS = [
-  { value: "paypay", label: "PayPay" },
-  { value: "any", label: "どちらでも可" },
-  { value: "cash", label: "現金" },
-] as const;
+const PRICE_MODES = ["fixed", "free"] as const;
+const BOOK_ROLES = ["", "required", "reference"] as const;
+const PAY_METHODS = ["paypay", "any", "cash"] as const;
 const field = "h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900";
 const input = `mt-2 ${field}`;
 const label = "block text-sm font-semibold";
@@ -40,7 +30,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 // 必須マーク
 function Req() {
-  return <span className="ml-1.5 rounded bg-red-600 px-1.5 py-px align-[1px] text-xs font-semibold text-white">必須</span>;
+  const t = useT();
+  return <span className="ml-1.5 rounded bg-red-600 px-1.5 py-px align-[1px] text-xs font-semibold text-white">{t.sell.required}</span>;
 }
 
 // 編集のときに最初から入れておく値
@@ -61,110 +52,111 @@ export type ListingInitial = {
 export default function ListingForm({
   action,
   initial,
-  submitLabel,
-  pendingLabel,
+  editing = false,
 }: {
   action: (prev: SellState, form: FormData) => Promise<SellState>;
   initial?: ListingInitial;
-  submitLabel: string;
-  pendingLabel: string;
+  editing?: boolean;
 }) {
+  const t = useT();
+  const submitLabel = editing ? t.sell.editSubmit : t.sell.submit;
+  const pendingLabel = editing ? t.sell.editPending : t.sell.pending;
   const [state, formAction, pending] = useActionState<SellState, FormData>(action, {});
   const [mode, setMode] = useState<"fixed" | "free">(initial && initial.price === 0 ? "free" : "fixed");
   const [uploading, setUploading] = useState(false);
 
   return (
     <form action={formAction} className="mt-2">
-      <Section title="商品の画像">
+      <Section title={t.sell.secPhotos}>
         <PhotoPicker onBusyChange={setUploading} initial={initial?.photos} />
       </Section>
 
       {/* みんな授業名で探すので、授業名がいちばん上 */}
-      <Section title="授業と教科書">
+      <Section title={t.sell.secBook}>
         <label className={label}>
-          <span>授業名<Req /></span>
-          <input name="course" required maxLength={60} defaultValue={initial?.course ?? ""} className={input} placeholder="例：統計学入門" />
+          <span>{t.sell.course}<Req /></span>
+          <input name="course" required maxLength={60} defaultValue={initial?.course ?? ""} className={input} placeholder={t.sell.coursePh} />
         </label>
         <label className={label}>
-          <span>教科書名<Req /></span>
-          <input name="title" required maxLength={100} defaultValue={initial?.title ?? ""} className={input} placeholder="例：ゼロから始める統計入門" />
-          <span className={hint}>シラバスの『 』内の書名をそのまま貼り付けられます</span>
+          <span>{t.sell.bookTitle}<Req /></span>
+          <input name="title" required maxLength={100} defaultValue={initial?.title ?? ""} className={input} placeholder={t.sell.bookTitlePh} />
+          <span className={hint}>{t.sell.bookTitleHint}</span>
         </label>
         <label className={label}>
-          先生名
-          <input name="professor" maxLength={40} defaultValue={initial?.professor ?? ""} className={input} placeholder="例：佐藤先生" />
+          {t.sell.professor}
+          <input name="professor" maxLength={40} defaultValue={initial?.professor ?? ""} className={input} placeholder={t.sell.professorPh} />
         </label>
         <fieldset>
-          <legend className={label}>シラバス上の扱い</legend>
+          <legend className={label}>{t.sell.bookRole}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {BOOK_ROLES.map((r) => (
-              <label key={r.value} className={pill}>
-                <input type="radio" name="book_role" value={r.value} defaultChecked={r.value === (initial?.book_role ?? "")} className="accent-brand-700" />
-                {r.label}
+              <label key={r} className={pill}>
+                <input type="radio" name="book_role" value={r} defaultChecked={r === (initial?.book_role ?? "")} className="accent-brand-700" />
+                {r ? t.labels.bookRole[r] : t.sell.bookRoleUnknown}
               </label>
             ))}
           </div>
         </fieldset>
       </Section>
 
-      <Section title="商品の詳細">
+      <Section title={t.sell.secDetail}>
         <label className={label}>
-          分野
+          {t.sell.category}
           <select name="category" className={input} defaultValue={initial?.category ?? ""}>
-            <option value="">選択しない</option>
+            <option value="">{t.sell.categoryNone}</option>
             {CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>{t.labels.categories[c] ?? c}</option>
             ))}
           </select>
         </label>
         <fieldset>
           <legend className={label}>
-            商品の状態<Req />
+            {t.sell.condition}<Req />
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {CONDITIONS.map((c, i) => (
               <label key={c} className={pill}>
                 <input type="radio" name="condition" value={c} defaultChecked={initial ? c === initial.condition : i === 1} className="accent-brand-700" />
-                {c}
+                {t.labels.conditions[c] ?? c}
               </label>
             ))}
           </div>
         </fieldset>
         <label className={label}>
-          商品の説明
-          <textarea name="description" rows={5} maxLength={1000} defaultValue={initial?.description ?? ""} className="mt-2 w-full rounded-lg border border-zinc-300 bg-white p-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900" placeholder="書き込みの量、付属品の有無など" />
-          <span className={hint}>※ コピー本・PDF・過去問の解答は出品できません。</span>
+          {t.sell.description}
+          <textarea name="description" rows={5} maxLength={1000} defaultValue={initial?.description ?? ""} className="mt-2 w-full rounded-lg border border-zinc-300 bg-white p-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900" placeholder={t.sell.descriptionPh} />
+          <span className={hint}>{t.sell.banned}</span>
         </label>
       </Section>
 
-      <Section title="価格と支払い">
+      <Section title={t.sell.secPrice}>
         <fieldset>
           <legend className={label}>
-            価格の設定<Req />
+            {t.sell.priceMode}<Req />
           </legend>
           <input type="hidden" name="mode" value={mode} />
           <div className="mt-2 grid grid-cols-2 gap-2">
             {PRICE_MODES.map((m) => (
               <button
                 type="button"
-                key={m.value}
-                onClick={() => setMode(m.value)}
-                aria-pressed={mode === m.value}
+                key={m}
+                onClick={() => setMode(m)}
+                aria-pressed={mode === m}
                 className={`rounded-lg border px-3 py-2.5 text-left text-sm ${
-                  mode === m.value
+                  mode === m
                     ? "border-brand-700 bg-brand-50 dark:border-brand-400 dark:bg-brand-950"
                     : "border-zinc-300 dark:border-zinc-700"
                 }`}
               >
-                <span className="block font-semibold">{m.label}</span>
-                <span className="mt-0.5 block text-xs text-zinc-500">{m.note}</span>
+                <span className="block font-semibold">{m === "fixed" ? t.sell.modeFixed : t.sell.modeFree}</span>
+                <span className="mt-0.5 block text-xs text-zinc-500">{m === "fixed" ? t.sell.modeFixedNote : t.sell.modeFreeNote}</span>
               </button>
             ))}
           </div>
 
           {mode === "fixed" && (
             <label className={`${label} mt-5`}>
-              販売価格（¥10〜100,000）
+              {t.sell.price}
               <div className="mt-2 flex items-center gap-2">
                 <span className="text-zinc-500">¥</span>
                 <input name="price" type="number" min={10} max={100000} step={10} required defaultValue={initial && initial.price > 0 ? initial.price : undefined} className={`${field} text-right`} placeholder="500" />
@@ -173,19 +165,19 @@ export default function ListingForm({
           )}
           {mode === "free" && (
             <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2.5 text-xs text-zinc-700 dark:bg-rose-950/40 dark:text-zinc-300">
-              🎁 無料で出品すると、受け取った方から<strong>お礼（ジュース代など）</strong>が PayPay で届くことがあります。相手の任意です。
+              {t.sell.freeNote}
             </p>
           )}
         </fieldset>
 
         {mode !== "free" && (
           <fieldset>
-            <legend className={label}>支払い方法</legend>
+            <legend className={label}>{t.sell.payMethod}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {PAY_METHODS.map((m) => (
-                <label key={m.value} className={pill}>
-                  <input type="radio" name="pay_method" value={m.value} defaultChecked={m.value === (initial?.pay_method ?? "paypay")} className="accent-brand-700" />
-                  {m.label}
+                <label key={m} className={pill}>
+                  <input type="radio" name="pay_method" value={m} defaultChecked={m === (initial?.pay_method ?? "paypay")} className="accent-brand-700" />
+                  {t.labels.payMethodShort[m]}
                 </label>
               ))}
             </div>
@@ -193,7 +185,7 @@ export default function ListingForm({
         )}
 
         <p className="rounded-lg bg-zinc-100 px-3 py-2.5 text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
-          📍 受け渡しの日時と場所は、取引が成立してからチャットで決めます（1階の地図で場所を送れます）。
+          {t.sell.meetNote}
         </p>
       </Section>
 
@@ -204,7 +196,7 @@ export default function ListingForm({
           </p>
         )}
         <button disabled={pending || uploading} className="h-11 w-full rounded-lg bg-brand-700 text-sm font-semibold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
-          {pending ? pendingLabel : uploading ? "写真をアップロード中…" : submitLabel}
+          {pending ? pendingLabel : uploading ? t.sell.uploading : submitLabel}
         </button>
       </div>
     </form>

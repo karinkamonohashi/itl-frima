@@ -9,12 +9,15 @@ import WantButton from "./WantButton";
 import DeleteButton from "./DeleteButton";
 import LikeButton from "@/components/LikeButton";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
-import { BOOK_ROLE_LABELS, PAY_METHOD_LABELS, coverColor, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
+import { coverColor, getCurrentUserId, getListing, timeAgo } from "@/lib/listings";
+import { getLang } from "@/lib/i18n-server";
+import { dict, label } from "@/lib/i18n";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
 
 async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
-  const userId = await getCurrentUserId();
+  const [userId, lang] = await Promise.all([getCurrentUserId(), getLang()]);
   if (!userId) return <LoginPrompt />;
+  const t = dict(lang);
 
   const { id } = await params;
   const l = await getListing(id);
@@ -30,22 +33,22 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   const likeCount = likeCounts.get(l.id) ?? 0;
   const statusPill =
     l.status === "open"
-      ? { text: "販売中", cls: "bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" }
+      ? { text: t.labels.status.open, cls: "bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" }
       : l.status === "reserved"
-        ? { text: "取引中", cls: "bg-accent-100 text-accent-900 dark:bg-accent-900/50 dark:text-accent-100" }
+        ? { text: t.labels.status.reserved, cls: "bg-accent-100 text-accent-900 dark:bg-accent-900/50 dark:text-accent-100" }
         : l.status === "sold"
-          ? { text: "SOLD", cls: "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900" }
-          : { text: "非公開", cls: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
+          ? { text: t.labels.status.sold, cls: "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900" }
+          : { text: t.labels.status.hidden, cls: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
   const rows: [string, string | null][] = [
-    ["授業名", l.course],
-    ["教科書名", l.title],
-    ["先生", l.professor],
-    ["シラバス上の扱い", l.book_role ? BOOK_ROLE_LABELS[l.book_role] : null],
-    ["分野", l.category],
-    ["商品の状態", l.condition],
-    ["支払い方法", l.price === 0 ? "無料" : PAY_METHOD_LABELS[l.pay_method]],
+    [t.detail.rows.course, l.course],
+    [t.detail.rows.title, l.title],
+    [t.detail.rows.professor, l.professor],
+    [t.detail.rows.bookRole, l.book_role ? t.labels.bookRole[l.book_role] : null],
+    [t.detail.rows.category, label(t.labels.categories, l.category) || null],
+    [t.detail.rows.condition, label(t.labels.conditions, l.condition)],
+    [t.detail.rows.payMethod, l.price === 0 ? t.common.free : t.labels.payMethod[l.pay_method]],
   ];
-  const sellerName = l.seller?.nickname || "iTL の学生";
+  const sellerName = l.seller?.nickname || t.common.someStudent;
 
   return (
     <>
@@ -64,7 +67,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
               {/* 授業名が主役。教科書名はその下 */}
               {l.book_role && (
                 <span className="mb-1 inline-block rounded bg-brand-100 px-1.5 py-0.5 text-xs font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
-                  {BOOK_ROLE_LABELS[l.book_role]}
+                  {t.labels.bookRole[l.book_role]}
                 </span>
               )}
               <h1 className="text-xl font-semibold md:text-2xl">{l.course ?? l.title}</h1>
@@ -73,7 +76,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             {isMine ? (
               <div className="flex shrink-0 flex-col items-center rounded-xl border border-zinc-300 px-3 py-1.5 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
                 <span className="text-base font-bold tabular-nums">{likeCount}</span>
-                いいね
+                {t.detail.likes}
               </div>
             ) : (
               <LikeButton listingId={l.id} initialLiked={likedIds.has(l.id)} initialCount={likeCount} variant="full" />
@@ -81,7 +84,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           </div>
           <div className="mt-3 flex items-center gap-2">
             {l.price === 0 ? (
-              <p className="text-2xl font-semibold text-accent-500">無料</p>
+              <p className="text-2xl font-semibold text-accent-500">{t.common.free}</p>
             ) : (
               <p className="flex items-baseline gap-0.5">
                 <span className="text-sm text-zinc-500">¥</span>
@@ -101,17 +104,17 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 
           {/* メルカリと同じ順番：商品の説明 → 商品の情報 → 出品者 */}
           <section className="mt-8">
-            <h2 className="text-lg font-semibold md:text-xl">商品の説明</h2>
+            <h2 className="text-lg font-semibold md:text-xl">{t.detail.description}</h2>
             {l.description ? (
               <p className="mt-3 whitespace-pre-wrap break-words text-sm">{l.description}</p>
             ) : (
-              <p className="mt-3 text-sm text-zinc-500">説明はありません。</p>
+              <p className="mt-3 text-sm text-zinc-500">{t.detail.noDescription}</p>
             )}
-            <p className="mt-3 text-xs text-zinc-500">{timeAgo(l.created_at)}に出品</p>
+            <p className="mt-3 text-xs text-zinc-500">{t.time.listed(timeAgo(l.created_at, lang))}</p>
           </section>
 
           <section className="mt-8">
-            <h2 className="text-lg font-semibold md:text-xl">商品の情報</h2>
+            <h2 className="text-lg font-semibold md:text-xl">{t.detail.info}</h2>
             <dl className="mt-3 border-t border-zinc-200 text-sm dark:border-zinc-800">
               {rows
                 .filter(([, v]) => v)
@@ -125,7 +128,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           </section>
 
           <section className="mt-8">
-            <h2 className="text-lg font-semibold md:text-xl">出品者</h2>
+            <h2 className="text-lg font-semibold md:text-xl">{t.detail.seller}</h2>
             <div className="mt-3 flex items-center gap-3 border-y border-zinc-200 py-3 dark:border-zinc-800">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-base font-semibold text-white">
                 {sellerName.slice(0, 1)}
@@ -133,7 +136,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
               <div className="text-sm">
                 <p className="font-semibold">
                   {sellerName}
-                  {isMine && <span className="ml-2 text-xs font-normal text-zinc-500">（あなた）</span>}
+                  {isMine && <span className="ml-2 text-xs font-normal text-zinc-500">（{t.common.you}）</span>}
                 </p>
                 {l.seller?.grade && <p className="text-xs text-zinc-500">{l.seller.grade}</p>}
               </div>
@@ -147,7 +150,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
                   href={`/listings/${l.id}/edit`}
                   className="inline-flex h-9 items-center rounded-lg border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
                 >
-                  ✏️ 編集する
+                  {t.detail.edit}
                 </Link>
               )}
               <DeleteButton id={l.id} />
@@ -160,12 +163,19 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   );
 }
 
+async function BackLink() {
+  const t = dict(await getLang());
+  return (
+    <Link href="/" className="mt-3 inline-block text-sm text-zinc-500">
+      {t.detail.back}
+    </Link>
+  );
+}
+
 export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
   return (
     <main className="pb-40 md:pb-10">
-      <Link href="/" className="mt-3 inline-block text-sm text-zinc-500">
-        ← 一覧へ
-      </Link>
+      <BackLink />
       <Suspense fallback={<DetailSkeleton />}>
         <Detail params={params} />
       </Suspense>

@@ -110,21 +110,8 @@ export async function listMyListings(userId: string) {
   return (data ?? []) as Listing[];
 }
 
-const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
-
-export function formatPrice(price: number) {
-  return price === 0 ? "無料" : yen(price);
-}
-
-// 「12分前」のような表示
-export function timeAgo(iso: string) {
-  const sec = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (sec < 60) return "たった今";
-  if (sec < 3600) return `${Math.floor(sec / 60)}分前`;
-  if (sec < 86400) return `${Math.floor(sec / 3600)}時間前`;
-  if (sec < 86400 * 30) return `${Math.floor(sec / 86400)}日前`;
-  return new Date(iso).toLocaleDateString("ja-JP");
-}
+// 値段・「◯分前」の表示は言語で変わるので lib/i18n にある
+export { formatPrice, timeAgo } from "@/lib/i18n";
 
 // 写真がまだないので、出品ごとに決まった色の表紙を描く
 const COVER_COLORS = ["#1f4e79", "#2e7d5b", "#b3541e", "#6a3d9a", "#7a1f2b", "#0e6b8a", "#a0476f", "#3d5a1f", "#9a6209", "#24476b"];

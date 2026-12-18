@@ -3,12 +3,14 @@
 import { useState, useTransition } from "react";
 import { acceptRequest, cancelTrade, declineRequest, markHandedOver, type ActionResult } from "../actions";
 import type { Trade } from "@/lib/trades";
+import { useT } from "@/components/LangProvider";
 
 // 取引の状態と立場に応じて、押せるボタンを出す
 export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuyer: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const t = useT();
 
   const run = (fn: (id: string) => Promise<ActionResult>) =>
     start(async () => {
@@ -29,10 +31,10 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
       {trade.status === "requested" && !iAmBuyer && (
         <div className="flex gap-3">
           <button disabled={pending} onClick={() => run(acceptRequest)} className={primary}>
-            承認する
+            {t.trade.accept}
           </button>
           <button disabled={pending} onClick={() => run(declineRequest)} className={secondary}>
-            お断りする
+            {t.trade.decline}
           </button>
         </div>
       )}
@@ -40,31 +42,31 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
       {trade.status === "accepted" && !myDone && (
         <button disabled={pending} onClick={() => run(markHandedOver)} className={`${primary} w-full`}>
           {(trade.listing?.price ?? 0) > 0
-              ? iAmBuyer
-                ? "受け取って支払いました"
-                : "渡して代金を受け取りました"
+            ? iAmBuyer
+              ? t.trade.donePaid
+              : t.trade.doneSold
               : iAmBuyer
-                ? "受け取りました"
-                : "渡しました"}
+                ? t.trade.doneReceived
+                : t.trade.doneGave}
         </button>
       )}
 
       {canCancel &&
         (confirmCancel ? (
           <div className="rounded-lg border border-red-300 p-3 text-sm dark:border-red-900">
-            <p>{iAmBuyer && trade.status === "requested" ? "リクエストを取り下げますか？" : "この取引を中止しますか？"}</p>
+            <p>{iAmBuyer && trade.status === "requested" ? t.trade.withdrawConfirm : t.trade.cancelConfirm}</p>
             <div className="mt-2 flex gap-3">
               <button disabled={pending} onClick={() => run(cancelTrade)} className="rounded-full bg-red-700 px-4 py-1.5 font-bold text-white disabled:opacity-50">
-                中止する
+                {t.trade.cancelDo}
               </button>
               <button onClick={() => setConfirmCancel(false)} className="underline">
-                やめる
+                {t.common.cancel}
               </button>
             </div>
           </div>
         ) : (
           <button onClick={() => setConfirmCancel(true)} className="text-sm text-red-700 underline dark:text-red-400">
-            {iAmBuyer && trade.status === "requested" ? "リクエストを取り下げる" : "取引を中止する"}
+            {iAmBuyer && trade.status === "requested" ? t.trade.withdraw : t.trade.cancel}
           </button>
         ))}
 
