@@ -47,15 +47,17 @@ export default async function ListingCard({ l, liked, likeCount = 0 }: { l: List
       {/* 表紙。リンクを全面に敷き、その上にハートだけ別のボタンとして重ねる（a の中に button は入れられないため） */}
       <div className="relative">
         <BookCover title={l.title} color={coverColor(l.id)} photo={l.photos?.[0]} shape="square" />
-        {/* 値段の札：メルカリと同じく左下に、黒の半透明の丸い札。¥ は小さく、数字は太く */}
-        <span className="pointer-events-none absolute bottom-1.5 left-1 flex h-6 items-baseline gap-px rounded-full bg-black/65 px-2 font-bold leading-6 text-white backdrop-blur-sm">
+        {/* 値段の札：メルカリと同じく左下に、黒の半透明の丸い札。¥ は小さく、数字は太く。
+            文字は札の上下まん中に置く（「無料」も値段も同じ高さに見えるように）。
+            黒は 55%：真っ白な写真の上でも、白い文字のコントラストが 4.5 以上のぎりぎりまで透かす */}
+        <span className="pointer-events-none absolute bottom-1.5 left-1 flex h-6 items-center rounded-full bg-black/55 px-2 font-bold leading-none text-white backdrop-blur-sm">
           {l.price === 0 ? (
-            <span className="text-xs">{t.common.free}</span>
+            <span className="text-xs leading-none">{t.common.free}</span>
           ) : (
-            <>
-              <span className="text-[11px]">¥</span>
-              <span className="text-[15px] tabular-nums">{l.price.toLocaleString()}</span>
-            </>
+            <span className="flex items-baseline gap-px">
+              <span className="text-[11px] leading-none">¥</span>
+              <span className="text-[15px] leading-none tabular-nums">{l.price.toLocaleString()}</span>
+            </span>
           )}
         </span>
         {corner && <Corner text={corner.text} color={corner.color} />}
