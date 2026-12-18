@@ -10,7 +10,7 @@ const TABS = [
   {
     href: "/likes",
     key: "likes" as const,
-    icon: "M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z",
+    icon: "M12 20.5C12 20.5 3 15 3 8.8 3 6.1 5.1 4 7.7 4c1.8 0 3.3 1 4.3 2.4C13 5 14.5 4 16.3 4 18.9 4 21 6.1 21 8.8 21 15 12 20.5 12 20.5z",
   },
   { href: "/sell", key: "sell" as const, icon: "M12 5v14M5 12h14", primary: true },
   { href: "/trades", key: "trades" as const, icon: "M4 5h16v11H8l-4 4z" },

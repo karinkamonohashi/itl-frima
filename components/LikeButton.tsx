@@ -86,7 +86,7 @@ export default function LikeButton({
 export function HeartIcon({ filled, className = "h-[22px] w-[22px]" }: { filled: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill={filled ? "currentColor" : "none"} stroke={filled ? "currentColor" : "white"} strokeWidth="2" strokeLinejoin="round" aria-hidden>
-      <path d="M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z" />
+      <path d="M12 20.5C12 20.5 3 15 3 8.8 3 6.1 5.1 4 7.7 4c1.8 0 3.3 1 4.3 2.4C13 5 14.5 4 16.3 4 18.9 4 21 6.1 21 8.8 21 15 12 20.5 12 20.5z" />
     </svg>
   );
 }

@@ -138,7 +138,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
                   {sellerName}
                   {isMine && <span className="ml-2 text-xs font-normal text-zinc-500">（{t.common.you}）</span>}
                 </p>
-                {l.seller?.grade && <p className="text-xs text-zinc-500">{l.seller.grade}</p>}
+                {l.seller?.grade && <p className="text-xs text-zinc-500">{label(t.labels.grades, l.seller.grade)}</p>}
               </div>
             </div>
           </section>

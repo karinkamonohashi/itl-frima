@@ -9,6 +9,7 @@ import { listMyListings } from "@/lib/listings";
 import { getLikeCounts } from "@/lib/likes";
 import { getT } from "@/lib/i18n-server";
 import LangSwitch from "@/components/LangSwitch";
+import { label } from "@/lib/i18n";
 
 async function logout() {
   "use server";
@@ -48,11 +49,16 @@ async function Account() {
   const t = await getT();
   let email: string | undefined;
   let userId: string | undefined;
+  let profile: { nickname: string | null; grade: string | null } | null = null;
   if (isSupabaseConfigured) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getClaims();
     email = data?.claims?.email as string | undefined;
     userId = data?.claims?.sub as string | undefined;
+    if (userId) {
+      const { data: p } = await supabase.from("profiles").select("nickname, grade").eq("id", userId).maybeSingle();
+      profile = p;
+    }
   }
 
   if (!email) {
@@ -75,13 +81,24 @@ async function Account() {
   return (
     <div className="mt-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-xl font-bold text-white">
-          {email.slice(0, 1).toUpperCase()}
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xl font-bold text-white">
+          {(profile?.nickname || email).slice(0, 1).toUpperCase()}
         </div>
-        <div className="min-w-0">
-          <p className="font-bold">{t.mypage.noNickname}</p>
+        <div className="min-w-0 flex-1">
+          <p className={profile?.nickname ? "truncate font-bold" : "font-bold text-zinc-500"}>
+            {profile?.nickname || t.mypage.noNickname}
+            {profile?.grade && (
+              <span className="ml-2 text-xs font-normal text-zinc-500">{label(t.labels.grades, profile.grade)}</span>
+            )}
+          </p>
           <p className="truncate text-sm text-zinc-500">{email}</p>
         </div>
+        <Link
+          href="/mypage/profile"
+          className="flex h-9 shrink-0 items-center rounded-full border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
+        >
+          {t.mypage.editProfile}
+        </Link>
       </div>
       <MyListings userId={userId!} />
       <ul className="mt-6 divide-y divide-zinc-200 overflow-hidden rounded-xl bg-surface text-sm ring-1 ring-zinc-200 dark:divide-zinc-800 dark:ring-zinc-800">
