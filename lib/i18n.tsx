@@ -305,6 +305,7 @@ const ja = {
     photoAlt: "送られた写真",
     photoTitle: "写真",
     photoLoading: "写真を読み込んでいます",
+    newMessages: (n: number) => `新しいメッセージ ${n}件`,
   },
   place: {
     defaultNote: "ここで待ち合わせ",
@@ -754,6 +755,7 @@ const en: Dict = {
     photoAlt: "Photo sent in the chat",
     photoTitle: "Photo",
     photoLoading: "Loading photo",
+    newMessages: (n) => (n === 1 ? "1 new message" : `${n} new messages`),
   },
   place: {
     defaultNote: "Let's meet here",

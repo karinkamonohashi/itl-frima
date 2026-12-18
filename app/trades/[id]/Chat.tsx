@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Message } from "@/lib/trades";
 import FloorMap from "@/components/FloorMap";
@@ -45,6 +45,28 @@ export default function Chat({
   const locale = lang === "en" ? "en-US" : "ja-JP";
   const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  // 今いちばん下（最新のメッセージ）を見ているか。上の方を読んでいるときは、新しいメッセージが来ても画面を動かさない
+  const atBottom = useRef(true);
+  const [unread, setUnread] = useState(0); // 上を読んでいるあいだに届いた、まだ見ていないメッセージの数
+
+  function scrollToBottom(smooth = false) {
+    bottom.current?.scrollIntoView({ block: "end", behavior: smooth ? "smooth" : "auto" });
+  }
+
+  // メッセージを1つ足す（重なりはのぞく）。
+  // 自分が送ったときと、いちばん下を見ているときだけ下へ進む。上を読んでいるときは「新しいメッセージ」ボタンを出す
+  const shownIds = useRef(new Set(initial.map((m) => m.id))); // もう画面にあるメッセージ（同じものを2回足さないため）
+  function addMessage(m: Message) {
+    if (shownIds.current.has(m.id)) return;
+    shownIds.current.add(m.id);
+    setMessages((prev) => [...prev, m]);
+    if (m.sender_id === userId || atBottom.current) {
+      requestAnimationFrame(() => scrollToBottom());
+    } else {
+      setUnread((n) => n + 1);
+    }
+  }
+  const onIncoming = useEffectEvent((m: Message) => addMessage(m));
 
   // 定型文を入力欄に入れる。送るのは自分で「送信」を押したときだけ
   function pickSuggestion(s: string) {
@@ -74,10 +96,7 @@ export default function Chat({
             filter: `transaction_id=eq.${tradeId}`,
           },
           (payload) => {
-            const m = payload.new as Message;
-            setMessages((prev) =>
-              prev.some((p) => p.id === m.id) ? prev : [...prev, m],
-            );
+            onIncoming(payload.new as Message);
           },
         )
         .subscribe();
@@ -90,9 +109,25 @@ export default function Chat({
     };
   }, [tradeId]);
 
+  // 開いたときは、いちばん下（最新）を見せる
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
+    scrollToBottom();
+  }, []);
+
+  // スクロールするたびに「いちばん下を見ているか」を調べる。
+  // ページの下には入力欄やメニューの分の余白があるので、ページの終わりではなく
+  // 「最新のメッセージのすぐ下の印」が画面の下から 150px 以内に見えているかで決める
+  useEffect(() => {
+    const onScroll = () => {
+      const mark = bottom.current;
+      if (!mark) return;
+      const near = mark.getBoundingClientRect().top <= window.innerHeight + 150;
+      atBottom.current = near;
+      if (near) setUnread(0);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // まだ URL をもらっていない写真の分だけ、まとめて頼む（見られるかどうかは置き場のルールが判定する）
   useEffect(() => {
@@ -148,7 +183,7 @@ export default function Chat({
         setError(tooMany ? t.chat.photoLimit : t.chat.photoFailed);
         return;
       }
-      setMessages((prev) => (prev.some((p) => p.id === data.id) ? prev : [...prev, data as Message]));
+      addMessage(data as Message);
     } catch (e) {
       console.error("chat photo failed", e);
       setError(t.chat.photoFailed);
@@ -175,9 +210,7 @@ export default function Chat({
       return;
     }
     setText("");
-    setMessages((prev) =>
-      prev.some((p) => p.id === data.id) ? prev : [...prev, data as Message],
-    );
+    addMessage(data as Message);
   }
 
   return (
@@ -279,6 +312,22 @@ export default function Chat({
         <div ref={bottom} />
       </div>
 
+      {/* 上を読んでいるあいだに届いたメッセージのお知らせ。押すといちばん下へ */}
+      {unread > 0 && (
+        <div className="pointer-events-none sticky bottom-[calc(11.25rem+env(safe-area-inset-bottom))] z-10 flex justify-center md:bottom-[7.5rem]">
+          <button
+            type="button"
+            onClick={() => {
+              scrollToBottom(true);
+              setUnread(0);
+            }}
+            className="pointer-events-auto flex h-9 items-center gap-1 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white shadow-lg dark:bg-brand-500 dark:text-zinc-950"
+          >
+            {t.chat.newMessages(unread)}
+            <span aria-hidden>↓</span>
+          </button>
+        </div>
+      )}
       {canSend && (
         <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 mt-3 border-t border-zinc-200 bg-background px-4 pb-2 pt-2 md:bottom-0 dark:border-zinc-800">
           {/* 場所を送るボタンは定型文と同じ列に入れて、入力欄まわりを小さく保つ（メッセージが見やすいように） */}
@@ -371,7 +420,7 @@ export default function Chat({
           onClose={() => setPlacing(false)}
           onSent={(m) => {
             setPlacing(false);
-            setMessages((prev) => (prev.some((p) => p.id === m.id) ? prev : [...prev, m]));
+            addMessage(m);
           }}
         />
       )}
