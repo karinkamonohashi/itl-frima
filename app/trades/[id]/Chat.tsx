@@ -33,11 +33,12 @@ export default function Chat({
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [bigPlace, setBigPlace] = useState<Message | null>(null); // 押して大きく見ている地図
-  const [bigPhoto, setBigPhoto] = useState<string | null>(null); // 押して大きく見ている写真の URL
+  const [bigPhoto, setBigPhoto] = useState<string | null>(null); // 押して大きく見ている写真（置き場のパス）
   const [photoBusy, setPhotoBusy] = useState(false);
   // 写真は非公開の置き場にあるので、1時間だけ使える URL（署名つき URL）をもらって表示する
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const asked = useRef(new Set<string>());
+  const renewedAt = useRef(new Map<string, number>()); // 写真ごとに、最後に券を取り直した時刻（ページを開いてからのミリ秒）
   const fileInput = useRef<HTMLInputElement>(null);
   const lang = useLang();
   const t = dict(lang);
@@ -109,6 +110,20 @@ export default function Chat({
         setPhotoUrls((prev) => ({ ...prev, ...add }));
       });
   }, [messages]);
+
+  // 写真が表示できなかったとき（券の1時間が切れたときなど）は、新しい券をもらってもう一度表示する。
+  // 本当に見られない写真で何度も頼み続けないように、同じ写真の取り直しは1分に1回まで
+  function renewPhoto(path: string, now: number) {
+    const last = renewedAt.current.get(path) ?? 0;
+    if (last && now - last < 60 * 1000) return;
+    renewedAt.current.set(path, now);
+    void createClient()
+      .storage.from(CHAT_PHOTO_BUCKET)
+      .createSignedUrl(path, 60 * 60)
+      .then(({ data }) => {
+        if (data?.signedUrl) setPhotoUrls((prev) => ({ ...prev, [path]: data.signedUrl }));
+      });
+  }
 
   // 写真を選んだら：小さくする → 置き場に入れる → メッセージとして送る
   async function sendPhoto(file: File) {
@@ -221,13 +236,13 @@ export default function Chat({
                 <div className="w-40 sm:w-48">
                   <button
                     type="button"
-                    onClick={() => url && setBigPhoto(url)}
+                    onClick={() => url && setBigPhoto(m.photo ?? null)}
                     aria-label={t.common.zoom}
                     className={`block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-zinc-100 ring-1 dark:bg-zinc-900 ${mine ? "rounded-br-sm ring-brand-700" : "rounded-bl-sm ring-zinc-300 dark:ring-zinc-700"}`}
                   >
                     {url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- 期限つき URL なので画像の最適化は使わない
-                      <img src={url} alt={t.chat.photoAlt} className="h-full w-full object-cover" />
+                      <img src={url} alt={t.chat.photoAlt} onError={(e) => renewPhoto(m.photo!, e.timeStamp)} className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full items-center justify-center text-xs text-zinc-500" role="status">
                         {t.chat.photoLoading}
@@ -344,10 +359,10 @@ export default function Chat({
           <p className="mt-3 text-center text-sm text-white">{messageText(bigPlace, lang)}{t.chat.campus}</p>
         </Lightbox>
       )}
-      {bigPhoto && (
+      {bigPhoto && photoUrls[bigPhoto] && (
         <Lightbox label={t.chat.photoTitle} onClose={() => setBigPhoto(null)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- 期限つき URL なので画像の最適化は使わない */}
-          <img src={bigPhoto} alt={t.chat.photoAlt} className="max-h-[85vh] max-w-full rounded-lg object-contain" />
+          <img src={photoUrls[bigPhoto]} alt={t.chat.photoAlt} onError={(e) => renewPhoto(bigPhoto, e.timeStamp)} className="max-h-[85vh] max-w-full rounded-lg object-contain" />
         </Lightbox>
       )}
       {placing && (
