@@ -7,6 +7,7 @@ import { useT } from "./LangProvider";
 // パソコン（横幅が広い画面）のときだけ、ヘッダーに出すメニュー。
 // スマホでは下のメニュー（BottomNav）を使うので隠す。
 const LINKS = [
+  { href: "/", key: "home" },
   { href: "/likes", key: "likes" },
   { href: "/trades", key: "trades" },
   { href: "/mypage", key: "mypage" },
@@ -21,7 +22,8 @@ export function HeaderNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
   return (
     <nav className="hidden items-center gap-1 md:flex" aria-label={t.nav.mainMenu}>
       {LINKS.map((l) => {
-        const active = pathname.startsWith(l.href);
+        // ホームは「/」ぴったりのときだけ（startsWith だと全部の画面で光ってしまう）
+        const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
         const badge = l.href === "/trades" ? tradeBadge : 0;
         return (
           <Link
