@@ -20,12 +20,14 @@ export default function Chat({
   initial,
   canSend,
   suggestions = [],
+  top,
 }: {
   tradeId: string;
   userId: string;
   initial: Message[];
   canSend: boolean;
   suggestions?: string[]; // 押すと入力欄に入る定型文（自動では送らない）
+  top?: React.ReactNode; // メッセージの上に出す、取引の説明やボタン
 }) {
   const [messages, setMessages] = useState<Message[]>(initial);
   const [text, setText] = useState("");
@@ -43,14 +45,16 @@ export default function Chat({
   const lang = useLang();
   const t = dict(lang);
   const locale = lang === "en" ? "en-US" : "ja-JP";
-  const bottom = useRef<HTMLDivElement>(null);
+  const pane = useRef<HTMLDivElement>(null); // スクロールするチャットの欄
+  const content = useRef<HTMLDivElement>(null); // 欄の中身（写真が読み込まれると高さが変わる）
   const input = useRef<HTMLInputElement>(null);
   // 今いちばん下（最新のメッセージ）を見ているか。上の方を読んでいるときは、新しいメッセージが来ても画面を動かさない
   const atBottom = useRef(true);
   const [unread, setUnread] = useState(0); // 上を読んでいるあいだに届いた、まだ見ていないメッセージの数
 
   function scrollToBottom(smooth = false) {
-    bottom.current?.scrollIntoView({ block: "end", behavior: smooth ? "smooth" : "auto" });
+    const el = pane.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
   }
 
   // メッセージを1つ足す（重なりはのぞく）。
@@ -109,24 +113,32 @@ export default function Chat({
     };
   }, [tradeId]);
 
-  // 開いたときは、いちばん下（最新）を見せる
+  // 開いたときは、いちばん下（最新）を見せる。
+  // ただし、まだ誰も話していない取引は、上の説明（やること・支払いの手順）から見せる
   useEffect(() => {
-    scrollToBottom();
+    if (initial.some((m) => m.kind !== "system")) scrollToBottom();
+    else atBottom.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 開いたときに1回だけ
   }, []);
 
-  // スクロールするたびに「いちばん下を見ているか」を調べる。
-  // ページの下には入力欄やメニューの分の余白があるので、ページの終わりではなく
-  // 「最新のメッセージのすぐ下の印」が画面の下から 150px 以内に見えているかで決める
+  // チャットの欄をスクロールするたびに「いちばん下を見ているか」を調べる（下から 80px 以内なら下にいる）
+  function onPaneScroll() {
+    const el = pane.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    atBottom.current = near;
+    if (near) setUnread(0);
+  }
+
+  // 写真が読み込まれたり、入力欄の高さが変わったりして欄の大きさが変わったとき、
+  // いちばん下を見ていたなら、そのまま下にくっついておく（最新が隠れないように）
   useEffect(() => {
-    const onScroll = () => {
-      const mark = bottom.current;
-      if (!mark) return;
-      const near = mark.getBoundingClientRect().top <= window.innerHeight + 150;
-      atBottom.current = near;
-      if (near) setUnread(0);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const ro = new ResizeObserver(() => {
+      if (atBottom.current) scrollToBottom();
+    });
+    if (pane.current) ro.observe(pane.current);
+    if (content.current) ro.observe(content.current);
+    return () => ro.disconnect();
   }, []);
 
   // まだ URL をもらっていない写真の分だけ、まとめて頼む（見られるかどうかは置き場のルールが判定する）
@@ -214,7 +226,11 @@ export default function Chat({
   }
 
   return (
-    <section>
+    <section className="flex min-h-0 flex-1 flex-col">
+      <div className="relative mt-1 min-h-0 flex-1">
+      <div ref={pane} onScroll={onPaneScroll} className="h-full overflow-y-auto overscroll-contain pt-3">
+      <div ref={content} className="pb-3">
+      {top}
       <div className="space-y-2">
         {messages.length === 0 && (
           <p className="py-4 text-center text-sm text-zinc-500">
@@ -309,12 +325,13 @@ export default function Chat({
             </div>
           );
         })}
-        <div ref={bottom} />
+      </div>
+      </div>
       </div>
 
       {/* 上を読んでいるあいだに届いたメッセージのお知らせ。押すといちばん下へ */}
       {unread > 0 && (
-        <div className="pointer-events-none sticky bottom-[calc(11.25rem+env(safe-area-inset-bottom))] z-10 flex justify-center md:bottom-[7.5rem]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
           <button
             type="button"
             onClick={() => {
@@ -328,8 +345,9 @@ export default function Chat({
           </button>
         </div>
       )}
+      </div>
       {canSend && (
-        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 mt-3 border-t border-zinc-200 bg-background px-4 pb-2 pt-2 md:bottom-0 dark:border-zinc-800">
+        <div className="-mx-4 shrink-0 border-t border-zinc-200 bg-background px-4 pb-2 pt-2 dark:border-zinc-800">
           {/* 場所を送るボタンは定型文と同じ列に入れて、入力欄まわりを小さく保つ（メッセージが見やすいように） */}
           <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
             <button
@@ -398,7 +416,7 @@ export default function Chat({
         </div>
       )}
       {error && (
-        <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
+        <p className="shrink-0 pb-2 text-sm text-red-700 dark:text-red-400">{error}</p>
       )}
       {bigPlace && bigPlace.pin_x != null && bigPlace.pin_y != null && (
         <Lightbox label={t.chat.mapTitle} onClose={() => setBigPlace(null)}>
