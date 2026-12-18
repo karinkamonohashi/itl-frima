@@ -138,7 +138,7 @@ async function Account() {
 export default async function MyPage() {
   const t = await getT();
   return (
-    <main className="mx-auto w-full pb-8 md:max-w-3xl">
+    <main className="mx-auto w-full pb-8">
       <h1 className="mt-4 text-[17px] font-bold md:text-2xl">{t.mypage.title}</h1>
       <Suspense fallback={<ListSkeleton rows={2} />}>
         <Account />
