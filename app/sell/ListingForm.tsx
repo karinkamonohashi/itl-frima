@@ -6,7 +6,7 @@ import type { SellState } from "./actions";
 import { useT } from "@/components/LangProvider";
 
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
-const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養"];
+const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養", "その他"];
 const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"];
 const PRICE_MODES = ["fixed", "free"] as const;
 const BOOK_ROLES = ["", "required", "reference"] as const;

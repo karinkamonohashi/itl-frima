@@ -4,26 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_PHOTOS, PHOTO_BUCKET, photoUrl } from "@/lib/photos";
 import { useT } from "./LangProvider";
+import { shrinkImage as shrink } from "@/lib/shrink-image";
 
 // saved = 前に保存した写真（編集のとき）。外しても、保存するまでは置き場から消さない
 type Item = { key: string; preview: string; path?: string; failed?: boolean; saved?: boolean };
-
-// スマホの写真は大きい（数MB）ので、送る前に長い辺 1280px の JPEG に小さくする。
-// 描き直すので、写真に入っている位置情報（GPS）などは消える。
-async function shrink(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * scale);
-  const h = Math.round(bmp.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
-  bmp.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/jpeg", 0.82),
-  );
-}
 
 // 出品フォームの写真欄。選んだらすぐ Storage に送り、保存先のパスを hidden の photos に入れる
 export default function PhotoPicker({

@@ -2,7 +2,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
-export const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養"] as const;
+export const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養", "その他"] as const;
 export const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"] as const;
 export const GRADES = ["1年", "2年", "3年", "4年", "その他"] as const;
 

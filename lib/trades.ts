@@ -33,10 +33,11 @@ export type Message = {
   transaction_id: string;
   sender_id: string;
   body: string;
-  // user = 人が書いた／system = アプリからのお知らせ／place = 待ち合わせ場所のピン
-  kind: "user" | "system" | "place";
+  // user = 人が書いた／system = アプリからのお知らせ／place = 待ち合わせ場所のピン／photo = 写真
+  kind: "user" | "system" | "place" | "photo";
   pin_x: number | null; // place のときだけ。1階マップ上の位置
   pin_y: number | null;
+  photo?: string | null; // photo のときだけ。chat-photos 置き場のパス
   created_at: string;
 };
 
@@ -63,7 +64,7 @@ export async function listMyTrades() {
   if (trades.length) {
     const { data: msgs } = await supabase
       .from("messages")
-      .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, created_at")
+      .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, photo, created_at")
       .in("transaction_id", trades.map((t) => t.id))
       .order("created_at", { ascending: false })
       .limit(300);
@@ -78,7 +79,7 @@ export async function getTrade(id: string) {
   if (error || !data) return null;
   const { data: msgs } = await supabase
     .from("messages")
-    .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, created_at")
+    .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, photo, created_at")
     .eq("transaction_id", id)
     .order("created_at", { ascending: true })
     .limit(500);

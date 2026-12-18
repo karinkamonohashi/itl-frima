@@ -22,6 +22,8 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0014_notice_button_name.sql` | 承認のお知らせの文を、ボタン名「📍 1階の地図で待ち合わせ場所を送る」に合わせる | ✅ |
 | `0015_polite_wording.sql` | 自動で入るお知らせ・お礼の文を、です・ます調（出品者／購入者）にそろえる | ✅ |
 | `0016_notice_map_button.sql` | 承認のお知らせの文を、新しいボタン名「📍 地図で場所を送る」に合わせる | ✅ |
+| `0017_chat_photos.sql` | チャットで写真を送れるようにする（非公開の chat-photos 置き場・取引の2人だけ見られる・1取引30枚まで） | ✅ |
+| `0018_category_other.sql` | 分野に「その他」を足す | ✅ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く

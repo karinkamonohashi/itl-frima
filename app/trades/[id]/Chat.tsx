@@ -7,7 +7,11 @@ import FloorMap from "@/components/FloorMap";
 import PlaceSender from "./PlaceSender";
 import Lightbox from "@/components/Lightbox";
 import { useLang } from "@/components/LangProvider";
-import { dict, messageText } from "@/lib/i18n";
+import { dict, messageText, PHOTO_BODY } from "@/lib/i18n";
+import { CHAT_PHOTO_BUCKET } from "@/lib/photos";
+import { shrinkImage } from "@/lib/shrink-image";
+
+const COLS = "id, transaction_id, sender_id, body, kind, pin_x, pin_y, photo, created_at";
 
 // 取引のチャット。新しいメッセージは Supabase Realtime で即座に届く
 export default function Chat({
@@ -29,6 +33,12 @@ export default function Chat({
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [bigPlace, setBigPlace] = useState<Message | null>(null); // 押して大きく見ている地図
+  const [bigPhoto, setBigPhoto] = useState<string | null>(null); // 押して大きく見ている写真の URL
+  const [photoBusy, setPhotoBusy] = useState(false);
+  // 写真は非公開の置き場にあるので、1時間だけ使える URL（署名つき URL）をもらって表示する
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  const asked = useRef(new Set<string>());
+  const fileInput = useRef<HTMLInputElement>(null);
   const lang = useLang();
   const t = dict(lang);
   const locale = lang === "en" ? "en-US" : "ja-JP";
@@ -83,6 +93,55 @@ export default function Chat({
     bottom.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
 
+  // まだ URL をもらっていない写真の分だけ、まとめて頼む（見られるかどうかは置き場のルールが判定する）
+  useEffect(() => {
+    const need = messages
+      .map((m) => (m.kind === "photo" ? m.photo : null))
+      .filter((p): p is string => !!p && !asked.current.has(p));
+    if (!need.length) return;
+    need.forEach((p) => asked.current.add(p));
+    void createClient()
+      .storage.from(CHAT_PHOTO_BUCKET)
+      .createSignedUrls(need, 60 * 60)
+      .then(({ data }) => {
+        const add: Record<string, string> = {};
+        for (const d of data ?? []) if (d.path && d.signedUrl) add[d.path] = d.signedUrl;
+        setPhotoUrls((prev) => ({ ...prev, ...add }));
+      });
+  }, [messages]);
+
+  // 写真を選んだら：小さくする → 置き場に入れる → メッセージとして送る
+  async function sendPhoto(file: File) {
+    if (photoBusy) return;
+    setPhotoBusy(true);
+    setError(null);
+    const supabase = createClient();
+    const path = `${tradeId}/${userId}/${crypto.randomUUID()}.jpg`;
+    try {
+      const blob = await shrinkImage(file);
+      const up = await supabase.storage.from(CHAT_PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const { data, error } = await supabase
+        .from("messages")
+        .insert({ transaction_id: tradeId, body: PHOTO_BODY, kind: "photo", photo: path })
+        .select(COLS)
+        .single();
+      if (error) {
+        // メッセージにできなかった写真は、置き場から消しておく（ゴミを残さない）
+        void supabase.storage.from(CHAT_PHOTO_BUCKET).remove([path]);
+        const tooMany = messages.filter((m) => m.kind === "photo").length >= 30;
+        setError(tooMany ? t.chat.photoLimit : t.chat.photoFailed);
+        return;
+      }
+      setMessages((prev) => (prev.some((p) => p.id === data.id) ? prev : [...prev, data as Message]));
+    } catch (e) {
+      console.error("chat photo failed", e);
+      setError(t.chat.photoFailed);
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   async function send(e: React.FormEvent) {
     e.preventDefault();
     const body = text.trim();
@@ -93,7 +152,7 @@ export default function Chat({
     const { data, error } = await supabase
       .from("messages")
       .insert({ transaction_id: tradeId, body })
-      .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, created_at")
+      .select(COLS)
       .single();
     setSending(false);
     if (error) {
@@ -153,6 +212,33 @@ export default function Chat({
               </div>
             );
           }
+          const time = new Date(m.created_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+          if (m.kind === "photo" && m.photo) {
+            // 写真：吹き出しの代わりに角丸の写真。押すと大きく見られる
+            const url = photoUrls[m.photo];
+            return (
+              <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                <div className="w-40 sm:w-48">
+                  <button
+                    type="button"
+                    onClick={() => url && setBigPhoto(url)}
+                    aria-label={t.common.zoom}
+                    className={`block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-zinc-100 ring-1 dark:bg-zinc-900 ${mine ? "rounded-br-sm ring-brand-700" : "rounded-bl-sm ring-zinc-300 dark:ring-zinc-700"}`}
+                  >
+                    {url ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- 期限つき URL なので画像の最適化は使わない
+                      <img src={url} alt={t.chat.photoAlt} className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="flex h-full items-center justify-center text-xs text-zinc-500" role="status">
+                        {t.chat.photoLoading}
+                      </span>
+                    )}
+                  </button>
+                  <div className={`mt-0.5 text-xs text-zinc-500 ${mine ? "text-right" : ""}`}>{time}</div>
+                </div>
+              </div>
+            );
+          }
           return (
             <div
               key={m.id}
@@ -169,10 +255,7 @@ export default function Chat({
                 <div
                   className={`mt-0.5 text-right text-xs ${mine ? "text-brand-100 dark:text-white" : "text-zinc-500"}`}
                 >
-                  {new Date(m.created_at).toLocaleTimeString(locale, {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
+                  {time}
                 </div>
               </div>
             </div>
@@ -204,6 +287,35 @@ export default function Chat({
             ))}
           </div>
           <form onSubmit={send} className="flex gap-2">
+            {/* 写真ボタン：押すとスマホの写真を選ぶ画面（カメラも選べる）が開く */}
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) void sendPhoto(f);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              disabled={photoBusy}
+              aria-label={photoBusy ? t.chat.sendingPhoto : t.chat.sendPhoto}
+              title={t.chat.sendPhoto}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-zinc-600 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300"
+            >
+              {photoBusy ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+              ) : (
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                  <circle cx="12" cy="13" r="3.5" />
+                </svg>
+              )}
+            </button>
             <input
               ref={input}
               value={text}
@@ -230,6 +342,12 @@ export default function Chat({
             <FloorMap pin={{ x: bigPlace.pin_x, y: bigPlace.pin_y }} large />
           </div>
           <p className="mt-3 text-center text-sm text-white">{messageText(bigPlace, lang)}{t.chat.campus}</p>
+        </Lightbox>
+      )}
+      {bigPhoto && (
+        <Lightbox label={t.chat.photoTitle} onClose={() => setBigPhoto(null)}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 期限つき URL なので画像の最適化は使わない */}
+          <img src={bigPhoto} alt={t.chat.photoAlt} className="max-h-[85vh] max-w-full rounded-lg object-contain" />
         </Lightbox>
       )}
       {placing && (

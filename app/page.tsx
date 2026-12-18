@@ -141,10 +141,13 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </div>
 
       <div className="mb-3 mt-4 flex items-center justify-between gap-2">
-        <h2 className="shrink-0 text-[17px] font-bold md:text-2xl">
-          {filtered ? t.home.results(items.length) : t.home.newest}
-        </h2>
-        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
+        {/* 見出し「新着の教科書」は画面には出さない（読み上げ用にだけ残す）。検索・絞り込みのときは件数を出す */}
+        {filtered ? (
+          <h2 className="shrink-0 text-[17px] font-bold md:text-2xl">{t.home.results(items.length)}</h2>
+        ) : (
+          <h2 className="sr-only">{t.home.newest}</h2>
+        )}
+        <div className="no-scrollbar ml-auto flex items-center gap-1 overflow-x-auto">
           <Toggle href={hrefFor(cur, { open: !cur.open })} on={cur.open}>
             {t.home.openOnly}
           </Toggle>

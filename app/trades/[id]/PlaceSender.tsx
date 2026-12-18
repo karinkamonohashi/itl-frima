@@ -32,7 +32,7 @@ export default function PlaceSender({
     const { data, error } = await createClient()
       .from("messages")
       .insert({ transaction_id: tradeId, body, kind: "place", pin_x: pin.x, pin_y: pin.y })
-      .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, created_at")
+      .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, photo, created_at")
       .single();
     setSending(false);
     if (error) {

@@ -51,6 +51,7 @@ const ja = {
       "国際・社会": "国際・社会",
       "英語・語学": "英語・語学",
       "数理・教養": "数理・教養",
+      "その他": "その他",
     } as Record<string, string>,
     conditions: { "新品同様": "新品同様", "書き込み少し": "書き込み少し", "書き込み多め": "書き込み多め" } as Record<string, string>,
     grades: { "1年": "1年", "2年": "2年", "3年": "3年", "4年": "4年", "その他": "その他" } as Record<string, string>,
@@ -297,6 +298,13 @@ const ja = {
     placeholder: "メッセージ",
     mapTitle: "待ち合わせ場所の地図",
     campus: "（市ヶ谷田町キャンパス 1階）",
+    sendPhoto: "写真を送る",
+    sendingPhoto: "写真を送っています…",
+    photoFailed: "写真を送れませんでした。時間をおいてもう一度お試しください",
+    photoLimit: "この取引で送れる写真は30枚までです",
+    photoAlt: "送られた写真",
+    photoTitle: "写真",
+    photoLoading: "写真を読み込んでいます",
   },
   place: {
     defaultNote: "ここで待ち合わせ",
@@ -492,6 +500,7 @@ const en: Dict = {
       "国際・社会": "Global & Society",
       "英語・語学": "English & Languages",
       "数理・教養": "Math & General",
+      "その他": "Other",
     },
     conditions: { "新品同様": "Like new", "書き込み少し": "Some notes", "書き込み多め": "Many notes" },
     grades: { "1年": "1st year", "2年": "2nd year", "3年": "3rd year", "4年": "4th year", "その他": "Other" },
@@ -738,6 +747,13 @@ const en: Dict = {
     placeholder: "Message",
     mapTitle: "Meeting spot map",
     campus: " (Ichigaya-Tamachi Campus, 1F)",
+    sendPhoto: "Send a photo",
+    sendingPhoto: "Sending photo…",
+    photoFailed: "Couldn't send the photo. Please try again later.",
+    photoLimit: "You can send up to 30 photos in a trade.",
+    photoAlt: "Photo sent in the chat",
+    photoTitle: "Photo",
+    photoLoading: "Loading photo",
   },
   place: {
     defaultNote: "Let's meet here",
@@ -932,9 +948,13 @@ function thanksToEn(body: string) {
   return body;
 }
 
+// 写真メッセージの本文（DB には日本語で入れる。一覧の「最後のメッセージ」に出る）
+export const PHOTO_BODY = "📷 写真";
+
 export function messageText(m: { body: string; kind: string }, lang: Lang) {
   if (lang === "ja") return m.body;
   if (m.kind === "system") return noticeToEn(m.body);
+  if (m.kind === "photo") return m.body === PHOTO_BODY ? "📷 Photo" : m.body;
   if (m.kind === "place") return m.body === `📍 ${ja.place.defaultNote}` ? `📍 ${en.place.defaultNote}` : m.body;
   return thanksToEn(m.body);
 }

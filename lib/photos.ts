@@ -13,3 +13,4 @@ export function photoUrl(path: string) {
 export function isOwnPhotoPath(path: string, userId: string) {
   return new RegExp(`^${userId}/[0-9a-f-]{36}\\.(jpg|webp)$`).test(path);
 }
+export const CHAT_PHOTO_BUCKET = "chat-photos"; // 非公開。取引の2人だけ見られる（0017）
