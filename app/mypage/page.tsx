@@ -7,15 +7,44 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import ListingCard, { LISTING_GRID } from "@/components/ListingCard";
 import { listMyListings } from "@/lib/listings";
 import { getLikeCounts } from "@/lib/likes";
-import { getT } from "@/lib/i18n-server";
+import { getLang, getT } from "@/lib/i18n-server";
+import { listCommentsOnMyListings } from "@/lib/comments";
 import LangSwitch from "@/components/LangSwitch";
-import { label } from "@/lib/i18n";
+import { label, timeAgo } from "@/lib/i18n";
 
 async function logout() {
   "use server";
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/mypage");
+}
+
+// 自分の出品に、ほかの人がつけた新しいコメント（質問に気づけるように）。1件もなければ何も出さない
+async function NewComments({ userId }: { userId: string }) {
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  const items = await listCommentsOnMyListings(userId);
+  if (!items.length) return null;
+  return (
+    <section className="mt-6 md:max-w-3xl">
+      <h2 className="mb-3 text-lg font-semibold md:text-xl">{t.comments.onMine}</h2>
+      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl bg-surface text-sm ring-1 ring-zinc-200 dark:divide-zinc-800 dark:ring-zinc-800">
+        {items.map((c) => (
+          <li key={c.id}>
+            <Link href={`/listings/${c.listing.id}#comments`} className="block px-4 py-3">
+              <p className="flex gap-2 text-xs text-zinc-500">
+                <span className="min-w-0 truncate font-semibold text-zinc-800 dark:text-zinc-200">{c.listing.course ?? c.listing.title}</span>
+                <span className="ml-auto shrink-0">{timeAgo(c.created_at, lang)}</span>
+              </p>
+              <p className="mt-1 line-clamp-2 break-words">
+                <span className="text-zinc-500">{c.author?.nickname || t.common.someStudent}{lang === "en" ? ": " : "："}</span>
+                {c.body}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 // 自分の出品の一覧
@@ -100,6 +129,7 @@ async function Account() {
           {t.mypage.editProfile}
         </Link>
       </div>
+      <NewComments userId={userId!} />
       <MyListings userId={userId!} />
       <ul className="mt-6 md:max-w-3xl divide-y divide-zinc-200 overflow-hidden rounded-xl bg-surface text-sm ring-1 ring-zinc-200 dark:divide-zinc-800 dark:ring-zinc-800">
         {[

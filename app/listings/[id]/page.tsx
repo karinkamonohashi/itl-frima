@@ -13,6 +13,8 @@ import { coverColor, getCurrentUserId, getListing, timeAgo } from "@/lib/listing
 import { getLang } from "@/lib/i18n-server";
 import { dict, label } from "@/lib/i18n";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
+import { listComments } from "@/lib/comments";
+import Comments from "./Comments";
 
 async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   const [userId, lang] = await Promise.all([getCurrentUserId(), getLang()]);
@@ -24,11 +26,12 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   if (!l) notFound();
 
   const isMine = l.seller_id === userId;
-  const [myTradeId, sellerTrades, likedIds, likeCounts] = await Promise.all([
+  const [myTradeId, sellerTrades, likedIds, likeCounts, comments] = await Promise.all([
     isMine ? null : findMyActiveTrade(l.id, userId),
     isMine ? listTradesForListing(l.id) : [],
     isMine ? new Set<string>() : getMyLikedIds(),
     getLikeCounts([l.id]),
+    listComments(l.id),
   ]);
   const likeCount = likeCounts.get(l.id) ?? 0;
   const statusPill =
@@ -156,6 +159,15 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
               <DeleteButton id={l.id} />
             </div>
           )}
+
+          {/* コメント（質問）：メルカリと同じく、出品者の下に。みんなに見える */}
+          <Comments
+            listingId={l.id}
+            userId={userId}
+            sellerId={l.seller_id}
+            canWrite={l.status === "open" || l.status === "reserved"}
+            initial={comments}
+          />
         </div>
       </div>
 
