@@ -6,7 +6,6 @@ import { useT } from "@/components/LangProvider";
 
 const field = "mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900";
 const label = "block text-sm font-semibold";
-const hint = "mt-1.5 block text-xs font-normal text-zinc-500";
 const MAX = 1000;
 
 export default function FeedbackForm() {
@@ -73,15 +72,7 @@ export default function FeedbackForm() {
           placeholder={f.bodyPh}
           className={`${field} resize-y py-2`}
         />
-        <span className="mt-1.5 flex gap-3 text-xs font-normal text-zinc-500">
-          <span className="flex-1">{f.bodyHint}</span>
-          <span className="tabular-nums">
-            {[...text].length}/{MAX}
-          </span>
-        </span>
       </label>
-
-      <p className={hint}>{f.privacy}</p>
 
       {state.error && (
         <p role="alert" className="rounded-lg bg-red-100 px-4 py-2.5 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
