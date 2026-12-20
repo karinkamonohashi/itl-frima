@@ -136,6 +136,7 @@ async function Account() {
           ["/likes", t.mypage.links.likes],
           ["/trades", t.mypage.links.trades],
           ["/guide", t.mypage.links.guide],
+          ["/mypage/feedback", t.mypage.links.feedback],
           ["/terms", t.mypage.links.terms],
         ].map(([href, m]) => (
           <li key={href}>
