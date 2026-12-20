@@ -70,7 +70,16 @@ export default function Chat({
       setUnread((n) => n + 1);
     }
   }
-  const onIncoming = useEffectEvent((m: Message) => addMessage(m));
+  const onIncoming = useEffectEvent((m: Message) => {
+    addMessage(m);
+    // 画面で見えたので、この取引のお知らせメールは送らなくてよい
+    if (m.sender_id !== userId) markSeen();
+  });
+
+  // この取引の「まだメールしていないお知らせ」を取り消す（開いて読んだ人には、メールを送らない）
+  function markSeen() {
+    void createClient().rpc("mark_notifications_seen", { p_kind: "trade", p_ref: tradeId });
+  }
 
   // 定型文を入力欄に入れる。送るのは自分で「送信」を押したときだけ
   function pickSuggestion(s: string) {
@@ -112,6 +121,12 @@ export default function Chat({
       if (channel) supabase.removeChannel(channel);
     };
   }, [tradeId]);
+
+  // 開いたら、この取引のお知らせメールは送らない
+  useEffect(() => {
+    markSeen();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 開いたときに1回だけ
+  }, []);
 
   // 開いたときは、いちばん下（最新）を見せる。
   // ただし、まだ誰も話していない取引は、上の説明（やること・支払いの手順）から見せる

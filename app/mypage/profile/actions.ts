@@ -26,7 +26,10 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
   const grade = gradeRaw === "" ? null : gradeRaw;
   if (grade !== null && !(GRADES as readonly string[]).includes(grade)) return { error: t.profile.errGrade };
 
-  const { error } = await supabase.from("profiles").update({ nickname, grade }).eq("id", uid);
+  // チェックボックスは、チェックしたときだけ送られてくる
+  const email_notify = form.get("email_notify") === "on";
+
+  const { error } = await supabase.from("profiles").update({ nickname, grade, email_notify }).eq("id", uid);
   if (error) return { error: t.profile.errSave };
 
   redirect("/mypage");

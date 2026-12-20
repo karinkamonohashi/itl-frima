@@ -15,8 +15,8 @@ async function Current() {
   const uid = data?.claims?.sub as string | undefined;
   if (!uid) redirect("/mypage");
 
-  const { data: p } = await supabase.from("profiles").select("nickname, grade").eq("id", uid).maybeSingle();
-  return <ProfileForm nickname={p?.nickname ?? ""} grade={p?.grade ?? ""} />;
+  const { data: p } = await supabase.from("profiles").select("nickname, grade, email_notify").eq("id", uid).maybeSingle();
+  return <ProfileForm nickname={p?.nickname ?? ""} grade={p?.grade ?? ""} emailNotify={p?.email_notify ?? true} />;
 }
 
 export default async function ProfilePage() {

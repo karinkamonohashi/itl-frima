@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Supabase の Edge Function は Deno で動く別のコードなので、ここでは調べない
+    "supabase/functions/**",
   ]),
 ]);
 

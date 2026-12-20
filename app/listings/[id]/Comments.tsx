@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useLang } from "@/components/LangProvider";
 import { dict, timeAgo } from "@/lib/i18n";
@@ -27,6 +27,11 @@ export default function Comments({
   const lang = useLang();
   const t = dict(lang);
   const c = t.comments;
+
+  // コメントを見たので、この本のコメントのお知らせメールは送らない
+  useEffect(() => {
+    void createClient().rpc("mark_notifications_seen", { p_kind: "comment", p_ref: listingId });
+  }, [listingId]);
 
   async function post(e: React.FormEvent) {
     e.preventDefault();

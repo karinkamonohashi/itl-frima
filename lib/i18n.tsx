@@ -413,6 +413,8 @@ const ja = {
     language: "言語 / Language",
   },
   profile: {
+    emailNotify: "お知らせをメールで受け取る",
+    emailNotifyHint: "新しいチャットやコメントが来たら、大学のメールにお知らせします。アプリで先に見たものは送りません。",
     title: "プロフィールを編集",
     nickname: "ニックネーム",
     nicknameHint: "1〜20文字。出品ページの「出品者」や、取引相手の画面に表示されます。本名でなくてかまいません。",
@@ -892,6 +894,8 @@ const en: Dict = {
     language: "Language / 言語",
   },
   profile: {
+    emailNotify: "Get notices by email",
+    emailNotifyHint: "We'll email your university address when you get a new chat message or comment. Nothing is sent for things you've already seen in the app.",
     title: "Edit profile",
     nickname: "Nickname",
     nicknameHint: "1–20 characters. Shown as the seller on your listings and to your trade partners. It doesn't have to be your real name.",

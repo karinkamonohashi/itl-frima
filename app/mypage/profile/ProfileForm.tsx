@@ -11,7 +11,7 @@ const field = "mt-2 h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 
 const label = "block text-sm font-semibold";
 const hint = "mt-1.5 block text-xs font-normal text-zinc-500";
 
-export default function ProfileForm({ nickname, grade }: { nickname: string; grade: string }) {
+export default function ProfileForm({ nickname, grade, emailNotify }: { nickname: string; grade: string; emailNotify: boolean }) {
   const t = useT();
   const [state, action, pending] = useActionState<ProfileState, FormData>(saveProfile, {});
 
@@ -42,6 +42,20 @@ export default function ProfileForm({ nickname, grade }: { nickname: string; gra
           ))}
         </select>
         <span className={hint}>{t.profile.gradeHint}</span>
+      </label>
+
+      {/* お知らせメール：新しいチャットやコメントが来たら、大学のメールに届く */}
+      <label className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          name="email_notify"
+          defaultChecked={emailNotify}
+          className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700 dark:accent-brand-400"
+        />
+        <span className="text-sm font-semibold">
+          {t.profile.emailNotify}
+          <span className={hint}>{t.profile.emailNotifyHint}</span>
+        </span>
       </label>
 
       {state.error && (
