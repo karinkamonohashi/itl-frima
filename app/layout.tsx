@@ -11,8 +11,8 @@ import { dict } from "@/lib/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "わうわう教科書",
-  description: "中央大学 国際情報学部の学生同士で教科書を譲り合う、学生による非公式サービス / Textbook swap for Chuo University iTL students",
+  title: "iTLフリマ",
+  description: "中央大学 国際情報学部の学生どうしで、ゆずり合うフリマ（学生による非公式サービス） / Unofficial flea market for Chuo University iTL students",
 };
 
 // 「やりとり」に出す、自分が対応すべき取引の数（cache 済みなので、上と下のメニューで2回呼んでも DB は1回）
@@ -59,7 +59,7 @@ function ShellFallback() {
   return (
     <header className={headerCls}>
       <div className="mx-auto flex h-full max-w-[1368px] items-center px-4 md:px-9">
-        <Logo name="わうわう教科書" />
+        <Logo name="iTLフリマ" />
       </div>
     </header>
   );
@@ -78,7 +78,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             <Suspense fallback={<HeaderNavView pathname="" />}>
               <HeaderNavWithBadge />
             </Suspense>
-            <span className="rounded-full bg-accent-100 px-2 py-0.5 text-xs text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-100 px-2 py-0.5 text-xs text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
               {t.meta.beta}
             </span>
           </div>

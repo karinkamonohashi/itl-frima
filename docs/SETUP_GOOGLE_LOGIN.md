@@ -3,12 +3,12 @@
 ログイン用のコードはもう入っています。あとは3つのサービスを**つなぐ設定**をするだけです。
 
 ```
-[わうわう教科書] ──「Googleでログインしたい」──▶ [Supabase] ──▶ [Google]
+[iTLフリマ] ──「Googleでログインしたい」──▶ [Supabase] ──▶ [Google]
        ▲                                                          │
        └──────── 「この人は ○○@g.chuo-u.ac.jp です」 ◀─────────────┘
 ```
 - **Supabase**：ログインの窓口。アプリは Supabase とだけ話す
-- **Google Cloud**：「わうわう教科書というアプリが Google ログインを使います」と Google に登録する場所
+- **Google Cloud**：「iTLフリマというアプリが Google ログインを使います」と Google に登録する場所
 - この3者が互いを知っている必要があるので、**URL と鍵を交換する**のが今回の作業です
 
 > 途中で出てくる **Client Secret** は、他人に見せてはいけない値です。チャットや GitHub に貼らないでください。
@@ -27,7 +27,7 @@
 ## B. Google Cloud：ログイン用の設定を作る（**個人の Gmail で**）
 1. https://console.cloud.google.com を開き、上部のプロジェクト選択 → **新しいプロジェクト** → 名前 `wauwaukyoukasho` で作成
 2. 検索欄に「**Google Auth Platform**」と入力して開き、**開始**（Get started）を押す
-   - アプリ名：`わうわう教科書`
+   - アプリ名：`iTLフリマ`（以前は `わうわう教科書`。名前を変えたら、ここも同じに直す）
    - ユーザーサポートメール：自分の Gmail
    - 対象（Audience）：**外部**（External）
    - 連絡先メール：自分の Gmail

@@ -9,8 +9,8 @@ const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
 
 const ja = {
   meta: {
-    brand: "わうわう教科書",
-    tagline: "国際情報学部（iTL）の教科書フリマ",
+    brand: "iTLフリマ",
+    tagline: "学生どうしのフリマ（非公式）",
     beta: "試作版",
   },
   common: {
@@ -416,7 +416,7 @@ const ja = {
     title: "プロフィールを編集",
     nickname: "ニックネーム",
     nicknameHint: "1〜20文字。出品ページの「出品者」や、取引相手の画面に表示されます。本名でなくてかまいません。",
-    nicknamePh: "例）わうわう",
+    nicknamePh: "例）たろう",
     grade: "学年",
     gradeHint: "任意。出品ページのニックネームの下に表示されます。",
     gradeNone: "表示しない",
@@ -455,7 +455,7 @@ const ja = {
     article: (n: number, title: string) => `第${n}条　${title}`,
     sections: [
       ["このサービスについて", [
-        "「わうわう教科書」（以下「本サービス」）は、中央大学の学生が個人で運営する非公式サービスです。中央大学とは関係ありません。",
+        "「iTLフリマ」（以下「本サービス」）は、中央大学の学生が個人で運営する非公式サービスです。中央大学とは関係ありません。",
         "本サービスは、学生同士が教科書を譲り合うための場所を提供するだけで、売買の当事者にはなりません。",
       ]],
       ["使える人", [
@@ -488,8 +488,8 @@ export type Dict = typeof ja;
 
 const en: Dict = {
   meta: {
-    brand: "Wauwau Textbooks",
-    tagline: "Textbook swap for iTL students",
+    brand: "iTL Flea Market",
+    tagline: "Student flea market (unofficial)",
     beta: "Beta",
   },
   common: {
@@ -895,7 +895,7 @@ const en: Dict = {
     title: "Edit profile",
     nickname: "Nickname",
     nicknameHint: "1–20 characters. Shown as the seller on your listings and to your trade partners. It doesn't have to be your real name.",
-    nicknamePh: "e.g. wauwau",
+    nicknamePh: "e.g. Taro",
     grade: "Year",
     gradeHint: "Optional. Shown under your nickname on your listings.",
     gradeNone: "Don't show",
@@ -934,7 +934,7 @@ const en: Dict = {
     article: (n, title) => `Article ${n}. ${title}`,
     sections: [
       ["About this service", [
-        "\"Wauwau Textbooks\" (the \"Service\") is an unofficial service run personally by a Chuo University student. It is not affiliated with Chuo University.",
+        "\"iTL Flea Market\" (the \"Service\") is an unofficial service run personally by a Chuo University student. It is not affiliated with Chuo University.",
         "The Service only provides a place for students to pass on textbooks to each other. It is not a party to any trade.",
       ]],
       ["Who can use it", [
