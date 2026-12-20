@@ -176,8 +176,6 @@ const ja = {
     errKind: "種類を選んでください。",
     errSave: "送信できませんでした。1日に送れるのは10件までです。時間をおいて、もう一度お試しください。",
     thanks: "送信しました。ありがとうございます！",
-    thanksBody: "いただいたご意見は、アプリをよくするために使わせていただきます。",
-    again: "もう1件送る",
   },
   want: {
     requests: (n: number) => `リクエストが${n}件あります → やりとりへ`,
@@ -657,8 +655,6 @@ const en: Dict = {
     errKind: "Please choose a type.",
     errSave: "Couldn't send. You can send up to 10 per day. Please try again later.",
     thanks: "Sent. Thank you!",
-    thanksBody: "We'll use your feedback to make the app better.",
-    again: "Send another",
   },
   want: {
     requests: (n) => `${n} ${n === 1 ? "request" : "requests"} → Go to trades`,

@@ -13,37 +13,23 @@ export default function FeedbackForm() {
   const f = t.feedback;
   const [state, action, pending] = useActionState<FeedbackState, FormData>(sendFeedback, {});
   const [text, setText] = useState("");
-  const [again, setAgain] = useState(0); // 「もう1件送る」を押した回数（押すとフォームを新しくする）
-  const [shownSent, setShownSent] = useState<FeedbackState | null>(null);
   const ua = useRef<HTMLInputElement>(null);
 
   // 機種とブラウザの種類は、ブラウザの中でしか分からないので、開いたあとに入れる
   useEffect(() => {
     if (ua.current) ua.current.value = navigator.userAgent;
-  }, [again]);
+  }, []);
 
-  if (state.sent && shownSent !== state) {
+  if (state.sent) {
     return (
       <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/40" role="status">
         <p className="font-bold text-brand-900 dark:text-brand-200">{f.thanks}</p>
-        <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{f.thanksBody}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setShownSent(state);
-            setText("");
-            setAgain((n) => n + 1);
-          }}
-          className="mt-4 h-10 rounded-full border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
-        >
-          {f.again}
-        </button>
       </div>
     );
   }
 
   return (
-    <form key={again} action={action} className="mt-6 space-y-6">
+    <form action={action} className="mt-6 space-y-6">
       <input ref={ua} type="hidden" name="ua" />
       <fieldset>
         <legend className={label}>{f.kind}</legend>
