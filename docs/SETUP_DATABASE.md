@@ -25,7 +25,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0017_chat_photos.sql` | チャットで写真を送れるようにする（非公開の chat-photos 置き場・取引の2人だけ見られる・1取引30枚まで） | ✅ |
 | `0018_category_other.sql` | 分野に「その他」を足す | ✅ |
 | `0019_listing_comments.sql` | 出品へのコメント（質問）欄 | ✅ |
-| `0020_feedback.sql` | ご意見・不具合の報告 | まだ |
+| `0020_feedback.sql` | ご意見・不具合の報告 | ✅ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く
