@@ -28,6 +28,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0020_feedback.sql` | ご意見・不具合の報告 | ✅ |
 | `0021_email_notifications.sql` | お知らせメール（＋ Edge Function `send-notifications`） | ✅ |
 | `0022_notify_once_until_seen.sql` | 同じ取引のお知らせメールは、開くまで1通だけ | ✅ |
+| `0023_onboarding.sql` | 初めての人向けの案内（メールを受け取るかの確認） | まだ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く

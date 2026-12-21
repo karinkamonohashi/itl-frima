@@ -38,5 +38,13 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/login?error=domain`);
   }
 
+  // 初めての人（案内をまだ見ていない人）は、案内のページへ
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("onboarded_at")
+    .eq("id", data.user!.id)
+    .maybeSingle();
+  if (me && !me.onboarded_at) return NextResponse.redirect(`${origin}/welcome`);
+
   return NextResponse.redirect(`${origin}/mypage`);
 }
