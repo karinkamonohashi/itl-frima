@@ -5,13 +5,13 @@ import { useActionState, useEffect, useState } from "react";
 import { useT } from "@/components/LangProvider";
 import { finishWelcome, type WelcomeState } from "./actions";
 
-const STEPS = 5; // ようこそ → 使い方 → お金と安全 → ニックネーム → お知らせメール
+const STEPS = 5; // ようこそ → 使い方 → お金のこと → ニックネーム → お知らせメール
 const primary =
   "h-12 w-full rounded-lg bg-brand-700 text-base font-bold text-white disabled:opacity-60 dark:bg-brand-500 dark:text-zinc-950";
 const secondary =
   "h-12 w-full rounded-lg border border-zinc-300 text-base font-semibold disabled:opacity-60 dark:border-zinc-700";
 
-// 絵文字・見出し・説明の並び（使い方、お金と安全で使う）
+// 絵文字・見出し・説明の並び（使い方、お金のことで使う）
 function List({ items }: { items: [string, string, string][] }) {
   return (
     <ul className="mt-4 space-y-3">
