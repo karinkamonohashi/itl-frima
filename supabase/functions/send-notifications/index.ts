@@ -42,7 +42,11 @@ Deno.serve(async (req) => {
   const user = Deno.env.get("GMAIL_USER");
   const pass = Deno.env.get("GMAIL_APP_PASSWORD");
   // 送り主の Gmail がまだ設定されていないときは、お知らせを受け取らずに帰る（箱の中身はそのまま残る）
-  if (!user || !pass) return Response.json({ sent: 0, reason: "gmail not configured" });
+  // 名前がまちがっているときに気づけるように、GMAIL で始まる設定の「名前だけ」を返す（中身は返さない）
+  if (!user || !pass) {
+    const names = Object.keys(Deno.env.toObject()).filter((k) => k.toUpperCase().includes("GMAIL"));
+    return Response.json({ sent: 0, reason: "gmail not configured", found: names });
+  }
 
   const { secret } = await req.json().catch(() => ({ secret: null }));
   if (typeof secret !== "string") return Response.json({ sent: 0 });
