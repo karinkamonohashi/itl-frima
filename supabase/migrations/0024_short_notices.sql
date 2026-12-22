@@ -1,5 +1,4 @@
 -- 0024：取引チャットに自動で出る灰色のお知らせを短くする
--- ・取引画面から消した注意書き（連絡先の交換はしない）は、取引が始まったときのお知らせに入れる
 -- ・ボタンの名前（渡しました／受け取りました）に言い方をそろえる
 -- ・すでにチャットに出ているお知らせは変わらない（これから出るものだけ）
 create or replace function public.post_trade_notice()
@@ -14,7 +13,7 @@ begin
     v_body := '📩 リクエストが送信されました';
   elsif new.status is distinct from old.status then
     if new.status = 'accepted' then
-      v_body := '🤝 取引が始まりました。日時と場所を決めましょう（LINE などの連絡先の交換はお控えください）';
+      v_body := '🤝 取引が始まりました。日時と場所を決めましょう';
     elsif new.status = 'completed' then
       v_body := '✅ 取引が完了しました';
     elsif new.status = 'declined' then
