@@ -136,6 +136,11 @@ async function Account() {
       <form action={logout} className="mt-6 text-center">
         <button className="text-sm text-zinc-500 underline">{t.mypage.logout}</button>
       </form>
+      <p className="mt-4 text-center">
+        <Link href="/mypage/delete" className="text-xs text-zinc-500 underline">
+          {t.mypage.deleteAccount}
+        </Link>
+      </p>
     </div>
   );
 }
