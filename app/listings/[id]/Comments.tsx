@@ -30,7 +30,8 @@ export default function Comments({
 
   // コメントを見たので、この本のコメントのお知らせメールは送らない
   useEffect(() => {
-    void createClient().rpc("mark_notifications_seen", { p_kind: "comment", p_ref: listingId });
+    // .then() をつけないと送られない（Supabase の rpc は、結果を待つときに初めて送る作り）
+    void createClient().rpc("mark_notifications_seen", { p_kind: "comment", p_ref: listingId }).then(() => {});
   }, [listingId]);
 
   async function post(e: React.FormEvent) {

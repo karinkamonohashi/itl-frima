@@ -72,13 +72,15 @@ export default function Chat({
   }
   const onIncoming = useEffectEvent((m: Message) => {
     addMessage(m);
-    // 画面で見えたので、この取引のお知らせメールは送らなくてよい
-    if (m.sender_id !== userId) markSeen();
+    // 画面で見えたので、この取引のお知らせメールは送らなくてよい。
+    // ただし、タブを開いたまま別のタブやアプリを見ているときは「見た」にしない（メールで知らせる）
+    if (m.sender_id !== userId && document.visibilityState === "visible") markSeen();
   });
 
   // この取引の「まだメールしていないお知らせ」を取り消す（開いて読んだ人には、メールを送らない）
   function markSeen() {
-    void createClient().rpc("mark_notifications_seen", { p_kind: "trade", p_ref: tradeId });
+    // .then() をつけないと送られない（Supabase の rpc は、結果を待つときに初めて送る作り）
+    void createClient().rpc("mark_notifications_seen", { p_kind: "trade", p_ref: tradeId }).then(() => {});
   }
 
   // 定型文を入力欄に入れる。送るのは自分で「送信」を押したときだけ
@@ -122,10 +124,16 @@ export default function Chat({
     };
   }, [tradeId]);
 
-  // 開いたら、この取引のお知らせメールは送らない
+  // 開いたら、この取引のお知らせメールは送らない。
+  // 開いたまま裏にしていたタブに戻ってきたときも、そこで「見た」にする
   useEffect(() => {
-    markSeen();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 開いたときに1回だけ
+    if (document.visibilityState === "visible") markSeen();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") markSeen();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 開いたときに1回だけ登録する
   }, []);
 
   // 開いたときは、いちばん下（最新）を見せる。
