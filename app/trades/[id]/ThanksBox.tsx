@@ -47,42 +47,31 @@ export default function ThanksBox({
       if (r?.error) setError(r.error);
     });
 
-  const box = "mt-4 rounded-xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-900/60 dark:bg-rose-950/30";
+  const box = "mt-3 rounded-xl border border-rose-200 bg-rose-50/60 p-3 dark:border-rose-900/60 dark:bg-rose-950/30";
+
+  // 送ったあと・届いたあとは、箱にせず1行だけ（PayPay のやり方は「？」で開く）
+  const line = "mt-2 text-sm";
 
   // ゆずる人の画面
   if (!iAmBuyer) {
     if (sent === null) return null; // 何も来ていなければ何も出さない
-    return (
-      <div className={box}>
-        {sent === 0 ? (
-          <p className="text-sm font-bold">{t.thanks.gotThanks}</p>
-        ) : (
-          <>
-            <p className="text-sm font-bold">{t.thanks.gotPay(sent)}</p>
-            <PayPayHint side="receive" className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-              {t.thanks.receiveHint}
-            </PayPayHint>
-          </>
-        )}
-      </div>
+    return sent === 0 ? (
+      <p className={line}>{t.thanks.gotThanks}</p>
+    ) : (
+      <PayPayHint side="receive" className={line}>
+        {t.thanks.gotPay(sent)}
+      </PayPayHint>
     );
   }
 
   // 受け取る人：もう送ったあと
   if (sent !== null) {
-    return (
-      <div className={box}>
-        {sent === 0 ? (
-          <p className="text-sm font-bold">{t.thanks.sentThanks}</p>
-        ) : (
-          <>
-            <p className="text-sm font-bold">{t.thanks.sentPay(sent)}</p>
-            <PayPayHint side="send" className="mt-1 text-xs text-zinc-700 dark:text-zinc-300">
-              {t.thanks.payHint}
-            </PayPayHint>
-          </>
-        )}
-      </div>
+    return sent === 0 ? (
+      <p className={line}>{t.thanks.sentThanks}</p>
+    ) : (
+      <PayPayHint side="send" className={line}>
+        {t.thanks.sentPay(sent)}
+      </PayPayHint>
     );
   }
 

@@ -12,17 +12,16 @@ const isFree = ({ price }: Props) => price === 0;
 export function PaymentSteps({ iAmBuyer, ...p }: Props & { iAmBuyer: boolean }) {
   const t = useT();
   if (isFree(p)) return null;
-  const paypay = p.payMethod !== "cash";
-  return (
-    <div className="mt-4 rounded-xl bg-surface p-4 text-sm ring-1 ring-zinc-200 dark:ring-zinc-800">
-      <p className="font-bold">{t.pay.label(t.labels.payMethod[p.payMethod])}</p>
-      {paypay ? (
-        <PayPayHint side={iAmBuyer ? "send" : "receive"} className="mt-1 text-zinc-600 dark:text-zinc-400">
-          {iAmBuyer ? t.pay.buyerHint : t.pay.sellerHint}
-        </PayPayHint>
-      ) : (
-        <p className="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-400">{t.pay.cash}</p>
-      )}
-    </div>
+  const label = `💴 ${t.pay.label(t.labels.payMethod[p.payMethod])}`;
+  // 1行だけ。PayPay のやり方は「？」を押したときだけ開く
+  return p.payMethod !== "cash" ? (
+    <PayPayHint side={iAmBuyer ? "send" : "receive"} className="mt-2 text-sm">
+      {label}
+    </PayPayHint>
+  ) : (
+    <p className="mt-2 text-sm">
+      {label}
+      <span className="text-zinc-500">{t.pay.cash}</span>
+    </p>
   );
 }
