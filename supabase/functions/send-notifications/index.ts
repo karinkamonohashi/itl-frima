@@ -9,21 +9,52 @@ import nodemailer from "npm:nodemailer@6.9.16";
 const APP_URL = "https://wauwaukyoukasho.vercel.app";
 const BRAND = "iTLフリマ";
 
-type Item = { kind: "trade" | "comment"; ref: string; title: string };
+type Item = { kind: "trade" | "comment"; ref: string; title: string; what?: string | null; who?: string | null };
 type Batch = { ids: number[]; email: string; items: Item[] };
 
-// 中身（だれが何をしたか）は書かず、お知らせ一覧へのリンクだけ送る
+// 1件ぶんの文（だれが・何をしたか）。リンクだけのメールは迷惑メールに入りやすいので、中身も書く
+function line(i: Item) {
+  const who = i.who ? `${i.who}さん` : "相手";
+  const t = `「${i.title || "出品"}」`;
+  switch (i.what) {
+    case "request":
+      return `${who}から${t}に購入リクエストが届きました`;
+    case "accepted":
+      return `${who}が${t}のリクエストを承認しました`;
+    case "declined":
+      return `${t}のリクエストは承認されませんでした`;
+    case "message":
+      return `${who}から${t}の取引でメッセージが届きました`;
+    case "handed":
+      return `${who}が${t}を受け渡し済みにしました`;
+    case "completed":
+      return `${t}の取引が完了しました`;
+    case "cancelled":
+      return i.who ? `${who}が${t}の取引を中止しました` : `${t}の取引が中止されました`;
+    case "comment":
+      return `${who}が${t}にコメントしました`;
+    case "reply":
+      return `${t}の出品者がコメントに返信しました`;
+    default:
+      return `${t}に新しいお知らせがあります`;
+  }
+}
+
 function mail(items: Item[]) {
-  const subject = `【${BRAND}】お知らせが${items.length}件あります`;
+  const lines = items.map(line);
+  // 1件なら、その中身をそのまま件名に。何件かあれば件数を
+  const subject = lines.length === 1 ? `【${BRAND}】${lines[0]}` : `【${BRAND}】お知らせが${lines.length}件あります`;
   const text = [
-    `${BRAND}に、新しいお知らせが${items.length}件あります。`,
+    `${BRAND}からのお知らせです。`,
     "",
-    "お知らせを見る：",
+    ...lines.map((l) => `・${l}`),
+    "",
+    "くわしくはこちら：",
     `${APP_URL}/notifications`,
     "",
     "――",
-    "このメールは送信専用です。返信してもお答えできません。",
-    "メールを止めるには：マイページ →「プロフィールを編集」→「お知らせをメールで受け取る」をオフにしてください。",
+    `このメールは、${BRAND}で「お知らせをメールで受け取る」をオンにしている方にお送りしています。送信専用のため、返信はできません。`,
+    "メールを止めるには：マイページ →「お知らせメールの設定」でオフにしてください。",
     `${BRAND}（中央大学 国際情報学部の学生による非公式サービス）`,
   ].join("\n");
   return { subject, text };

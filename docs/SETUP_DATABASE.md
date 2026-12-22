@@ -33,6 +33,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0025_wanted.sql` | 「探しています」リスト | ✅ |
 | `0026_trade_email.sql` | 購入リクエストなど取引の動きでもメールを送る | ✅ |
 | `0027_delete_account.sql` | 退会 | ✅ |
+| `0028_mail_details.sql` | お知らせメールに「だれが・何をしたか」を書く（本番だけ） | まだ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く
