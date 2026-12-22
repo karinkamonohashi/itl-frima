@@ -52,10 +52,13 @@ export type ListingInitial = {
 export default function ListingForm({
   action,
   initial,
+  prefill,
   editing = false,
 }: {
   action: (prev: SellState, form: FormData) => Promise<SellState>;
   initial?: ListingInitial;
+  // 「探しています」から来たときに、最初から入れておく授業名・教科書名
+  prefill?: { course?: string; title?: string };
   editing?: boolean;
 }) {
   const t = useT();
@@ -75,11 +78,11 @@ export default function ListingForm({
       <Section title={t.sell.secBook}>
         <label className={label}>
           <span>{t.sell.course}<Req /></span>
-          <input name="course" required maxLength={60} defaultValue={initial?.course ?? ""} className={input} placeholder={t.sell.coursePh} />
+          <input name="course" required maxLength={60} defaultValue={initial?.course ?? prefill?.course ?? ""} className={input} placeholder={t.sell.coursePh} />
         </label>
         <label className={label}>
           <span>{t.sell.bookTitle}<Req /></span>
-          <input name="title" required maxLength={100} defaultValue={initial?.title ?? ""} className={input} placeholder={t.sell.bookTitlePh} />
+          <input name="title" required maxLength={100} defaultValue={initial?.title ?? prefill?.title ?? ""} className={input} placeholder={t.sell.bookTitlePh} />
           <span className={hint}>{t.sell.bookTitleHint}</span>
         </label>
         <label className={label}>

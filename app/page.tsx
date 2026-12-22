@@ -5,7 +5,9 @@ import ListingCard, { LISTING_GRID } from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
 import { CATEGORIES, getCurrentUserId, listListings } from "@/lib/listings";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
-import { getT } from "@/lib/i18n-server";
+import { getLang, getT } from "@/lib/i18n-server";
+import WantedCard from "@/components/WantedCard";
+import { listWanted } from "@/lib/wanted";
 
 // 検索・絞り込み・並び替えは、ぜんぶ URL（?q=...&f=...&sort=...）に入れる。
 // こうすると「戻る」ボタンや、URL を友達に送るだけで同じ画面を再現できる。
@@ -59,6 +61,27 @@ function Toggle({ href, on, children }: { href: string; on: boolean; children: R
       </span>
       {children}
     </Link>
+  );
+}
+
+// ホームの「探しています」。横にスクロールするカードを数枚
+async function WantedStrip({ userId }: { userId: string }) {
+  const [t, lang, items] = await Promise.all([getT(), getLang(), listWanted(6)]);
+  if (!items.length) return null;
+  return (
+    <section className="mb-5">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-[15px] font-bold md:text-lg">{t.wanted.title}</h2>
+        <Link href="/wanted" className="text-sm font-bold text-brand-700 dark:text-brand-400">
+          {t.wanted.seeAll} ›
+        </Link>
+      </div>
+      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        {items.map((w) => (
+          <WantedCard key={w.id} w={w} userId={userId} t={t} lang={lang} compact />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -168,11 +191,21 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         </div>
       </div>
 
+      {/* 絞り込みをしていないときだけ、上に「探しています」を少し出す（なければ出さない） */}
+      {!filtered && <WantedStrip userId={userId} />}
+
       {items.length === 0 ? (
         <div className="rounded-xl bg-surface p-6 text-center text-sm text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
           {filtered ? (
             <>
               <p>{t.home.noMatch}</p>
+              {/* 見つからなかったら「探しています」に書けるようにする */}
+              <Link
+                href={cur.q ? `/wanted?title=${encodeURIComponent(cur.q)}` : "/wanted"}
+                className="mx-auto mt-4 flex h-11 max-w-xs items-center justify-center rounded-full bg-brand-700 px-5 text-sm font-semibold text-white dark:bg-brand-500 dark:text-zinc-950"
+              >
+                <span className="truncate">{cur.q ? t.wanted.writeQuery(cur.q) : t.wanted.writeLink}</span>
+              </Link>
               <Link href="/" className="mt-3 inline-block font-bold text-brand-700 underline dark:text-brand-400">
                 {t.home.reset}
               </Link>
@@ -182,6 +215,9 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
               <p>{t.home.empty}</p>
               <Link href="/sell" className="mt-3 inline-block font-bold text-brand-700 underline dark:text-brand-400">
                 {t.home.sellFirst}
+              </Link>
+              <Link href="/wanted" className="mt-2 block font-bold text-brand-700 underline dark:text-brand-400">
+                {t.wanted.writeLink}
               </Link>
             </>
           )}

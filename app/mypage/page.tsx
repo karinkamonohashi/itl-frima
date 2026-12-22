@@ -104,6 +104,7 @@ async function Account() {
       <ul className="mt-6 md:max-w-3xl divide-y divide-zinc-200 overflow-hidden rounded-xl bg-surface text-sm ring-1 ring-zinc-200 dark:divide-zinc-800 dark:ring-zinc-800">
         {[
           ["/notifications", t.mypage.links.notifications],
+          ["/wanted", t.mypage.links.wanted],
           ["/likes", t.mypage.links.likes],
           ["/trades", t.mypage.links.trades],
           ["/guide", t.mypage.links.guide],
