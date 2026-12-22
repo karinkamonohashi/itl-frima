@@ -31,6 +31,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0023_onboarding.sql` | 初めての人向けの案内（メールを受け取るかの確認） | ✅ |
 | `0024_notifications.sql` | お知らせ一覧（🔔）。メールは一覧へのリンクだけに | ✅ |
 | `0025_wanted.sql` | 「探しています」リスト | ✅ |
+| `0026_trade_email.sql` | 購入リクエストなど取引の動きでもメールを送る | まだ（テスト用には入れた） |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く
