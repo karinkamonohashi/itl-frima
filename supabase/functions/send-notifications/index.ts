@@ -12,22 +12,14 @@ const BRAND = "iTLフリマ";
 type Item = { kind: "trade" | "comment"; ref: string; title: string };
 type Batch = { ids: number[]; email: string; items: Item[] };
 
-function line(i: Item) {
-  const name = i.title ? `「${i.title}」` : "教科書";
-  if (i.kind === "trade") {
-    return `・${name}の取引に、新しいメッセージがあります\n  ${APP_URL}/trades/${i.ref}`;
-  }
-  return `・${name}に、新しいコメントがあります\n  ${APP_URL}/listings/${i.ref}#comments`;
-}
-
+// 中身（だれが何をしたか）は書かず、お知らせ一覧へのリンクだけ送る
 function mail(items: Item[]) {
-  const subject = `【${BRAND}】新しいお知らせが${items.length}件あります`;
+  const subject = `【${BRAND}】お知らせが${items.length}件あります`;
   const text = [
     `${BRAND}に、新しいお知らせが${items.length}件あります。`,
     "",
-    ...items.map(line),
-    "",
-    "アプリを開いて確認してください。",
+    "お知らせを見る：",
+    `${APP_URL}/notifications`,
     "",
     "――",
     "このメールは送信専用です。返信してもお答えできません。",

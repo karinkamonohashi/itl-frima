@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import BottomNav, { BottomNavView } from "@/components/BottomNav";
 import HeaderNav, { HeaderNavView } from "@/components/HeaderNav";
+import NotificationBell from "@/components/NotificationBell";
+import { countUnreadNotifications } from "@/lib/notifications";
 import { getCurrentUserId } from "@/lib/listings";
 import { countTradesNeedingMe } from "@/lib/trades";
 import LangProvider from "@/components/LangProvider";
@@ -33,6 +35,20 @@ async function NavWithBadge() {
 // パソコン用：ヘッダーのメニュー
 async function HeaderNavWithBadge() {
   return <HeaderNav tradeBadge={await tradeBadge()} />;
+}
+
+// ヘッダーの 🔔（ログインしている人だけ）
+async function unreadCount() {
+  try {
+    const userId = await getCurrentUserId();
+    return userId ? await countUnreadNotifications() : null;
+  } catch {
+    return null; // DB の準備前などは出さない
+  }
+}
+async function Bell() {
+  const n = await unreadCount();
+  return n === null ? null : <NotificationBell initial={n} />;
 }
 
 function Logo({ name, tagline }: { name: string; tagline?: string }) {
@@ -74,9 +90,12 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <header className={headerCls}>
         <div className="mx-auto flex h-full max-w-[1368px] items-center justify-between px-4 md:px-9">
           <Logo name={t.meta.brand} tagline={t.meta.tagline} />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
             <Suspense fallback={<HeaderNavView pathname="" />}>
               <HeaderNavWithBadge />
+            </Suspense>
+            <Suspense fallback={null}>
+              <Bell />
             </Suspense>
             <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-100 px-2 py-0.5 text-xs text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
               {t.meta.beta}
