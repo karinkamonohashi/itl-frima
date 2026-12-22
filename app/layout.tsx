@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import BottomNav, { BottomNavView } from "@/components/BottomNav";
+import HideOnWelcome, { LogoLink } from "@/components/HideOnWelcome";
 import HeaderNav, { HeaderNavView } from "@/components/HeaderNav";
 import NotificationBell from "@/components/NotificationBell";
 import { countUnreadNotifications } from "@/lib/notifications";
@@ -29,12 +29,20 @@ async function tradeBadge() {
 
 // スマホ用：下のメニュー
 async function NavWithBadge() {
-  return <BottomNav tradeBadge={await tradeBadge()} />;
+  return (
+    <HideOnWelcome>
+      <BottomNav tradeBadge={await tradeBadge()} />
+    </HideOnWelcome>
+  );
 }
 
 // パソコン用：ヘッダーのメニュー
 async function HeaderNavWithBadge() {
-  return <HeaderNav tradeBadge={await tradeBadge()} />;
+  return (
+    <HideOnWelcome>
+      <HeaderNav tradeBadge={await tradeBadge()} />
+    </HideOnWelcome>
+  );
 }
 
 // ヘッダーの 🔔（ログインしている人だけ）
@@ -48,12 +56,16 @@ async function unreadCount() {
 }
 async function Bell() {
   const n = await unreadCount();
-  return n === null ? null : <NotificationBell initial={n} />;
+  return n === null ? null : (
+    <HideOnWelcome>
+      <NotificationBell initial={n} />
+    </HideOnWelcome>
+  );
 }
 
 function Logo({ name, tagline }: { name: string; tagline?: string }) {
   return (
-    <Link href="/" className="flex items-center gap-2 leading-tight">
+    <LogoLink className="flex items-center gap-2 leading-tight">
       {/* オリジナルのロゴ：開いた本 */}
       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-white dark:bg-brand-400 dark:text-brand-950">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
@@ -64,7 +76,7 @@ function Logo({ name, tagline }: { name: string; tagline?: string }) {
         <span className="block text-base font-black tracking-tight text-brand-800 dark:text-brand-300">{name}</span>
         {tagline && <span className="block text-xs text-zinc-500">{tagline}</span>}
       </span>
-    </Link>
+    </LogoLink>
   );
 }
 

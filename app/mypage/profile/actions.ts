@@ -32,5 +32,9 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
   const { error } = await supabase.from("profiles").update({ nickname, grade, email_notify }).eq("id", uid);
   if (error) return { error: t.profile.errSave };
 
+  // 案内を最後まで見ていない人も、ここでメールを選んだら「選んだ」ことにする
+  // （メールは案内を終えた人にだけ送るので、これがないとオンにしても届かない）
+  await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", uid).is("onboarded_at", null);
+
   redirect("/mypage");
 }
