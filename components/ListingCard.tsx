@@ -62,7 +62,8 @@ export default async function ListingCard({ l, liked, likeCount = 0 }: { l: List
           )}
         </span>
         {corner && <Corner text={corner.text} color={corner.color} />}
-        <Link href={href} aria-label={l.title} className="absolute inset-0 rounded-lg" />
+        {/* マウスをのせたら、写真ごと少し暗くする（メルカリのパソコン版と同じ）。指で触る画面では出ない */}
+        <Link href={href} aria-label={l.title} className="absolute inset-0 rounded-lg transition-colors duration-150 group-hover:bg-black/25" />
         <div className="absolute right-0 top-0">
           {liked !== undefined ? (
             <LikeButton listingId={l.id} initialLiked={liked} initialCount={likeCount} />
@@ -78,9 +79,9 @@ export default async function ListingCard({ l, liked, likeCount = 0 }: { l: List
           )}
         </div>
       </div>
-      <Link href={href} className="block px-1 sm:px-0">
+      <Link href={href} className="block px-1 transition-opacity duration-150 group-hover:opacity-60 sm:px-0">
         {/* 授業名で探す人が多いので、授業名を大きく・教科書名を小さく */}
-        <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug group-hover:underline md:mt-2 md:text-[15px]">
+        <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug md:mt-2 md:text-[15px]">
           {l.book_role === "required" && (
             <span className="mr-1 inline-block rounded bg-brand-100 px-1 align-[1px] text-xs font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">{t.card.required}</span>
           )}

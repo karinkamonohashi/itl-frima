@@ -103,3 +103,13 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* 押せるボタンには、マウスをのせたとき指のマークを出す
+   （Tailwind 4 は最初の設定でボタンを矢印のままにするので、ここで戻す） */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+}
