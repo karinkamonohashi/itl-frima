@@ -117,6 +117,7 @@ export default function Welcome({ email, nickname: initialNick }: { email: strin
               </p>
             )}
             <p className="mt-3 text-xs text-zinc-500">{w.mailLater}</p>
+            <p className="mt-1.5 text-xs text-zinc-500">{w.mailSpam}</p>
           </>
         )}
       </div>

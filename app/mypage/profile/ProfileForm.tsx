@@ -55,6 +55,7 @@ export default function ProfileForm({ nickname, grade, emailNotify }: { nickname
         <span className="text-sm font-semibold">
           {t.profile.emailNotify}
           <span className={hint}>{t.profile.emailNotifyHint}</span>
+          <span className={hint}>{t.profile.emailSpam}</span>
         </span>
       </label>
 
