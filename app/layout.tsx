@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import BottomNav, { BottomNavView } from "@/components/BottomNav";
 import HideOnWelcome, { LogoLink } from "@/components/HideOnWelcome";
+import LogoMark from "@/components/LogoMark";
 import HeaderNav, { HeaderNavView } from "@/components/HeaderNav";
 import NotificationBell from "@/components/NotificationBell";
 import { countUnreadNotifications } from "@/lib/notifications";
@@ -66,12 +67,8 @@ async function Bell() {
 function Logo({ name, tagline }: { name: string; tagline?: string }) {
   return (
     <LogoLink className="flex items-center gap-2 leading-tight">
-      {/* オリジナルのロゴ：開いた本 */}
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-white dark:bg-brand-400 dark:text-brand-950">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
-          <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13" />
-        </svg>
-      </span>
+      {/* オリジナルのマーク：値札（暗い表示では、背景にとけないように細いふちをつける） */}
+      <LogoMark className="h-8 w-8 shrink-0 rounded-lg dark:ring-1 dark:ring-white/20" />
       <span>
         <span className="block text-base font-black tracking-tight text-brand-800 dark:text-brand-300">{name}</span>
         {tagline && <span className="block text-xs text-zinc-500">{tagline}</span>}
