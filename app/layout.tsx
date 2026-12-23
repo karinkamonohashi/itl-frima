@@ -70,7 +70,17 @@ function Logo({ name, tagline }: { name: string; tagline?: string }) {
       {/* オリジナルのマーク：値札（暗い表示では、背景にとけないように細いふちをつける） */}
       <LogoMark className="h-8 w-8 shrink-0 rounded-lg dark:ring-1 dark:ring-white/20" />
       <span>
-        <span className="block text-base font-black tracking-tight text-brand-800 dark:text-brand-300">{name}</span>
+        <span className="block text-base font-black tracking-tight text-brand-800 dark:text-brand-300">
+          {/* 名前の最初の「i」だけ赤（アイコンの値札と同じ） */}
+          {name.startsWith("i") ? (
+            <>
+              <span className="text-[#d01f37] dark:text-[#ff5c6c]">i</span>
+              {name.slice(1)}
+            </>
+          ) : (
+            name
+          )}
+        </span>
         {tagline && <span className="block text-xs text-zinc-500">{tagline}</span>}
       </span>
     </LogoLink>
