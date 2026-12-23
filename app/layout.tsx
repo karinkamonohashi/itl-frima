@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import BottomNav, { BottomNavView } from "@/components/BottomNav";
 import HideOnWelcome, { LogoLink } from "@/components/HideOnWelcome";
-import LogoMark from "@/components/LogoMark";
+import { LogoTag } from "@/components/LogoMark";
 import HeaderNav, { HeaderNavView } from "@/components/HeaderNav";
 import NotificationBell from "@/components/NotificationBell";
 import { countUnreadNotifications } from "@/lib/notifications";
@@ -67,8 +67,8 @@ async function Bell() {
 function Logo({ name, tagline }: { name: string; tagline?: string }) {
   return (
     <LogoLink className="flex items-center gap-2 leading-tight">
-      {/* オリジナルのマーク：値札（暗い表示では、背景にとけないように細いふちをつける） */}
-      <LogoMark className="h-8 w-8 shrink-0 rounded-lg dark:ring-1 dark:ring-white/20" />
+      {/* オリジナルのマーク：値札（わくなしで大きく） */}
+      <LogoTag className="h-10 w-auto shrink-0" />
       <span>
         <span className="block text-base font-black tracking-tight text-brand-800 dark:text-brand-300">
           {/* 名前の最初の「i」だけ赤（アイコンの値札と同じ） */}
