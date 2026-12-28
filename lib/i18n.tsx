@@ -12,6 +12,8 @@ const ja = {
     brand: "iTLフリマ",
     tagline: "学生どうしのフリマ（非公式）",
     beta: "試作版",
+    demo: "デモ版",
+    demoNote: "お試し用のサイトです。出品・取引・チャットは本物ではありません。",
   },
   common: {
     loading: "読み込み中",
@@ -598,6 +600,8 @@ const en: Dict = {
     brand: "iTL Flea Market",
     tagline: "Student flea market (unofficial)",
     beta: "Beta",
+    demo: "Demo",
+    demoNote: "This is a demo site. Listings, trades and chats here are not real.",
   },
   common: {
     loading: "Loading",
