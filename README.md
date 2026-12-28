@@ -156,7 +156,7 @@
 | テスト用 | `dev` ブランチ。テスト用の Supabase（`itl-frima-dev`）を使う。メールは送らない（[docs/SETUP_DEV.md](docs/SETUP_DEV.md)） |
 | ローカル | `npm run dev`（http://localhost:3000） |
 
-- データベースの変更は `supabase/migrations/` に番号つきの SQL で残す（今は 0001〜0028）。**まずテスト用に入れて試し、大丈夫なら本番に入れる。**
+- データベースの変更は `supabase/migrations/` に番号つきの SQL で残す（今は 0001〜0029）。**まずテスト用に入れて試し、大丈夫なら本番に入れる。**
 - 本番のデータベースが変わる前の画面のコードは、`dev` にだけ入れる。本番に入れてから `main` に入れる。
 
 ## 開発状況
@@ -221,7 +221,7 @@ wauwaukyoukasho
 │   └── supabase/                     - Supabase につなぐ部品
 │
 ├── supabase/
-│   ├── migrations/                   - データベースの設計図（0001〜0028 の SQL）
+│   ├── migrations/                   - データベースの設計図（0001〜0029 の SQL）
 │   ├── functions/send-notifications/ - お知らせメールを送る Edge Function
 │   └── samples/                      - 見本の出品を入れる・消す SQL（テスト用）
 │

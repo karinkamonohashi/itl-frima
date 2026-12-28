@@ -34,6 +34,7 @@ SQL ファイルは `supabase/migrations/` に番号順に入っています。*
 | `0026_trade_email.sql` | 購入リクエストなど取引の動きでもメールを送る | ✅ |
 | `0027_delete_account.sql` | 退会 | ✅ |
 | `0028_mail_details.sql` | お知らせメールに「だれが・何をしたか」を書く（本番だけ） | ✅ |
+| `0029_listing_guard.sql` | リクエスト中・取引中・取引済みの出品を、消したり書きかえたりできないようにする（本番・テスト用の両方） | ✅ |
 
 ## やること（1ファイル5分）
 1. https://supabase.com/dashboard で自分のプロジェクトを開く
