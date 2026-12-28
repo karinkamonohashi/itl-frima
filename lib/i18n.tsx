@@ -147,6 +147,7 @@ const ja = {
     deleteConfirm: "この出品を削除しますか？削除すると元に戻せません。",
     deleting: "削除中…",
     delete: "削除する",
+    deleteBlocked: "リクエスト中・取引中・取引済みの出品は削除できません。",
   },
   deleteAccount: {
     title: "退会する",
@@ -732,6 +733,7 @@ const en: Dict = {
     deleteConfirm: "Delete this listing? This can't be undone.",
     deleting: "Deleting…",
     delete: "Delete",
+    deleteBlocked: "You can't delete a listing that has a request, an ongoing trade or a finished trade.",
   },
   deleteAccount: {
     title: "Delete account",
@@ -1251,7 +1253,15 @@ const DB_ERRORS: Record<string, string> = {
   "承認された取引だけ、お礼を送れます": "You can only send a thank-you in an accepted trade.",
   "承認された取引だけ、受け渡し済みにできます": "Only accepted trades can be marked as handed over.",
   "自分の出品にはリクエストできません": "You can't request your own listing.",
+  "取引中・取引済みの出品は変更できません": "You can't change a listing that is in a trade or already traded.",
+  "この状態には変更できません": "You can't change it to this status.",
+  "リクエストが来ている間は、値段・支払い方法・公開の設定を変えられません":
+    "While there's a request, you can't change the price, payment method or visibility.",
 };
+// DB が返した文が、ここに載っている決まった文なら訳して返す。それ以外（中身の分からないエラー）は null
+export function knownDbError(message: string | undefined, lang: Lang) {
+  return message && message in DB_ERRORS ? translateDbError(message, lang) : null;
+}
 export function translateDbError(message: string, lang: Lang) {
   if (lang === "ja") return message;
   return DB_ERRORS[message] ?? "Something went wrong. Please try again.";

@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, CONDITIONS } from "@/lib/listings";
 import { MAX_PHOTOS, PHOTO_BUCKET, isOwnPhotoPath } from "@/lib/photos";
-import { getT } from "@/lib/i18n-server";
-import type { Dict } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n-server";
+import { knownDbError, type Dict } from "@/lib/i18n";
 
 export type SellState = { error?: string };
 
@@ -112,7 +112,8 @@ export async function updateListing(id: string, _prev: SellState, form: FormData
     .select("id");
   if (error || !saved?.length) {
     if (error) console.error("updateListing failed", error);
-    return { error: t.sell.errSaveRetry };
+    // リクエスト中に値段を変えた、など DB の決まり（0029）で止まったときは、その理由を出す
+    return { error: knownDbError(error?.message, await getLang()) ?? t.sell.errSaveRetry };
   }
 
   // 外した写真は、置き場からも消す

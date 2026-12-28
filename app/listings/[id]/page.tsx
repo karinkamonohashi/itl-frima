@@ -156,7 +156,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
                   {t.detail.edit}
                 </Link>
               )}
-              <DeleteButton id={l.id} />
+              {/* リクエスト中のときは押すと理由が出る。取引中・取引済みは DB でも消せないので、ボタンも出さない */}
+              {(l.status === "open" || l.status === "hidden") && <DeleteButton id={l.id} />}
             </div>
           )}
 
