@@ -26,20 +26,23 @@ export default function BottomNav({ tradeBadge = 0 }: { tradeBadge?: number }) {
 export function BottomNavView({ pathname, tradeBadge = 0 }: { pathname: string; tradeBadge?: number }) {
   const tr = useT();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t md:hidden border-zinc-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-zinc-800">
-      <ul className="mx-auto grid max-w-5xl grid-cols-5">
+    // 高さは 4rem ちょうど（出品詳細の「欲しい！」の帯や、チャットの高さの計算がこの高さに合わせてある）
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-zinc-800">
+      <ul className="mx-auto grid h-16 max-w-5xl grid-cols-5">
         {TABS.map((t) => {
           const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           const badge = t.href === "/trades" ? tradeBadge : 0;
           if (t.primary) {
+            // 「出品」は黒い丸いボタン。メニューの中におさめて、上の画面（ボタンや説明）に重ならないようにする
             return (
-              <li key={t.href} className="flex justify-center">
+              <li key={t.href}>
                 <Link
                   href={t.href}
-                  className="-mt-4 flex flex-col items-center gap-0.5 text-xs font-bold text-brand-800 dark:text-brand-300"
+                  aria-current={active ? "page" : undefined}
+                  className="group flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-brand-800 dark:text-brand-300"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg shadow-brand-700/30 ring-4 ring-surface dark:bg-brand-400 dark:text-brand-950">
-                    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+                  <span className="flex h-8 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow-sm shadow-black/20 transition group-active:scale-95 dark:bg-brand-400 dark:text-brand-950">
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
                       <path d={t.icon} />
                     </svg>
                   </span>
@@ -53,18 +56,18 @@ export function BottomNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 py-2 text-xs ${
-                  active ? "font-bold text-brand-700 dark:text-brand-400" : "text-zinc-500"
+                className={`group flex h-full flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+                  active ? "font-bold text-brand-800 dark:text-brand-300" : "text-zinc-500"
                 }`}
               >
-                <span className="relative flex h-7 w-7 items-center justify-center">
+                <span className="relative flex h-8 w-12 items-center justify-center rounded-full transition group-active:scale-95">
                   <svg
                     viewBox="0 0 24 24"
                     className="h-6 w-6"
                     fill={active && t.href !== "/trades" ? "currentColor" : "none"}
                     fillOpacity={0.15}
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth={active ? 2.2 : 1.8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden
@@ -72,7 +75,7 @@ export function BottomNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
                     <path d={t.icon} />
                   </svg>
                   {badge > 0 && (
-                    <span className="absolute -right-1.5 -top-1 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[10px] font-bold leading-4 text-white ring-2 ring-surface">
+                    <span className="absolute right-0.5 top-0 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[10px] font-bold leading-4 text-white ring-2 ring-surface">
                       {badge > 9 ? "9+" : badge}
                       <span className="sr-only">{tr.nav.waiting}</span>
                     </span>

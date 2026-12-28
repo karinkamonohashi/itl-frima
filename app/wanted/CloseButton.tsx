@@ -19,7 +19,7 @@ export default function CloseButton({ id }: { id: string }) {
             if (r.error) setError(r.error);
           })
         }
-        className="flex h-9 items-center rounded-full border border-zinc-300 px-4 text-sm font-semibold disabled:opacity-50 dark:border-zinc-700"
+        className="tap flex h-10 w-full items-center justify-center rounded-full border border-zinc-300 px-4 text-sm font-bold transition active:scale-[0.98] disabled:opacity-50 dark:border-zinc-700"
       >
         {t.wanted.close}
       </button>

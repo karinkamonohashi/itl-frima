@@ -7,8 +7,8 @@ import { label as labelOf } from "@/lib/i18n";
 
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
 const GRADES = ["1年", "2年", "3年", "4年", "その他"];
-const field = "mt-2 h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900";
-const label = "block text-sm font-semibold";
+const field = "field mt-2 h-12 w-full rounded-xl px-3.5 text-base font-normal";
+const label = "block text-sm font-bold";
 const hint = "mt-1.5 block text-xs font-normal text-zinc-500";
 
 export default function ProfileForm({ nickname, grade, emailNotify }: { nickname: string; grade: string; emailNotify: boolean }) {
@@ -60,14 +60,14 @@ export default function ProfileForm({ nickname, grade, emailNotify }: { nickname
       </label>
 
       {state.error && (
-        <p role="alert" className="rounded-lg bg-red-100 px-4 py-2.5 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
+        <p role="alert" className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
           {state.error}
         </p>
       )}
 
       <button
         disabled={pending}
-        className="h-12 w-full rounded-lg bg-brand-700 text-base font-bold text-white disabled:opacity-60 dark:bg-brand-500 dark:text-zinc-950"
+        className="h-12 w-full rounded-xl bg-brand-700 text-[15px] font-bold text-white transition hover:bg-brand-800 active:scale-[0.99] disabled:opacity-60 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300"
       >
         {pending ? t.profile.saving : t.profile.save}
       </button>

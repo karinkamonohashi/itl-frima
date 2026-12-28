@@ -40,8 +40,8 @@ export default async function DeletePage() {
   const d = t.deleteAccount;
   return (
     <main className="mx-auto w-full pb-8 md:max-w-xl">
-      <p className="mt-4 text-sm">
-        <Link href="/mypage" className="text-zinc-500">
+      <p className="mt-1 text-sm">
+        <Link href="/mypage" className="inline-flex h-11 items-center text-zinc-600 dark:text-zinc-400">
           ‹ {t.mypage.title}
         </Link>
       </p>

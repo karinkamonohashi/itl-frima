@@ -31,7 +31,7 @@ export default function LangSwitch({ className = "" }: { className?: string }) {
               router.refresh();
             })
           }
-          className={`h-8 rounded-full px-3 text-xs ${
+          className={`tap h-8 rounded-full px-3 text-xs transition ${
             lang === o.value ? "bg-brand-700 font-semibold text-white dark:bg-brand-400 dark:text-brand-950" : "text-zinc-600 dark:text-zinc-300"
           }`}
         >

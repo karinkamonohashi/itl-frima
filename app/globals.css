@@ -114,4 +114,58 @@ body {
   select {
     cursor: pointer;
   }
+
+  /* スマホで押したときの青い四角を消す（押した感じは各ボタンの active で出す） */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* キーボードで選んでいる所に、はっきりした枠を出す（マウス・指のときは出ない）。
+     黒白のテーマに合わせて、文字の色の枠にする */
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+@layer components {
+  /* 見た目は小さいままで、押せる範囲だけ縦 44px に広げる（チップ・小さいボタン用）。
+     横にスクロールする列の中では、列に上下 4px の余白をつけて切れないようにする */
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: max(100%, 44px);
+    transform: translateY(-50%);
+  }
+
+  /* 入力欄（出品・探しています・チャットなど）の共通の見た目。
+     押したときは枠を黒（暗い画面では白）にして、どこに入力しているか分かるようにする */
+  .field {
+    border: 1px solid var(--color-zinc-300);
+    background: var(--surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--foreground);
+  }
+  @media (prefers-color-scheme: dark) {
+    .field {
+      border-color: #3f3f46;
+      background: #18181b;
+    }
+  }
 }

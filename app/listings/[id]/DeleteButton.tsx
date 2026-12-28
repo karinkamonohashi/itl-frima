@@ -12,13 +12,13 @@ export default function DeleteButton({ id }: { id: string }) {
 
   if (!asking) {
     return (
-      <button onClick={() => setAsking(true)} className="text-sm text-red-700 underline dark:text-red-400">
+      <button onClick={() => setAsking(true)} className="inline-flex h-11 items-center text-sm text-red-700 underline underline-offset-2 dark:text-red-400">
         {t.detail.deleteOpen}
       </button>
     );
   }
   return (
-    <div className="rounded-lg border border-red-300 p-3 text-sm dark:border-red-900">
+    <div className="w-full rounded-xl border border-red-300 p-3 text-sm dark:border-red-900">
       <p>{t.detail.deleteConfirm}</p>
       {error && (
         <p role="alert" className="mt-2 font-semibold text-red-700 dark:text-red-400">
@@ -34,11 +34,11 @@ export default function DeleteButton({ id }: { id: string }) {
               if (r?.error) setError(r.error);
             })
           }
-          className="rounded-full bg-red-700 px-4 py-1.5 font-bold text-white disabled:opacity-50"
+          className="h-10 rounded-full bg-red-700 px-4 font-bold text-white disabled:opacity-50"
         >
           {pending ? t.detail.deleting : t.detail.delete}
         </button>
-        <button onClick={() => setAsking(false)} className="underline">
+        <button onClick={() => setAsking(false)} className="h-10 px-2 underline">
           {t.common.cancel}
         </button>
       </div>

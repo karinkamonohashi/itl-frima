@@ -33,8 +33,8 @@ export default function LoginButton({ test = false }: { test?: boolean }) {
       disabled={loading}
       className={
         test
-          ? "h-11 rounded-lg border border-zinc-400 px-6 text-sm text-zinc-700 disabled:opacity-50 dark:text-zinc-300"
-          : "h-11 rounded-lg bg-zinc-900 px-6 text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+          ? "h-11 rounded-xl border border-zinc-400 px-6 text-sm text-zinc-700 disabled:opacity-50 dark:text-zinc-300"
+          : "h-12 w-full rounded-xl bg-zinc-900 px-6 text-[15px] font-bold text-white transition hover:bg-black active:scale-[0.99] disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
       }
     >
       {loading ? t.login.moving : test ? t.login.testAccount : t.common.loginWithUni}

@@ -7,9 +7,9 @@ import { finishWelcome, type WelcomeState } from "./actions";
 
 const STEPS = 5; // ようこそ → 使い方 → お金のこと → ニックネーム → お知らせメール
 const primary =
-  "h-12 w-full rounded-lg bg-brand-700 text-base font-bold text-white disabled:opacity-60 dark:bg-brand-500 dark:text-zinc-950";
+  "h-12 w-full rounded-xl bg-brand-700 text-[15px] font-bold text-white transition hover:bg-brand-800 active:scale-[0.99] disabled:opacity-60 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300";
 const secondary =
-  "h-12 w-full rounded-lg border border-zinc-300 text-base font-semibold disabled:opacity-60 dark:border-zinc-700";
+  "h-12 w-full rounded-xl border border-zinc-300 text-[15px] font-bold transition active:scale-[0.99] disabled:opacity-60 dark:border-zinc-700";
 
 // 絵文字・見出し・説明の並び（使い方、お金のことで使う）
 function List({ items }: { items: [string, string, string][] }) {
@@ -17,7 +17,7 @@ function List({ items }: { items: [string, string, string][] }) {
     <ul className="mt-4 space-y-3">
       {items.map(([icon, title, body]) => (
         <li key={title} className="flex gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl dark:bg-brand-950/50" aria-hidden>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xl dark:bg-zinc-800" aria-hidden>
             {icon}
           </span>
           <div>
@@ -59,7 +59,7 @@ export default function Welcome({ email, nickname: initialNick }: { email: strin
           ))}
         </div>
         {!last && (
-          <button type="button" onClick={() => setStep(STEPS - 1)} className="px-2 text-sm text-zinc-500">
+          <button type="button" onClick={() => setStep(STEPS - 1)} className="tap px-2 text-sm text-zinc-600 dark:text-zinc-400">
             {w.skip}
           </button>
         )}
@@ -99,7 +99,7 @@ export default function Welcome({ email, nickname: initialNick }: { email: strin
               placeholder={t.profile.nicknamePh}
               aria-label={t.profile.nickname}
               autoComplete="nickname"
-              className="mt-5 h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-900"
+              className="field mt-5 h-12 w-full rounded-xl px-3.5 text-base"
             />
           </>
         )}
@@ -111,7 +111,7 @@ export default function Welcome({ email, nickname: initialNick }: { email: strin
             <h1 className="mt-4 text-xl font-bold">{w.mailTitle}</h1>
             <p className="mt-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{w.mailBody}</p>
             {email && (
-              <p className="mt-4 rounded-lg bg-zinc-100 px-4 py-3 text-sm dark:bg-zinc-900">
+              <p className="mt-4 rounded-xl bg-zinc-100 px-4 py-3 text-sm dark:bg-zinc-900">
                 <span className="text-zinc-500">{w.mailTo}：</span>
                 <span className="break-all font-semibold">{email}</span>
               </p>
@@ -168,7 +168,7 @@ export default function Welcome({ email, nickname: initialNick }: { email: strin
               </button>
             ) : (
               step > 0 && (
-                <button type="button" onClick={() => setStep(step - 1)} className="h-10 w-full text-sm text-zinc-500">
+                <button type="button" onClick={() => setStep(step - 1)} className="h-11 w-full text-sm text-zinc-600 dark:text-zinc-400">
                   {w.back}
                 </button>
               )

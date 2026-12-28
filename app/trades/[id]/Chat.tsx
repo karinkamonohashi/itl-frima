@@ -268,7 +268,7 @@ export default function Chat({
                 key={m.id}
                 className="mx-auto max-w-[90%] py-1 text-center text-xs leading-relaxed text-zinc-500"
               >
-                <span className="inline-block rounded-2xl bg-zinc-100 px-3 py-1 dark:bg-zinc-900">
+                <span className="inline-block rounded-2xl bg-zinc-100 px-3.5 py-1.5 dark:bg-zinc-900">
                   {messageText(m, lang)}
                 </span>
               </p>
@@ -332,7 +332,7 @@ export default function Chat({
               className={`flex ${mine ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
+                className={`max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] px-3.5 py-2 text-sm leading-relaxed ${
                   mine
                     ? "rounded-br-sm bg-brand-700 text-white dark:bg-brand-600"
                     : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
@@ -361,7 +361,7 @@ export default function Chat({
               scrollToBottom(true);
               setUnread(0);
             }}
-            className="pointer-events-auto flex h-9 items-center gap-1 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white shadow-lg dark:bg-brand-500 dark:text-zinc-950"
+            className="pointer-events-auto flex h-9 items-center gap-1 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white shadow-lg dark:bg-brand-400 dark:text-brand-950"
           >
             {t.chat.newMessages(unread)}
             <span aria-hidden>↓</span>
@@ -370,13 +370,13 @@ export default function Chat({
       )}
       </div>
       {canSend && (
-        <div className="-mx-4 shrink-0 border-t border-zinc-200 bg-background px-4 pb-2 pt-2 dark:border-zinc-800">
+        <div className="-mx-4 shrink-0 border-t border-zinc-200 bg-surface px-4 pb-2 pt-1.5 dark:border-zinc-800">
           {/* 場所を送るボタンは定型文と同じ列に入れて、入力欄まわりを小さく保つ（メッセージが見やすいように） */}
-          <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+          <div className="-mx-4 mb-1.5 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
             <button
               type="button"
               onClick={() => setPlacing(true)}
-              className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-rose-300 px-3 text-xs font-semibold text-rose-700 dark:border-rose-800 dark:text-rose-300"
+              className="tap flex h-9 shrink-0 items-center gap-1 rounded-full border border-rose-300 bg-rose-50 px-3.5 text-xs font-bold text-rose-700 transition active:scale-95 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
             >
               {t.chat.sendPlace}
             </button>
@@ -385,7 +385,7 @@ export default function Chat({
                 key={s}
                 type="button"
                 onClick={() => pickSuggestion(s)}
-                className="flex h-8 shrink-0 items-center rounded-full border border-zinc-300 px-3 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
+                className="tap flex h-9 shrink-0 items-center rounded-full border border-zinc-300 px-3.5 text-xs text-zinc-700 transition active:scale-95 active:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:active:bg-zinc-800"
               >
                 {s}
               </button>
@@ -410,7 +410,7 @@ export default function Chat({
               disabled={photoBusy}
               aria-label={photoBusy ? t.chat.sendingPhoto : t.chat.sendPhoto}
               title={t.chat.sendPhoto}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-zinc-600 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-zinc-600 transition active:scale-95 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300"
             >
               {photoBusy ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
@@ -427,11 +427,11 @@ export default function Chat({
               onChange={(e) => setText(e.target.value)}
               maxLength={1000}
               placeholder={t.chat.placeholder}
-              className="h-10 min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 text-base dark:border-zinc-700 dark:bg-zinc-900"
+              className="field h-11 min-w-0 flex-1 rounded-full px-4 text-base"
             />
             <button
               disabled={sending || !text.trim()}
-              className="h-10 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
+              className="h-11 shrink-0 rounded-full bg-brand-700 px-4 text-sm font-bold text-white transition active:scale-95 disabled:opacity-40 dark:bg-brand-400 dark:text-brand-950"
             >
               {t.common.send}
             </button>

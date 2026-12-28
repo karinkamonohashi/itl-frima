@@ -83,7 +83,7 @@ export default function PhotoPicker({
       <input type="hidden" name="photos" value={JSON.stringify(paths)} />
       <div className="grid grid-cols-4 gap-2 sm:max-w-md">
         {shown.map((item, idx) => (
-          <div key={item.key} className="relative aspect-[3/4] overflow-hidden rounded-md bg-zinc-200 dark:bg-zinc-800">
+          <div key={item.key} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-zinc-200 ring-1 ring-black/5 dark:bg-zinc-800 dark:ring-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element -- 手元のプレビュー画像 */}
             <img src={item.preview} alt={t.photos.alt(idx + 1)} className={`h-full w-full object-cover ${item.path ? "" : "opacity-50"}`} />
             {!item.path && (
@@ -104,9 +104,11 @@ export default function PhotoPicker({
               type="button"
               onClick={() => remove(item)}
               aria-label={t.photos.remove}
-              className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-sm text-white"
+              className="tap absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
             >
-              ×
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
             </button>
           </div>
         ))}
@@ -114,9 +116,13 @@ export default function PhotoPicker({
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            className="flex aspect-[3/4] flex-col items-center justify-center rounded-md border-2 border-dashed border-zinc-300 text-xs text-zinc-500 dark:border-zinc-700"
+            className="flex aspect-[3/4] flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 text-xs font-bold text-zinc-600 transition hover:border-zinc-400 active:scale-[0.98] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
           >
-            <span className="text-2xl leading-none">＋</span>
+            {/* カメラの絵 */}
+            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
             {t.photos.add}
           </button>
         )}
@@ -132,7 +138,7 @@ export default function PhotoPicker({
           e.target.value = ""; // 同じ写真をもう一度選べるように
         }}
       />
-      <p className="mt-1.5 text-xs text-zinc-500">
+      <p className="mt-2 text-xs leading-relaxed text-zinc-500">
         {t.photos.hint(MAX_PHOTOS)}
       </p>
       {error && <p className="mt-1 text-xs text-red-700 dark:text-red-400">{error}</p>}

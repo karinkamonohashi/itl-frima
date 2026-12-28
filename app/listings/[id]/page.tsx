@@ -36,7 +36,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   const likeCount = likeCounts.get(l.id) ?? 0;
   const statusPill =
     l.status === "open"
-      ? { text: t.labels.status.open, cls: "bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" }
+      ? { text: t.labels.status.open, cls: "bg-brand-100 text-brand-800 dark:bg-zinc-800 dark:text-brand-200" }
       : l.status === "reserved"
         ? { text: t.labels.status.reserved, cls: "bg-zinc-600 text-white" }
         : l.status === "sold"
@@ -53,15 +53,22 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   ];
   const sellerName = l.seller?.nickname || t.common.someStudent;
 
+  // 見出しと区切り（説明・情報・出品者で同じ見た目にする）
+  const h2 = "text-[17px] font-bold md:text-xl";
+  const sec = "mt-7 border-t border-zinc-200 pt-6 dark:border-zinc-800";
+
   return (
     <>
-      <div className="mt-3 grid gap-6 md:grid-cols-2 md:gap-12">
-        <div className="mx-auto w-48 md:sticky md:top-20 md:w-full md:self-start">
-          {l.photos?.length ? (
-            <PhotoGallery photos={l.photos} title={l.title} />
-          ) : (
-            <BookCover title={l.title} color={coverColor(l.id)} size="lg" />
-          )}
+      <div className="grid gap-5 md:mt-2 md:grid-cols-2 md:gap-12">
+        {/* 写真（表紙）は、うすい灰色の台の上にのせて見せる。スマホでは画面の端まで */}
+        <div className="-mx-4 bg-zinc-100 px-4 py-6 md:sticky md:top-20 md:mx-0 md:self-start md:rounded-2xl md:p-8 dark:bg-zinc-900">
+          <div className="mx-auto w-56 md:w-full md:max-w-sm">
+            {l.photos?.length ? (
+              <PhotoGallery photos={l.photos} title={l.title} />
+            ) : (
+              <BookCover title={l.title} color={coverColor(l.id)} size="lg" />
+            )}
+          </div>
         </div>
 
         <div>
@@ -69,29 +76,30 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
             <div className="min-w-0 flex-1">
               {/* 授業名が主役。教科書名はその下 */}
               {l.book_role && (
-                <span className="mb-1 inline-block rounded bg-brand-100 px-1.5 py-0.5 text-xs font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
+                <span className="mb-1.5 inline-block rounded bg-brand-100 px-1.5 py-0.5 text-xs font-bold text-brand-800 dark:bg-zinc-800 dark:text-brand-200">
                   {t.labels.bookRole[l.book_role]}
                 </span>
               )}
-              <h1 className="text-xl font-semibold md:text-2xl">{l.course ?? l.title}</h1>
-              {l.course && <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{l.title}</p>}
+              <h1 className="text-xl font-bold leading-snug md:text-2xl">{l.course ?? l.title}</h1>
+              {l.course && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{l.title}</p>}
             </div>
             {isMine ? (
-              <div className="flex shrink-0 flex-col items-center rounded-xl border border-zinc-300 px-3 py-1.5 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
-                <span className="text-base font-bold tabular-nums">{likeCount}</span>
+              <div className="flex h-14 min-w-14 shrink-0 flex-col items-center justify-center rounded-xl border border-zinc-300 px-3 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+                <span className="text-base font-bold leading-tight tabular-nums">{likeCount}</span>
                 {t.detail.likes}
               </div>
             ) : (
               <LikeButton listingId={l.id} initialLiked={likedIds.has(l.id)} initialCount={likeCount} variant="full" />
             )}
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-2.5">
             {l.price === 0 ? (
-              <p className="text-2xl font-semibold text-accent-500">{t.common.free}</p>
+              // 山吹色の文字は白い背景だと薄いので、明るい表示では濃い山吹色にする
+              <p className="text-[28px] font-bold leading-none text-amber-700 dark:text-accent-400">{t.common.free}</p>
             ) : (
-              <p className="flex items-baseline gap-0.5">
-                <span className="text-sm text-zinc-500">¥</span>
-                <span className="text-2xl tabular-nums">{l.price.toLocaleString()}</span>
+              <p className="flex items-baseline gap-0.5 leading-none">
+                <span className="text-base font-bold">¥</span>
+                <span className="text-[28px] font-bold tabular-nums">{l.price.toLocaleString()}</span>
               </p>
             )}
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusPill.cls}`}>{statusPill.text}</span>
@@ -106,38 +114,38 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           />
 
           {/* メルカリと同じ順番：商品の説明 → 商品の情報 → 出品者 */}
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold md:text-xl">{t.detail.description}</h2>
+          <section className={sec}>
+            <h2 className={h2}>{t.detail.description}</h2>
             {l.description ? (
-              <p className="mt-3 whitespace-pre-wrap break-words text-sm">{l.description}</p>
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{l.description}</p>
             ) : (
               <p className="mt-3 text-sm text-zinc-500">{t.detail.noDescription}</p>
             )}
             <p className="mt-3 text-xs text-zinc-500">{t.time.listed(timeAgo(l.created_at, lang))}</p>
           </section>
 
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold md:text-xl">{t.detail.info}</h2>
-            <dl className="mt-3 border-t border-zinc-200 text-sm dark:border-zinc-800">
+          <section className={sec}>
+            <h2 className={h2}>{t.detail.info}</h2>
+            <dl className="mt-2 text-sm">
               {rows
                 .filter(([, v]) => v)
                 .map(([k, v]) => (
-                  <div key={k} className="flex gap-4 border-b border-zinc-200 py-3.5 dark:border-zinc-800">
-                    <dt className="w-32 shrink-0 font-semibold">{k}</dt>
-                    <dd className="min-w-0 break-words">{v}</dd>
+                  <div key={k} className="flex gap-4 border-b border-zinc-100 py-3 last:border-b-0 dark:border-zinc-800/70">
+                    <dt className="w-32 shrink-0 text-zinc-600 dark:text-zinc-400">{k}</dt>
+                    <dd className="min-w-0 break-words font-semibold">{v}</dd>
                   </div>
                 ))}
             </dl>
           </section>
 
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold md:text-xl">{t.detail.seller}</h2>
-            <div className="mt-3 flex items-center gap-3 border-y border-zinc-200 py-3 dark:border-zinc-800">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-base font-semibold text-white">
+          <section className={sec}>
+            <h2 className={h2}>{t.detail.seller}</h2>
+            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-zinc-50 p-3 dark:bg-zinc-900">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-700 text-base font-bold text-white dark:bg-zinc-700">
                 {sellerName.slice(0, 1)}
               </div>
-              <div className="text-sm">
-                <p className="font-semibold">
+              <div className="min-w-0 text-sm">
+                <p className="truncate font-bold">
                   {sellerName}
                   {isMine && <span className="ml-2 text-xs font-normal text-zinc-500">（{t.common.you}）</span>}
                 </p>
@@ -147,11 +155,11 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           </section>
 
           {isMine && (
-            <div className="mt-6 flex flex-wrap items-start gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               {(l.status === "open" || l.status === "hidden") && (
                 <Link
                   href={`/listings/${l.id}/edit`}
-                  className="inline-flex h-9 items-center rounded-lg border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
+                  className="inline-flex h-11 items-center rounded-full border border-zinc-300 px-5 text-sm font-bold transition hover:bg-zinc-50 active:scale-[0.98] dark:border-zinc-700 dark:hover:bg-zinc-900"
                 >
                   {t.detail.edit}
                 </Link>
@@ -171,7 +179,6 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           />
         </div>
       </div>
-
     </>
   );
 }
@@ -179,7 +186,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 async function BackLink() {
   const t = dict(await getLang());
   return (
-    <Link href="/" className="mt-3 inline-block text-sm text-zinc-500">
+    <Link href="/" className="inline-flex h-11 items-center text-sm text-zinc-600 dark:text-zinc-400">
       {t.detail.back}
     </Link>
   );

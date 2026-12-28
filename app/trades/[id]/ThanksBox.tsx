@@ -152,7 +152,7 @@ export default function ThanksBox({
             required
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base dark:border-zinc-700 dark:bg-zinc-900"
+            className="field h-11 min-w-0 flex-1 rounded-xl px-3 text-base"
             placeholder="300"
           />
           <button disabled={pending} className="rounded-full bg-rose-500 px-4 text-sm font-bold text-white disabled:opacity-50">

@@ -8,6 +8,7 @@ import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 import { getLang, getT } from "@/lib/i18n-server";
 import WantedCard from "@/components/WantedCard";
 import { listWanted } from "@/lib/wanted";
+import EmptyState, { EmptyAction, EmptyLink } from "@/components/EmptyState";
 
 // 検索・絞り込み・並び替えは、ぜんぶ URL（?q=...&f=...&sort=...）に入れる。
 // こうすると「戻る」ボタンや、URL を友達に送るだけで同じ画面を再現できる。
@@ -31,10 +32,10 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       href={href}
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] transition ${
+      className={`tap flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] transition active:scale-95 ${
         active
-          ? "bg-brand-700 font-semibold text-white dark:bg-brand-400 dark:text-brand-950"
-          : "bg-white text-zinc-700 ring-1 ring-zinc-300 ring-inset dark:bg-transparent dark:text-zinc-300 dark:ring-zinc-700"
+          ? "bg-brand-700 font-bold text-white dark:bg-brand-400 dark:text-brand-950"
+          : "bg-surface text-zinc-700 ring-1 ring-zinc-300 ring-inset hover:bg-zinc-50 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:bg-zinc-900"
       }`}
     >
       {children}
@@ -48,16 +49,20 @@ function Toggle({ href, on, children }: { href: string; on: boolean; children: R
       href={href}
       scroll={false}
       aria-pressed={on}
-      className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs ${
-        on ? "bg-brand-100 font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" : "text-zinc-500"
+      className={`tap flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-xs transition ${
+        on ? "bg-brand-100 font-bold text-brand-800 dark:bg-zinc-800 dark:text-brand-200" : "text-zinc-600 dark:text-zinc-400"
       }`}
     >
       <span
-        className={`flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border text-[9px] leading-none ${
-          on ? "border-brand-700 bg-brand-700 text-white dark:border-brand-400 dark:bg-brand-400 dark:text-brand-950" : "border-zinc-400"
+        className={`flex h-4 w-4 items-center justify-center rounded-[5px] border ${
+          on ? "border-brand-700 bg-brand-700 text-white dark:border-brand-400 dark:bg-brand-400 dark:text-brand-950" : "border-zinc-400 dark:border-zinc-600"
         }`}
       >
-        {on ? "✓" : ""}
+        {on && (
+          <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m2.5 6.2 2.3 2.3 4.7-5" />
+          </svg>
+        )}
       </span>
       {children}
     </Link>
@@ -72,11 +77,12 @@ async function WantedStrip({ userId }: { userId: string }) {
     <section className="mb-5">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-[15px] font-bold md:text-lg">{t.wanted.title}</h2>
-        <Link href="/wanted" className="text-sm font-bold text-brand-700 dark:text-brand-400">
-          {t.wanted.seeAll} ›
+        <Link href="/wanted" className="tap flex items-center text-sm font-bold text-brand-700 dark:text-brand-300">
+          {t.wanted.seeAll}
+          <span aria-hidden className="ml-0.5 text-base leading-none">›</span>
         </Link>
       </div>
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 pt-0.5">
         {items.map((w) => (
           <WantedCard key={w.id} w={w} userId={userId} t={t} lang={lang} compact />
         ))}
@@ -112,7 +118,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   } catch (e) {
     console.error("listListings failed", e);
     return (
-      <p className="mt-8 rounded-xl bg-red-100 p-6 text-center text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
+      <p className="mt-8 rounded-2xl bg-red-100 p-6 text-center text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
         {t.home.loadFailed}
       </p>
     );
@@ -121,7 +127,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <>
       {/* 上にくっついてくる検索バー。スクロールしてもすぐ探せる */}
-      <div className="sticky top-14 z-10 -mx-4 border-b border-zinc-200/70 bg-background/95 px-4 pb-2 pt-3 backdrop-blur dark:border-zinc-800/70">
+      <div className="sticky top-14 z-10 -mx-4 border-b border-zinc-200/70 bg-background/95 px-4 pb-1.5 pt-3 backdrop-blur dark:border-zinc-800/70">
         <form action="/" role="search" className="relative">
           {cur.f && <input type="hidden" name="f" value={cur.f} />}
           {cur.sort !== "new" && <input type="hidden" name="sort" value={cur.sort} />}
@@ -147,11 +153,11 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             enterKeyHint="search"
             placeholder={t.home.searchPlaceholder}
             aria-label={t.home.searchLabel}
-            className="h-11 w-full rounded-full bg-zinc-100 pl-11 pr-4 text-base outline-none focus:ring-2 focus:ring-brand-500 dark:bg-zinc-900"
+            className="h-11 w-full rounded-full bg-zinc-100 pl-11 pr-4 text-base outline-none transition focus:bg-surface focus:ring-2 focus:ring-zinc-900 dark:bg-zinc-900 dark:focus:ring-zinc-200"
           />
         </form>
 
-        <div className="no-scrollbar -mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4">
+        <div className="no-scrollbar -mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4 py-1">
           <Chip href={hrefFor(cur, { f: "" })} active={!cur.f}>
             {t.home.all}
           </Chip>
@@ -163,14 +169,14 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         </div>
       </div>
 
-      <div className="mb-3 mt-4 flex items-center justify-between gap-2">
+      <div className="mb-2 mt-2 flex items-center justify-between gap-2">
         {/* 見出し「新着の教科書」は画面には出さない（読み上げ用にだけ残す）。検索・絞り込みのときは件数を出す */}
         {filtered ? (
           <h2 className="shrink-0 text-[17px] font-bold md:text-2xl">{t.home.results(items.length)}</h2>
         ) : (
           <h2 className="sr-only">{t.home.newest}</h2>
         )}
-        <div className="no-scrollbar ml-auto flex items-center gap-1 overflow-x-auto">
+        <div className="no-scrollbar ml-auto flex items-center gap-0.5 overflow-x-auto py-1.5">
           <Toggle href={hrefFor(cur, { open: !cur.open })} on={cur.open}>
             {t.home.openOnly}
           </Toggle>
@@ -180,7 +186,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           <Link
             href={hrefFor(cur, { sort: cur.sort === "new" ? "cheap" : "new" })}
             scroll={false}
-            className="flex shrink-0 items-center gap-0.5 rounded-md px-2 py-1 text-xs font-bold text-zinc-600 dark:text-zinc-300"
+            className="tap flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-zinc-700 dark:text-zinc-300"
             aria-label={t.home.sortLabel}
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
@@ -195,33 +201,22 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       {!filtered && <WantedStrip userId={userId} />}
 
       {items.length === 0 ? (
-        <div className="rounded-xl bg-surface p-6 text-center text-sm text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
-          {filtered ? (
-            <>
-              <p>{t.home.noMatch}</p>
-              {/* 見つからなかったら「探しています」に書けるようにする */}
-              <Link
-                href={cur.q ? `/wanted?title=${encodeURIComponent(cur.q)}` : "/wanted"}
-                className="mx-auto mt-4 flex h-11 max-w-xs items-center justify-center rounded-full bg-brand-700 px-5 text-sm font-semibold text-white dark:bg-brand-500 dark:text-zinc-950"
-              >
-                <span className="truncate">{cur.q ? t.wanted.writeQuery(cur.q) : t.wanted.writeLink}</span>
-              </Link>
-              <Link href="/" className="mt-3 inline-block font-bold text-brand-700 underline dark:text-brand-400">
-                {t.home.reset}
-              </Link>
-            </>
-          ) : (
-            <>
-              <p>{t.home.empty}</p>
-              <Link href="/sell" className="mt-3 inline-block font-bold text-brand-700 underline dark:text-brand-400">
-                {t.home.sellFirst}
-              </Link>
-              <Link href="/wanted" className="mt-2 block font-bold text-brand-700 underline dark:text-brand-400">
-                {t.wanted.writeLink}
-              </Link>
-            </>
-          )}
-        </div>
+        filtered ? (
+          <EmptyState icon="search">
+            <p>{t.home.noMatch}</p>
+            {/* 見つからなかったら「探しています」に書けるようにする */}
+            <EmptyAction href={cur.q ? `/wanted?title=${encodeURIComponent(cur.q)}` : "/wanted"}>
+              {cur.q ? t.wanted.writeQuery(cur.q) : t.wanted.writeLink}
+            </EmptyAction>
+            <EmptyLink href="/">{t.home.reset}</EmptyLink>
+          </EmptyState>
+        ) : (
+          <EmptyState icon="book">
+            <p>{t.home.empty}</p>
+            <EmptyAction href="/sell">{t.home.sellFirst}</EmptyAction>
+            <EmptyLink href="/wanted">{t.wanted.writeLink}</EmptyLink>
+          </EmptyState>
+        )
       ) : (
         <div className={LISTING_GRID}>
           {items.map((l) => (
@@ -241,7 +236,20 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="pb-6">
-      <Suspense fallback={<><div className="mt-3 h-11 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" /><GridSkeleton /></>}>
+      <Suspense
+        fallback={
+          <>
+            {/* 検索バーとチップの形だけ先に出す */}
+            <div className="mt-3 h-11 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
+            <div className="mt-2.5 flex gap-2 overflow-hidden">
+              {[56, 76, 72, 84, 80].map((w) => (
+                <div key={w} className="h-9 shrink-0 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" style={{ width: w }} />
+              ))}
+            </div>
+            <GridSkeleton />
+          </>
+        }
+      >
         <Results searchParams={searchParams} />
       </Suspense>
     </main>

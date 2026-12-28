@@ -70,10 +70,10 @@ export default function LikeButton({
       type="button"
       onClick={toggle}
       aria-pressed={liked}
-      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-xs transition active:scale-95 ${
+      className={`flex h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-3 text-xs transition active:scale-95 ${
         liked
           ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
-          : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+          : "border-zinc-300 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
       }`}
     >
       {heart}

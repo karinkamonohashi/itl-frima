@@ -40,9 +40,9 @@ function canCancel(t: Trade, iAmBuyer: boolean) {
 export function TradeBar({ trade: t, iAmBuyer, other, d, lang }: { trade: Trade; iAmBuyer: boolean; other: string; d: Dict; lang: Lang }) {
   if (!t.listing) return null;
   return (
-    <div className="flex shrink-0 items-center gap-1 rounded-lg bg-zinc-100 p-2 dark:bg-zinc-900">
-      <Link href={`/listings/${t.listing.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="w-8 shrink-0">
+    <div className="flex shrink-0 items-center gap-1 rounded-2xl bg-surface p-2 ring-1 ring-zinc-200 dark:ring-zinc-800">
+      <Link href={`/listings/${t.listing.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl">
+        <div className="w-9 shrink-0">
           <BookCover title="" color={coverColor(t.listing.id)} photo={t.listing.photos?.[0]} />
         </div>
         <div className="min-w-0">
@@ -67,15 +67,15 @@ export function TradeInfo({ trade: t, iAmBuyer, userId, d }: { trade: Trade; iAm
       <div
         className={
           active
-            ? "rounded-xl border border-brand-200 bg-brand-50 p-3 dark:border-brand-900 dark:bg-brand-950/40"
-            : "rounded-xl bg-zinc-100 px-3 py-2 dark:bg-zinc-900"
+            ? "rounded-2xl border border-brand-200 bg-brand-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-900"
+            : "rounded-2xl bg-zinc-100 px-3.5 py-2.5 dark:bg-zinc-900"
         }
       >
         <p className={active ? "text-sm font-bold text-brand-900 dark:text-brand-200" : "text-sm text-zinc-600 dark:text-zinc-400"}>
           {nowText(d, t, iAmBuyer)}
         </p>
         {needsMyAction(t, userId) && (
-          <div className="mt-2">
+          <div className="mt-3">
             <TradeActions trade={t} iAmBuyer={iAmBuyer} />
           </div>
         )}

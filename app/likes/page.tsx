@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { GridSkeleton } from "@/components/Skeleton";
 import { Suspense } from "react";
 import ListingCard, { LISTING_GRID } from "@/components/ListingCard";
 import LoginPrompt from "@/components/LoginPrompt";
+import EmptyState, { EmptyAction } from "@/components/EmptyState";
 import { getCurrentUserId } from "@/lib/listings";
 import { getLikeCounts, listMyLikes } from "@/lib/likes";
 import { getT } from "@/lib/i18n-server";
@@ -20,7 +20,7 @@ async function Likes() {
   } catch (e) {
     console.error("listMyLikes failed", e);
     return (
-      <p className="mt-6 rounded-xl bg-red-100 p-6 text-center text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
+      <p className="mt-6 rounded-2xl bg-red-100 p-6 text-center text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
         {t.likes.loadFailed}
       </p>
     );
@@ -28,15 +28,10 @@ async function Likes() {
 
   if (items.length === 0) {
     return (
-      <div className="mt-6 rounded-xl bg-surface p-8 text-center text-sm text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
-        <p className="text-3xl text-rose-400" aria-hidden>
-          ♡
-        </p>
-        <p className="mt-2">{t.likes.empty}</p>
-        <Link href="/" className="mt-4 inline-block font-bold text-brand-700 underline dark:text-brand-400">
-          {t.likes.browse}
-        </Link>
-      </div>
+      <EmptyState icon="heart" className="mt-4">
+        <p>{t.likes.empty}</p>
+        <EmptyAction href="/">{t.likes.browse}</EmptyAction>
+      </EmptyState>
     );
   }
 

@@ -12,7 +12,7 @@ export default async function GuidePage() {
       <h1 className="mt-2 text-[17px] font-bold md:text-2xl">{t.guide.title}</h1>
       <ol className="mt-4 space-y-3">
         {t.guide.steps.map((s, i) => (
-          <li key={i} className="flex gap-3 rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
+          <li key={i} className="flex gap-3 rounded-2xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white dark:bg-brand-400 dark:text-brand-950">
               {i + 1}
             </span>
@@ -24,7 +24,7 @@ export default async function GuidePage() {
         ))}
       </ol>
 
-      <h2 className="mt-8 text-lg font-semibold md:text-xl">{t.guide.faqTitle}</h2>
+      <h2 className="mt-8 text-[17px] font-bold md:text-xl">{t.guide.faqTitle}</h2>
       <dl className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-800">
         {t.guide.faq.map(([q, a]) => (
           <div key={q} className="py-3">
@@ -34,7 +34,7 @@ export default async function GuidePage() {
         ))}
       </dl>
 
-      <Link href="/terms" className="mt-6 inline-block text-sm text-brand-700 underline dark:text-brand-400">
+      <Link href="/terms" className="mt-4 inline-flex h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-2 dark:text-brand-300">
         {t.guide.readTerms}
       </Link>
     </main>

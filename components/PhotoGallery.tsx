@@ -26,7 +26,7 @@ export default function PhotoGallery({ photos, title }: { photos: string[]; titl
           const el = e.currentTarget;
           setActive(Math.round(el.scrollLeft / el.clientWidth));
         }}
-        className="flex snap-x snap-mandatory overflow-x-auto rounded-md [scrollbar-width:none]"
+        className="flex snap-x snap-mandatory overflow-x-auto rounded-xl shadow-lg shadow-black/10 [scrollbar-width:none]"
       >
         {photos.map((p, i) => (
           <button
@@ -34,7 +34,7 @@ export default function PhotoGallery({ photos, title }: { photos: string[]; titl
             key={p}
             onClick={() => setBig(i)}
             aria-label={t.gallery.viewLarge(i + 1)}
-            className="relative aspect-[3/4] w-full shrink-0 snap-center bg-zinc-100 dark:bg-zinc-900"
+            className="relative aspect-[3/4] w-full shrink-0 snap-center bg-white dark:bg-zinc-800"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- 画像変換の無料枠を使わないよう、そのまま表示 */}
             <img
@@ -43,19 +43,19 @@ export default function PhotoGallery({ photos, title }: { photos: string[]; titl
               loading={i === 0 ? "eager" : "lazy"}
               className="h-full w-full object-contain"
             />
-            <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">{t.common.zoom}</span>
+            <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white backdrop-blur-sm">{t.common.zoom}</span>
           </button>
         ))}
       </div>
       {photos.length > 1 && (
-        <div className="mt-2 flex justify-center gap-2">
+        <div className="mt-3 flex justify-center gap-2">
           {photos.map((p, i) => (
             <button
               key={p}
               type="button"
               onClick={() => go(i)}
               aria-label={t.gallery.view(i + 1)}
-              className={`h-14 w-11 overflow-hidden rounded ring-2 ${i === active ? "ring-brand-700 dark:ring-brand-400" : "ring-transparent opacity-60"}`}
+              className={`h-14 w-11 overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-zinc-100 transition dark:ring-offset-zinc-900 ${i === active ? "ring-brand-700 dark:ring-brand-400" : "ring-transparent opacity-60"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- 小さい見本 */}
               <img src={photoUrl(p)} alt="" loading="lazy" className="h-full w-full object-cover" />

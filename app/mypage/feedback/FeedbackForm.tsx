@@ -4,8 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { sendFeedback, type FeedbackState } from "./actions";
 import { useT } from "@/components/LangProvider";
 
-const field = "mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900";
-const label = "block text-sm font-semibold";
+const field = "field mt-2 w-full rounded-xl px-3.5 text-base font-normal";
+const label = "block text-sm font-bold";
 const MAX = 1000;
 
 export default function FeedbackForm() {
@@ -61,14 +61,14 @@ export default function FeedbackForm() {
       </label>
 
       {state.error && (
-        <p role="alert" className="rounded-lg bg-red-100 px-4 py-2.5 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
+        <p role="alert" className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
           {state.error}
         </p>
       )}
 
       <button
         disabled={pending || !text.trim()}
-        className="h-12 w-full rounded-lg bg-brand-700 text-base font-bold text-white disabled:opacity-60 dark:bg-brand-500 dark:text-zinc-950"
+        className="h-12 w-full rounded-xl bg-brand-700 text-[15px] font-bold text-white transition hover:bg-brand-800 active:scale-[0.99] disabled:opacity-60 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300"
       >
         {pending ? f.sending : f.submit}
       </button>

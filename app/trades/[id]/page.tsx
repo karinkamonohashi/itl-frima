@@ -46,7 +46,7 @@ export default async function TradePage({ params }: PageProps<"/trades/[id]">) {
     // 画面の高さぴったりの箱にして、ページ全体ではなくチャットの欄だけがスクロールするようにする
     // （高さ＝画面 − 上の帯 3.5rem − 下のメニューの分。パソコンは下のメニューがない）
     <main className="mx-auto flex h-[calc(100dvh_-_3.5rem_-_max(5rem,_4rem_+_env(safe-area-inset-bottom)))] w-full flex-col md:h-[calc(100dvh_-_3.5rem)] md:max-w-2xl">
-      <Link href="/trades" className="inline-block shrink-0 py-2 text-sm text-zinc-500">
+      <Link href="/trades" className="inline-flex h-11 shrink-0 items-center self-start text-sm text-zinc-600 dark:text-zinc-400">
         {d.trade.back}
       </Link>
       <Suspense fallback={<ListSkeleton rows={3} />}>

@@ -66,8 +66,8 @@ export default function Comments({
   }
 
   return (
-    <section className="mt-8" id="comments">
-      <h2 className="text-lg font-semibold md:text-xl">{c.title(comments.length)}</h2>
+    <section className="mt-7 scroll-mt-20 border-t border-zinc-200 pt-6 dark:border-zinc-800" id="comments">
+      <h2 className="text-[17px] font-bold md:text-xl">{c.title(comments.length)}</h2>
 
       {comments.length === 0 ? (
         <p className="mt-3 text-sm text-zinc-500">{c.empty}</p>
@@ -81,7 +81,7 @@ export default function Comments({
               <li key={m.id} className="flex gap-3">
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                    isSeller ? "bg-brand-700 text-white" : "bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-100"
+                    isSeller ? "bg-brand-700 text-white dark:bg-zinc-600" : "bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-100"
                   }`}
                   aria-hidden
                 >
@@ -97,7 +97,7 @@ export default function Comments({
                     )}
                     <span suppressHydrationWarning>{timeAgo(m.created_at, lang)}</span>
                     {canDelete && (
-                      <button type="button" onClick={() => void remove(m.id)} className="ml-auto underline">
+                      <button type="button" onClick={() => void remove(m.id)} className="tap ml-auto underline">
                         {c.delete}
                       </button>
                     )}
@@ -125,7 +125,7 @@ export default function Comments({
             rows={3}
             placeholder={c.placeholder}
             aria-label={c.placeholder}
-            className="block w-full resize-y rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base dark:border-zinc-700 dark:bg-zinc-900"
+            className="field block w-full resize-y rounded-xl px-3 py-2.5 text-base"
           />
           <p className="mt-1.5 text-xs text-zinc-500">{c.note}</p>
           <div className="mt-2 flex items-center justify-end gap-3">
@@ -134,7 +134,7 @@ export default function Comments({
             </span>
             <button
               disabled={sending || !text.trim()}
-              className="h-10 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
+              className="h-11 rounded-full bg-brand-700 px-5 text-sm font-bold text-white transition active:scale-[0.98] disabled:opacity-40 dark:bg-brand-400 dark:text-brand-950"
             >
               {sending ? c.sending : c.submit}
             </button>

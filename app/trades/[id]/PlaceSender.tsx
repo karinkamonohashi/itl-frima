@@ -48,12 +48,14 @@ export default function PlaceSender({
         role="dialog"
         aria-label={t.place.title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-background p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:max-w-md md:rounded-2xl"
+        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-background p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-3xl"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-bold">{t.place.title}</h2>
-          <button onClick={onClose} aria-label={t.common.close} className="px-2 text-xl text-zinc-500">
-            ×
+          <button onClick={onClose} aria-label={t.common.close} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
           </button>
         </div>
         <p className="mt-1 text-xs text-zinc-500">{t.place.lead}</p>
@@ -67,19 +69,19 @@ export default function PlaceSender({
           onChange={(e) => setNote(e.target.value)}
           maxLength={60}
           placeholder={t.place.notePh}
-          className="mt-3 h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-900"
+          className="field mt-3 h-12 w-full rounded-xl px-3.5 text-base"
         />
         <p className="mt-2 text-xs text-zinc-500">{t.place.otherFloors}</p>
         {error && <p className="mt-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
         <div className="mt-3 flex gap-2">
-          <button onClick={onClose} className="h-11 flex-1 rounded-lg border border-zinc-300 text-sm dark:border-zinc-700">
+          <button onClick={onClose} className="h-12 flex-1 rounded-xl border border-zinc-300 text-sm font-bold dark:border-zinc-700">
             {t.common.cancel}
           </button>
           <button
             onClick={send}
             disabled={!pin || sending}
-            className="h-11 flex-1 rounded-lg bg-brand-700 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
+            className="h-12 flex-1 rounded-xl bg-brand-700 text-sm font-bold text-white transition active:scale-[0.99] disabled:opacity-40 dark:bg-brand-400 dark:text-brand-950"
           >
             {sending ? t.common.sending : pin ? t.place.sendThis : t.place.tapMap}
           </button>

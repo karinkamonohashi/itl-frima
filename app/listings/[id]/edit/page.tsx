@@ -62,7 +62,7 @@ export default async function EditListingPage({ params }: PageProps<"/listings/[
 async function BackLink({ params }: Pick<PageProps<"/listings/[id]/edit">, "params">) {
   const [{ id }, t] = await Promise.all([params, getT()]);
   return (
-    <Link href={`/listings/${id}`} className="mt-3 inline-block text-sm text-zinc-500">
+    <Link href={`/listings/${id}`} className="inline-flex h-11 items-center text-sm text-zinc-600 dark:text-zinc-400">
       {t.sell.backToItem}
     </Link>
   );

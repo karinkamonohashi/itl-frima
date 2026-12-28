@@ -23,13 +23,13 @@ export default function DeleteForm() {
         {d.agree}
       </label>
       {state.error && (
-        <p role="alert" className="rounded-lg bg-red-100 px-4 py-2.5 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
+        <p role="alert" className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">
           {state.error}
         </p>
       )}
       <button
         disabled={!agree || pending}
-        className="h-12 w-full rounded-lg bg-red-700 text-base font-bold text-white disabled:opacity-40"
+        className="h-12 w-full rounded-xl bg-red-700 text-[15px] font-bold text-white transition active:scale-[0.99] disabled:opacity-40"
       >
         {pending ? d.pending : d.submit}
       </button>

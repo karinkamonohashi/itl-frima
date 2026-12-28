@@ -11,7 +11,7 @@ export default async function GoodbyePage() {
       </p>
       <h1 className="mt-4 text-xl font-bold">{t.deleteAccount.doneTitle}</h1>
       <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">{t.deleteAccount.doneBody}</p>
-      <Link href="/" className="mt-6 inline-block font-bold text-brand-700 underline dark:text-brand-400">
+      <Link href="/" className="mx-auto mt-6 flex h-12 w-full max-w-xs items-center justify-center rounded-xl bg-brand-700 text-[15px] font-bold text-white dark:bg-brand-400 dark:text-brand-950">
         {t.deleteAccount.toHome}
       </Link>
     </main>
