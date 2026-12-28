@@ -87,6 +87,9 @@ function Logo({ name, tagline }: { name: string; tagline?: string }) {
   );
 }
 
+// お試し用のサイト（Vercel で NEXT_PUBLIC_DEMO=1 にしたもの）のときだけ、デモ版だと分かる帯を出す
+const isDemo = process.env.NEXT_PUBLIC_DEMO === "1";
+
 const headerCls = "sticky top-0 z-20 h-14 border-b border-zinc-200 bg-surface/95 backdrop-blur dark:border-zinc-800";
 
 // 言語（cookie）を読むまでの間に出す、文字のない枠だけの画面
@@ -117,11 +120,14 @@ async function Shell({ children }: { children: React.ReactNode }) {
               <Bell />
             </Suspense>
             <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-100 px-2 py-0.5 text-xs text-accent-900 dark:bg-accent-900/50 dark:text-accent-100">
-              {t.meta.beta}
+              {isDemo ? t.meta.demo : t.meta.beta}
             </span>
           </div>
         </div>
       </header>
+      {isDemo && (
+        <p className="bg-zinc-900 px-4 py-1.5 text-center text-xs text-white dark:bg-zinc-100 dark:text-zinc-900">{t.meta.demoNote}</p>
+      )}
       <div className="mx-auto w-full max-w-[1368px] flex-1 px-4 md:px-9">{children}</div>
       <Suspense fallback={<BottomNavView pathname="" />}>
         <NavWithBadge />

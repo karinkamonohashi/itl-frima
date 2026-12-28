@@ -6,7 +6,7 @@
 |---|---|---|
 | Supabase | `wauwaukyoukasho`（`jfhrqwhnmrextgzmdaqq`） | `itl-frima-dev`（`rnqtyskgczdqnnpuchqr`） |
 | GitHub のブランチ | `main` | `dev` |
-| サイト | https://wauwaukyoukasho.vercel.app | Vercel が作る `dev` ブランチ用の URL |
+| サイト | https://wauwaukyoukasho.vercel.app | https://itl-frima-demo.vercel.app（デモ版） |
 | メール通知 | 送る | **送らない**（郵便屋さんと5分ごとのタイマーは入れていない） |
 
 - テスト用のデータベースには、本番と同じ設定（0001〜0023）を入れてあります。ただしメール送信に使う部分（`claim_notifications` / `release_notifications` / 合言葉 / pg_cron のタイマー）は入れていません。
@@ -28,26 +28,34 @@
 2. オンにして、Client ID と Client Secret を入れる（本番と同じ OAuth クライアントのもの）
    - Client Secret が見られない場合は、Google Cloud の同じクライアントで「シークレットを追加」して新しいものを使う（本番のシークレットは消さない）
 
-### 3. Supabase（テスト用）：サイトの URL を登録する
+### 3. Vercel：デモ版のサイトを、もう1つ作る
 
-1. 「Authentication」→「URL Configuration」
-2. Site URL：テスト用サイトの URL（下の 4 で確認したもの）
-3. Redirect URLs：テスト用サイトの URL の後ろに `/**` をつけたものを追加
+本番のサイトとは別に、テスト用のデータベースにつながる**デモ版のサイト**を作ります。友だちに触ってもらうときは、こちらの URL を送ります。
 
-### 4. Vercel：`dev` ブランチのときだけテスト用につなぐ
+> `dev` ブランチの「プレビュー」の URL は、Vercel にログインしていない人は開けないことがあるので、別のサイトにします。
 
-1. Vercel → プロジェクト →「Settings」→「Environment Variables」
-2. 次の2つを追加する。**Environment は「Preview」だけ**にチェックし、ブランチに `dev` を指定する
+1. Vercel のトップ →「Add New…」→「Project」→ このリポジトリ（`wauwaukyoukasho`）の「Import」
+2. Project Name：`itl-frima-demo`
+3. 「Environment Variables」に次の3つを入れる
 
 | Key | Value |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://rnqtyskgczdqnnpuchqr.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_jzKO5hZyVZ8j-ZeIYgrySQ_4fWu-Aqr` |
+| `NEXT_PUBLIC_DEMO` | `1` |
 
-3. 「Deployments」で `dev` ブランチの一番新しいものを開き、「Redeploy」を押す（設定は作り直したときに反映される）
-4. そのページに出る URL が、テスト用サイトの URL
+4. 「Deploy」を押す
+5. できたら「Settings」→「Git」→「Production Branch」を `dev` にして保存 →「Deployments」で一番上の「…」→「Redeploy」
+6. サイトの URL は `https://itl-frima-demo.vercel.app`（名前が使われていたら、Vercel が出す URL）
 
-> この2つは、もともと公開しても大丈夫な値です（ブラウザに送られるもの）。
+> この3つは、もともと公開しても大丈夫な値です（ブラウザに送られるもの）。
+> `NEXT_PUBLIC_DEMO=1` にすると、画面の上に「お試し用のサイトです」という帯が出ます。
+
+### 4. Supabase（テスト用）：サイトの URL を登録する
+
+1. `itl-frima-dev` →「Authentication」→「URL Configuration」
+2. Site URL：`https://itl-frima-demo.vercel.app`
+3. Redirect URLs：`https://itl-frima-demo.vercel.app/**` を追加
 
 ### 5. テスト用アカウントを許可する（必要なら）
 
