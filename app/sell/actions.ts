@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { CATEGORIES, CONDITIONS } from "@/lib/listings";
+import { CATEGORIES, CONDITIONS, ITEM_CONDITIONS } from "@/lib/listings";
 import { MAX_PHOTOS, PHOTO_BUCKET, isOwnPhotoPath } from "@/lib/photos";
 import { getLang, getT } from "@/lib/i18n-server";
 import { knownDbError, type Dict } from "@/lib/i18n";
@@ -19,19 +19,21 @@ function text(form: FormData, key: string, max: number) {
 // 画面側のチェックは飛ばされることがあるので、ここでも必ずチェックする（DB 側にも制約がある）。
 function readForm(form: FormData, uid: string, t: Dict) {
   const e = t.sell;
-  const course = text(form, "course", 60);
-  if (!course) return { error: e.errCourse } as const;
+  // 教科書か、ほかの物か。物のときは、授業名・先生名・シラバスの欄を空にする（授業名が空＝教科書ではない物）
+  const isItem = form.get("kind") === "item";
+  const course = isItem ? null : text(form, "course", 60);
+  if (!isItem && !course) return { error: e.errCourse } as const;
   const title = text(form, "title", 100);
-  if (!title) return { error: e.errTitle } as const;
+  if (!title) return { error: isItem ? e.errItemName : e.errTitle } as const;
 
   // 指定教科書／参考図書（任意。空なら null）
-  const bookRole = text(form, "book_role", 20);
+  const bookRole = isItem ? null : text(form, "book_role", 20);
   if (bookRole && !["required", "reference"].includes(bookRole)) return { error: e.errBookRole } as const;
 
   const condition = String(form.get("condition") ?? "");
-  if (!(CONDITIONS as readonly string[]).includes(condition)) return { error: e.errCondition } as const;
+  if (!((isItem ? ITEM_CONDITIONS : CONDITIONS) as readonly string[]).includes(condition)) return { error: e.errCondition } as const;
 
-  const category = text(form, "category", 20);
+  const category = isItem ? "その他" : text(form, "category", 20);
   if (category && !(CATEGORIES as readonly string[]).includes(category)) return { error: e.errCategory } as const;
 
   // 値段の決め方：fixed（値段を決める）／free（無料）
@@ -61,7 +63,7 @@ function readForm(form: FormData, uid: string, t: Dict) {
       title,
       course,
       book_role: bookRole,
-      professor: text(form, "professor", 40),
+      professor: isItem ? null : text(form, "professor", 40),
       category,
       condition,
       price,

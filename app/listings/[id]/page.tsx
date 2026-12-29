@@ -44,7 +44,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           : { text: t.labels.status.hidden, cls: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
   const rows: [string, string | null][] = [
     [t.detail.rows.course, l.course],
-    [t.detail.rows.title, l.title],
+    [l.course ? t.detail.rows.title : t.detail.rows.itemName, l.title],
     [t.detail.rows.professor, l.professor],
     [t.detail.rows.bookRole, l.book_role ? t.labels.bookRole[l.book_role] : null],
     [t.detail.rows.category, label(t.labels.categories, l.category) || null],
@@ -60,7 +60,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           {l.photos?.length ? (
             <PhotoGallery photos={l.photos} title={l.title} />
           ) : (
-            <BookCover title={l.title} color={coverColor(l.id)} size="lg" />
+            <BookCover title={l.title} color={coverColor(l.id)} size="lg" shape={l.course ? "book" : "square"} isBook={!!l.course} />
           )}
         </div>
 

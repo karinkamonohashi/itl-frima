@@ -10,6 +10,8 @@ import { isDemo } from "@/lib/demo";
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
 const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養", "その他"];
 const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"];
+const ITEM_CONDITIONS = ["新品同様", "使用感あり", "傷や汚れあり"];
+const KINDS = ["book", "item"] as const;
 const PRICE_MODES = ["fixed", "free"] as const;
 const BOOK_ROLES = ["", "required", "reference"] as const;
 const PAY_METHODS = ["paypay", "any", "cash"] as const;
@@ -69,6 +71,10 @@ export default function ListingForm({
   const [state, formAction, pending] = useActionState<SellState, FormData>(action, {});
   const [mode, setMode] = useState<"fixed" | "free">(initial && initial.price === 0 ? "free" : "fixed");
   const [uploading, setUploading] = useState(false);
+  // 教科書か、ほかの物か。授業名のない出品は「ほかの物」
+  const [kind, setKind] = useState<"book" | "item">(initial && !initial.course ? "item" : "book");
+  const conditions = kind === "book" ? CONDITIONS : ITEM_CONDITIONS;
+  const firstCondition = initial && conditions.includes(initial.condition) ? initial.condition : conditions[1];
 
   return (
     <form action={formAction} className="mt-2">
@@ -76,52 +82,83 @@ export default function ListingForm({
         {isDemo ? <DemoPhotoPicker initial={initial?.photos} /> : <PhotoPicker onBusyChange={setUploading} initial={initial?.photos} />}
       </Section>
 
-      {/* みんな授業名で探すので、授業名がいちばん上 */}
-      <Section title={t.sell.secBook}>
-        <label className={label}>
-          <span>{t.sell.course}<Req /></span>
-          <input name="course" required maxLength={60} defaultValue={initial?.course ?? prefill?.course ?? ""} className={input} placeholder={t.sell.coursePh} />
-        </label>
-        <label className={label}>
-          <span>{t.sell.bookTitle}<Req /></span>
-          <input name="title" required maxLength={100} defaultValue={initial?.title ?? prefill?.title ?? ""} className={input} placeholder={t.sell.bookTitlePh} />
-          <span className={hint}>{t.sell.bookTitleHint}</span>
-        </label>
-        <label className={label}>
-          {t.sell.professor}
-          <input name="professor" maxLength={40} defaultValue={initial?.professor ?? ""} className={input} placeholder={t.sell.professorPh} />
-        </label>
-        <fieldset>
-          <legend className={label}>{t.sell.bookRole}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {BOOK_ROLES.map((r) => (
-              <label key={r} className={pill}>
-                <input type="radio" name="book_role" value={r} defaultChecked={r === (initial?.book_role ?? "")} className="accent-brand-700" />
-                {r ? t.labels.bookRole[r] : t.sell.bookRoleUnknown}
-              </label>
-            ))}
-          </div>
+      {/* 教科書か、ほかの物か。使わないほうの欄は隠すだけなので、切り替えても書いた文字は残る（disabled なので送られない） */}
+      <section className="pt-8">
+        <input type="hidden" name="kind" value={kind} />
+        <div role="group" aria-label={t.sell.kind} className="flex border-b border-zinc-200 dark:border-zinc-800">
+          {KINDS.map((k) => (
+            <button
+              type="button"
+              key={k}
+              onClick={() => setKind(k)}
+              aria-pressed={kind === k}
+              className={`-mb-px min-h-11 border-b-2 px-4 text-sm font-semibold ${
+                kind === k
+                  ? "border-brand-700 text-foreground dark:border-brand-400"
+                  : "border-transparent text-zinc-500 hover:text-foreground dark:text-zinc-400"
+              }`}
+            >
+              {k === "book" ? t.sell.secBook : t.sell.secItem}
+            </button>
+          ))}
+        </div>
+
+        <fieldset hidden={kind !== "item"} disabled={kind !== "item"} className="mt-5">
+          <label className={label}>
+            <span>{t.sell.itemName}<Req /></span>
+            <input name="title" required maxLength={100} defaultValue={initial?.title ?? ""} className={input} placeholder={t.sell.itemNamePh} />
+          </label>
         </fieldset>
-      </Section>
+
+        {/* みんな授業名で探すので、授業名がいちばん上 */}
+        <fieldset hidden={kind !== "book"} disabled={kind !== "book"} className="mt-5 space-y-6">
+          <label className={label}>
+            <span>{t.sell.course}<Req /></span>
+            <input name="course" required maxLength={60} defaultValue={initial?.course ?? prefill?.course ?? ""} className={input} placeholder={t.sell.coursePh} />
+          </label>
+          <label className={label}>
+            <span>{t.sell.bookTitle}<Req /></span>
+            <input name="title" required maxLength={100} defaultValue={initial?.title ?? prefill?.title ?? ""} className={input} placeholder={t.sell.bookTitlePh} />
+            <span className={hint}>{t.sell.bookTitleHint}</span>
+          </label>
+          <label className={label}>
+            {t.sell.professor}
+            <input name="professor" maxLength={40} defaultValue={initial?.professor ?? ""} className={input} placeholder={t.sell.professorPh} />
+          </label>
+          <fieldset>
+            <legend className={label}>{t.sell.bookRole}</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {BOOK_ROLES.map((r) => (
+                <label key={r} className={pill}>
+                  <input type="radio" name="book_role" value={r} defaultChecked={r === (initial?.book_role ?? "")} className="accent-brand-700" />
+                  {r ? t.labels.bookRole[r] : t.sell.bookRoleUnknown}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </fieldset>
+      </section>
 
       <Section title={t.sell.secDetail}>
-        <label className={label}>
-          {t.sell.category}
-          <select name="category" className={input} defaultValue={initial?.category ?? ""}>
-            <option value="">{t.sell.categoryNone}</option>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{t.labels.categories[c] ?? c}</option>
-            ))}
-          </select>
-        </label>
+        {kind === "book" && (
+          <label className={label}>
+            {t.sell.category}
+            <select name="category" className={input} defaultValue={initial?.category ?? ""}>
+              <option value="">{t.sell.categoryNone}</option>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>{t.labels.categories[c] ?? c}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <fieldset>
           <legend className={label}>
             {t.sell.condition}<Req />
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {CONDITIONS.map((c, i) => (
-              <label key={c} className={pill}>
-                <input type="radio" name="condition" value={c} defaultChecked={initial ? c === initial.condition : i === 1} className="accent-brand-700" />
+            {conditions.map((c) => (
+              <label key={`${kind}-${c}`} className={pill}>
+                <input type="radio" name="condition" value={c} defaultChecked={c === firstCondition} className="accent-brand-700" />
                 {t.labels.conditions[c] ?? c}
               </label>
             ))}
@@ -129,8 +166,8 @@ export default function ListingForm({
         </fieldset>
         <label className={label}>
           {t.sell.description}
-          <textarea name="description" rows={5} maxLength={1000} defaultValue={initial?.description ?? ""} className="mt-2 w-full rounded-lg border border-zinc-300 bg-white p-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900" placeholder={t.sell.descriptionPh} />
-          <span className={hint}>{t.sell.banned}</span>
+          <textarea name="description" rows={5} maxLength={1000} defaultValue={initial?.description ?? ""} className="mt-2 w-full rounded-lg border border-zinc-300 bg-white p-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900" placeholder={kind === "book" ? t.sell.descriptionPh : t.sell.itemDescriptionPh} />
+          <span className={hint}>{kind === "book" ? t.sell.banned : t.sell.itemBanned}</span>
         </label>
       </Section>
 

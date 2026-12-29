@@ -7,12 +7,14 @@ export default function BookCover({
   size = "md",
   photo,
   shape = "book",
+  isBook = true,
 }: {
   title: string;
   color: string;
   size?: "md" | "lg";
   photo?: string | null; // Storage のパス
   shape?: "book" | "square"; // square は一覧用（メルカリと同じ正方形）
+  isBook?: boolean; // 教科書ではない物は false。本の背と線を描かず、色と品名だけにする
 }) {
   const box = shape === "square" ? "aspect-square rounded-lg" : "aspect-[3/4] rounded-md shadow-sm";
   if (photo) {
@@ -25,7 +27,7 @@ export default function BookCover({
   }
   return (
     <div className={`relative flex w-full items-center overflow-hidden ${box}`} style={{ background: color }}>
-      <div className="absolute inset-y-0 left-0 w-[8%] bg-black/20" />
+      {isBook && <div className="absolute inset-y-0 left-0 w-[8%] bg-black/20" />}
       <p
         className={`relative line-clamp-3 px-[14%] font-bold leading-snug text-white ${
           size === "lg" ? "text-2xl" : "text-sm"
@@ -33,7 +35,7 @@ export default function BookCover({
       >
         {title}
       </p>
-      <div className="absolute bottom-[10%] left-[14%] right-[14%] h-px bg-white/40" />
+      {isBook && <div className="absolute bottom-[10%] left-[14%] right-[14%] h-px bg-white/40" />}
     </div>
   );
 }
