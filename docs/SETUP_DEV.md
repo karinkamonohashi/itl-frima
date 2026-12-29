@@ -30,7 +30,7 @@
    2. [`supabase/demo/seed.sql`](../supabase/demo/seed.sql)：見本の出品
    3. [`supabase/demo/guest.sql`](../supabase/demo/guest.sql)：ゲストごとに、さわれる状態を作る
 2. **匿名ログインをオンにする**：同じ `itl-frima-dev` の「Authentication」→「Sign In / Providers」→「Allow anonymous sign-ins」をオン →「Save changes」
-3. **`main` を見るようにする**：Vercel の `itl-frima-demo` →「Settings」→「Environments」→「Production」→「Branch Tracking」を `main` に →「Deployments」から Redeploy
+3. **`main` を見るようにする**：Vercel の `itl-frima-demo` →「Settings」→「Environments」→「Production」→「Branch Tracking」を `main` にして「Save」→ 次に `main` が変わると公開される（すぐ出したいときは「Deployments」から Redeploy）
 
 > 本番の Supabase では、匿名ログインをオンにしません。`supabase/demo/` の SQL も実行しません（まちがえて実行しても、最初の確認で止まります）。
 

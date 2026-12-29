@@ -9,17 +9,19 @@ const ICONS = {
   sell: "M12 5v14M5 12h14",
 };
 
+type DemoTrade = { id: string; status: string; seller_id: string };
+
+// ゲストの取引。入った時に必ず2件できるので、1件もない＝ゲストの記録が片づけられたあと
+export async function listDemoTrades(): Promise<DemoTrade[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("transactions").select("id, status, seller_id").order("updated_at", { ascending: false }).limit(100);
+  return (data ?? []) as DemoTrade[];
+}
+
 // デモ版のホームの上に出す「ためしてみる」。取引中のチャット・届いたリクエスト・出品の3つの入り口だけ。
 // 終わった物は「済み」にして、やりとりの一覧へつなぐ
-export default async function DemoPanel({ userId }: { userId: string }) {
-  const [t, supabase] = await Promise.all([getT(), createClient()]);
-  const { data } = await supabase
-    .from("transactions")
-    .select("id, status, seller_id")
-    .in("status", ["requested", "accepted"])
-    .order("updated_at", { ascending: false })
-    .limit(50);
-  const trades = (data ?? []) as { id: string; status: string; seller_id: string }[];
+export default async function DemoPanel({ userId, trades }: { userId: string; trades: DemoTrade[] }) {
+  const t = await getT();
   const chat = trades.find((x) => x.status === "accepted");
   const request = trades.find((x) => x.status === "requested" && x.seller_id === userId);
   // 出品の画面は、授業名と教科書名を入れた状態で開く（全部を打たなくてもためせるように）
