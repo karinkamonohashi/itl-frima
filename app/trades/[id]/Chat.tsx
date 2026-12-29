@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Message } from "@/lib/trades";
 import FloorMap from "@/components/FloorMap";
@@ -43,6 +44,7 @@ export default function Chat({
   const asked = useRef(new Set<string>());
   const renewedAt = useRef(new Map<string, number>()); // 写真ごとに、最後に券を取り直した時刻（ページを開いてからのミリ秒）
   const fileInput = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const lang = useLang();
   const t = dict(lang);
   const locale = lang === "en" ? "en-US" : "ja-JP";
@@ -58,31 +60,50 @@ export default function Chat({
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
   }
 
-  // メッセージを1つ足す（重なりはのぞく）。
-  // 自分が送ったときと、いちばん下を見ているときだけ下へ進む。上を読んでいるときは「新しいメッセージ」ボタンを出す
-  const shownIds = useRef(new Set(initial.map((m) => m.id))); // もう画面にあるメッセージ（同じものを2回足さないため）
-  function addMessage(m: Message) {
-    if (shownIds.current.has(m.id)) return;
-    shownIds.current.add(m.id);
-    setMessages((prev) => [...prev, m]);
-    if (m.sender_id === userId || atBottom.current) {
-      requestAnimationFrame(() => scrollToBottom());
-    } else {
-      setUnread((n) => n + 1);
-    }
-  }
-  const onIncoming = useEffectEvent((m: Message) => {
-    addMessage(m);
-    // 画面で見えたので、この取引のお知らせメールは送らなくてよい。
-    // ただし、タブを開いたまま別のタブやアプリを見ているときは「見た」にしない（メールで知らせる）
-    if (m.sender_id !== userId && document.visibilityState === "visible") markSeen();
-  });
-
   // この取引の「まだメールしていないお知らせ」を取り消す（開いて読んだ人には、メールを送らない）
   function markSeen() {
     // .then() をつけないと送られない（Supabase の rpc は、結果を待つときに初めて送る作り）
     void createClient().rpc("mark_notifications_seen", { p_kind: "trade", p_ref: tradeId }).then(() => {});
   }
+
+  // メッセージを足す（重なりはのぞいて、時刻の順に並べる）。
+  // 自分が送ったときと、いちばん下を見ているときだけ下へ進む。上を読んでいるときは「新しいメッセージ」ボタンを出す
+  const shownIds = useRef(new Set(initial.map((m) => m.id))); // もう画面にあるメッセージ（同じものを2回足さないため）
+  function addMessages(list: Message[]) {
+    const added = list.filter((m) => !shownIds.current.has(m.id));
+    if (!added.length) return;
+    added.forEach((m) => shownIds.current.add(m.id));
+    setMessages((prev) => [...prev, ...added].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)));
+    if (atBottom.current || added.some((m) => m.sender_id === userId)) {
+      requestAnimationFrame(() => scrollToBottom());
+    } else {
+      setUnread((n) => n + added.length);
+    }
+    // アプリからのお知らせ（承認・受け渡し・中止など）が来たら、取引の状態が変わっている。
+    // 上の説明・ボタン・入力欄はサーバーが作るので、取り直す
+    if (added.some((m) => m.kind === "system")) router.refresh();
+  }
+  const onIncoming = useEffectEvent((m: Message) => {
+    addMessages([m]);
+    // 画面で見えたので、この取引のお知らせメールは送らなくてよい。
+    // ただし、タブを開いたまま別のタブやアプリを見ているときは「見た」にしない（メールで知らせる）
+    if (m.sender_id !== userId && document.visibilityState === "visible") markSeen();
+  });
+
+  // 抜けているメッセージを取りに行く。
+  // 一度開いた画面は裏に残るので、開き直しても initial は最初の1回しか使われない。
+  // Realtime も、画面を離れているあいだや、通信が切れているあいだの分は届けてくれない。
+  // 「見た」にするのは、取り直せたあとだけ（見えていないメッセージを、見たことにしないため）
+  const catchUp = useEffectEvent(async () => {
+    let query = createClient().from("messages").select(COLS).eq("transaction_id", tradeId);
+    // 持っている中でいちばん新しい時刻の、1分前から取る（同じころに届いた分を落とさないため。重なりは上でのぞく）
+    const last = messages.at(-1);
+    if (last) query = query.gte("created_at", new Date(Date.parse(last.created_at) - 60 * 1000).toISOString());
+    const { data, error } = await query.order("created_at", { ascending: true }).limit(500);
+    if (error) return;
+    addMessages(data as Message[]);
+    if (document.visibilityState === "visible") markSeen();
+  });
 
   // 定型文を入力欄に入れる。送るのは自分で「送信」を押したときだけ
   function pickSuggestion(s: string) {
@@ -115,7 +136,10 @@ export default function Chat({
             onIncoming(payload.new as Message);
           },
         )
-        .subscribe();
+        .subscribe((status) => {
+          // つながったとき（切れて、つながり直したときも）
+          if (status === "SUBSCRIBED") void catchUp();
+        });
     })();
 
     // 画面を離れたら購読をやめる（やめないと通信が積み重なる）
@@ -125,16 +149,14 @@ export default function Chat({
     };
   }, [tradeId]);
 
-  // 開いたら、この取引のお知らせメールは送らない。
-  // 開いたまま裏にしていたタブに戻ってきたときも、そこで「見た」にする
+  // 開いたときと、裏にしていたタブやアプリに戻ってきたときに、最新にして「見た」にする
   useEffect(() => {
-    if (document.visibilityState === "visible") markSeen();
     const onVisible = () => {
-      if (document.visibilityState === "visible") markSeen();
+      if (document.visibilityState === "visible") void catchUp();
     };
+    onVisible();
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 開いたときに1回だけ登録する
   }, []);
 
   // 開いたときは、いちばん下（最新）を見せる。
@@ -219,7 +241,7 @@ export default function Chat({
         setError(tooMany ? t.chat.photoLimit : t.chat.photoFailed);
         return;
       }
-      addMessage(data as Message);
+      addMessages([data as Message]);
     } catch (e) {
       console.error("chat photo failed", e);
       setError(t.chat.photoFailed);
@@ -246,7 +268,7 @@ export default function Chat({
       return;
     }
     setText("");
-    addMessage(data as Message);
+    addMessages([data as Message]);
   }
 
   return (
@@ -467,7 +489,7 @@ export default function Chat({
           onClose={() => setPlacing(false)}
           onSent={(m) => {
             setPlacing(false);
-            addMessage(m);
+            addMessages([m]);
           }}
         />
       )}
