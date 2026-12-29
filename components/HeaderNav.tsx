@@ -44,9 +44,21 @@ export function HeaderNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
           </Link>
         );
       })}
+      {/* 「欲しい」と「出したい」を並べる。まちがえないように、こちらは枠だけにする。
+          横幅がせまいとメニューがつぶれるので、1100px 以上のときだけ出す */}
+      <Link
+        href="/wanted"
+        aria-current={pathname.startsWith("/wanted") ? "page" : undefined}
+        className="ml-2 hidden items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold text-brand-700 ring-1 ring-inset ring-brand-700 transition hover:bg-brand-50 min-[1100px]:flex dark:text-brand-300 dark:ring-brand-400 dark:hover:bg-brand-950"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+          <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.5 16.5L21 21" />
+        </svg>
+        {t.nav.wanted}
+      </Link>
       <Link
         href="/sell"
-        className="ml-2 flex items-center gap-1 rounded-full bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300"
+        className="ml-2 flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
           <path d="M12 5v14M5 12h14" />
