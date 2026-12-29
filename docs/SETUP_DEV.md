@@ -1,62 +1,55 @@
-# テスト用の環境（練習用のお店）
+# デモ版とテスト用のデータベース
 
-本番を汚さずに、自由に出品・チャット・削除を試すための環境です。
+本番を汚さずにためせるサイトです。中身は全部見本で、アカウントなしでさわれます。
 
-| | 本番 | テスト用 |
+| | 本番 | デモ版 |
 |---|---|---|
+| サイト | https://wauwaukyoukasho.vercel.app | https://itl-frima-demo.vercel.app |
+| Vercel のプロジェクト | `wauwaukyoukasho` | `itl-frima-demo` |
 | Supabase | `wauwaukyoukasho`（`jfhrqwhnmrextgzmdaqq`） | `itl-frima-dev`（`rnqtyskgczdqnnpuchqr`） |
-| GitHub のブランチ | `main` | `dev` |
-| サイト | https://wauwaukyoukasho.vercel.app | https://itl-frima-demo.vercel.app（デモ版） |
-| メール通知 | 送る | **送らない**（郵便屋さんと5分ごとのタイマーは入れていない） |
+| ブランチ | `main` | `main`（同じ） |
+| 入り方 | 大学アカウント | ボタン1つ（匿名ログイン） |
+| メール通知 | 送る | 送らない |
 
-- テスト用のデータベースには、本番と同じ設定（0001〜0023）を入れてあります。ただしメール送信に使う部分（`claim_notifications` / `release_notifications` / 合言葉 / pg_cron のタイマー）は入れていません。
-- 無料プランなので、**1週間使わないと一時停止**します。Supabase の画面で「Restore」を押せば戻ります（データは消えません）。
-- 新しいデータベースの変更は、**まずテスト用に入れて試し、大丈夫なら本番に入れる**順番にします。
+コードは同じです。**違いは、Vercel の環境変数だけ**です。
 
-## 最初に1回だけやる設定
-
-### 1. Google Cloud：戻り先の URL を足す
-
-1. Google Cloud Console →「API とサービス」→「認証情報」→ 本番で使っている OAuth クライアントを開く
-2. 「承認済みのリダイレクト URI」に次を**追加**する（本番のものは消さない）
-   `https://rnqtyskgczdqnnpuchqr.supabase.co/auth/v1/callback`
-3. 保存
-
-### 2. Supabase（テスト用）：Google ログインをオンにする
-
-1. Supabase で `itl-frima-dev` を開く →「Authentication」→「Sign In / Providers」→「Google」
-2. オンにして、Client ID と Client Secret を入れる（本番と同じ OAuth クライアントのもの）
-   - Client Secret が見られない場合は、Google Cloud の同じクライアントで「シークレットを追加」して新しいものを使う（本番のシークレットは消さない）
-
-### 3. Vercel：デモ版のサイトを、もう1つ作る
-
-本番のサイトとは別に、テスト用のデータベースにつながる**デモ版のサイト**を作ります。友だちに触ってもらうときは、こちらの URL を送ります。
-
-> `dev` ブランチの「プレビュー」の URL は、Vercel にログインしていない人は開けないことがあるので、別のサイトにします。
-
-1. Vercel のトップ →「Add New…」→「Project」→ このリポジトリ（`wauwaukyoukasho`）の「Import」
-2. Project Name：`itl-frima-demo`
-3. 「Environment Variables」に次の3つを入れる
-
-| Key | Value |
+| Key | デモ版の Value |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://rnqtyskgczdqnnpuchqr.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_jzKO5hZyVZ8j-ZeIYgrySQ_4fWu-Aqr` |
-| `NEXT_PUBLIC_DEMO` | `1` |
+| `NEXT_PUBLIC_DEMO` | `1`（本番には**入れない**） |
+| `NEXT_PUBLIC_SUPABASE_URL` | テスト用の Supabase の URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | テスト用の Supabase の publishable key |
 
-4. 「Deploy」を押す
-5. できたら「Settings」→「Git」→「Production Branch」を `dev` にして保存 →「Deployments」で一番上の「…」→「Redeploy」
-6. サイトの URL は `https://itl-frima-demo.vercel.app`（名前が使われていたら、Vercel が出す URL）
+環境変数を変えたら、Vercel で Redeploy するまで画面は変わりません。
 
-> この3つは、もともと公開しても大丈夫な値です（ブラウザに送られるもの）。
-> `NEXT_PUBLIC_DEMO=1` にすると、画面の上に「お試し用のサイトです」という帯が出ます。
+## 設定（最初に1回）
 
-### 4. Supabase（テスト用）：サイトの URL を登録する
+順番どおりに行います。SQL を先に入れないと、だれもデモに入れません。
 
-1. `itl-frima-dev` →「Authentication」→「URL Configuration」
-2. Site URL：`https://itl-frima-demo.vercel.app`
-3. Redirect URLs：`https://itl-frima-demo.vercel.app/**` を追加
+1. **見本のデータを入れる**：Supabase で `itl-frima-dev` を開く →「SQL Editor」で、次の順に実行する
+   1. [`supabase/demo/bot.sql`](../supabase/demo/bot.sql)：見本の人が、自動で返事をする
+   2. [`supabase/demo/seed.sql`](../supabase/demo/seed.sql)：見本の出品
+   3. [`supabase/demo/guest.sql`](../supabase/demo/guest.sql)：ゲストごとに、さわれる状態を作る
+2. **匿名ログインをオンにする**：同じ `itl-frima-dev` の「Authentication」→「Sign In / Providers」→「Allow anonymous sign-ins」をオン →「Save changes」
+3. **`main` を見るようにする**：Vercel の `itl-frima-demo` →「Settings」→「Environments」→「Production」→「Branch Tracking」を `main` に →「Deployments」から Redeploy
 
-### 5. テスト用アカウントを許可する（必要なら）
+> 本番の Supabase では、匿名ログインをオンにしません。`supabase/demo/` の SQL も実行しません（まちがえて実行しても、最初の確認で止まります）。
 
-大学アカウント以外でログインしたいときは、Supabase（テスト用）の「Table Editor」→ `test_emails` に、そのメールアドレスを1行足す。
+## しくみ
+
+- ゲストには、見本を**その人専用にコピー**して見せます。ゲストどうしの物は、おたがいに見えません。
+- 写真のファイルは置けません。出品には [`public/demo/`](../public/demo) の見本の写真を選びます。
+- 登録から3日たったゲストは、データごと自動で消えます（毎時17分）。
+- ゲストを増やせるのは、全体で1時間に200人、同時に500人までです。Supabase 側にも、1つの IP から1時間に30回までの制限があります。
+
+## 困ったとき
+
+| こんなとき | すること |
+|---|---|
+| 「今は開けませんでした」と出る | 匿名ログインがオンか、SQL が3つとも入っているかを見る。混み合っているときは、少し待つ |
+| サイトが動かない | 無料プランは、使わない日が続くと止まる。Supabase の画面で元に戻す |
+| 見本を作り直したい | [`reset.sql`](../supabase/demo/reset.sql) → `seed.sql` の順に実行する（ゲストも消える） |
+| 自動の片づけが動いていない | SQL Editor で `select public.demo_cleanup();` を実行する |
+
+## データベースの変更を試す
+
+新しい `supabase/migrations/` は、先にテスト用で試してから本番に入れます。`handle_new_user` か `is_university_email` を作り直す変更を入れたら、`guest.sql` をもう一度実行します（ゲストが入れなくなるため）。メールを送る仕組み（`claim_notifications` など）は、テスト用には入れません。
