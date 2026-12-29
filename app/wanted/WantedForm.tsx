@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { createWanted, type WantedState } from "./actions";
 import { useT } from "@/components/LangProvider";
+import { isDemo } from "@/lib/demo";
 
 const input = "mt-1.5 h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-900";
 
@@ -15,6 +16,7 @@ export default function WantedForm({ course, title }: { course?: string; title?:
   // 書けたら、欄を空にする
   useEffect(() => {
     if (state.posted) form.current?.reset();
+    if (state.posted && isDemo) window.dispatchEvent(new Event("notifications-read")); // 見本の人の返事が来るので、🔔 の数を取り直す
   }, [state]);
 
   return (
@@ -42,7 +44,7 @@ export default function WantedForm({ course, title }: { course?: string; title?:
         {pending ? t.wanted.pending : t.wanted.submit}
       </button>
       {state.error && <p className="mt-2 text-sm text-red-700 dark:text-red-400">{state.error}</p>}
-      {state.posted && <p className="mt-2 text-sm text-brand-700 dark:text-brand-400">{t.wanted.posted}</p>}
+      {state.posted && <p className="mt-2 text-sm text-brand-700 dark:text-brand-400">{isDemo ? t.demo.wantedPosted : t.wanted.posted}</p>}
     </form>
   );
 }

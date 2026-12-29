@@ -8,6 +8,8 @@ import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 import { getLang, getT } from "@/lib/i18n-server";
 import WantedCard from "@/components/WantedCard";
 import { listWanted } from "@/lib/wanted";
+import DemoPanel from "@/components/DemoPanel";
+import { isDemo } from "@/lib/demo";
 
 // 検索・絞り込み・並び替えは、ぜんぶ URL（?q=...&f=...&sort=...）に入れる。
 // こうすると「戻る」ボタンや、URL を友達に送るだけで同じ画面を再現できる。
@@ -118,8 +120,12 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     );
   }
 
+  // デモ版で見本が1つもない＝ゲストの記録が片づけられたあと。もう一度入り口から
+  if (isDemo && !filtered && items.length === 0) return <LoginPrompt />;
+
   return (
     <>
+      {isDemo && !filtered && <DemoPanel userId={userId} />}
       {/* 上にくっついてくる検索バー。スクロールしてもすぐ探せる */}
       <div className="sticky top-14 z-10 -mx-4 border-b border-zinc-200/70 bg-background/95 px-4 pb-2 pt-3 backdrop-blur dark:border-zinc-800/70">
         <form action="/" role="search" className="relative">

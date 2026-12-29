@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
+import { isDemo } from "@/lib/demo";
+import DemoEnter from "./DemoEnter";
 
 // ログインしていない人に見せる案内
 export default async function LoginPrompt({ kind }: { kind?: "likes" | "trades" | "edit" }) {
+  if (isDemo) return <DemoEnter />;
   const t = await getT();
   const message = kind === "likes" ? t.login.promptLikes : kind === "trades" ? t.login.promptTrades : kind === "edit" ? t.login.promptEdit : t.login.promptDefault;
   return (

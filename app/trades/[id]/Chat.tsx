@@ -10,6 +10,7 @@ import { useLang } from "@/components/LangProvider";
 import { dict, messageText, PHOTO_BODY } from "@/lib/i18n";
 import { CHAT_PHOTO_BUCKET } from "@/lib/photos";
 import { shrinkImage } from "@/lib/shrink-image";
+import { isDemo } from "@/lib/demo";
 
 const COLS = "id, transaction_id, sender_id, body, kind, pin_x, pin_y, photo, created_at";
 
@@ -392,35 +393,40 @@ export default function Chat({
             ))}
           </div>
           <form onSubmit={send} className="flex gap-2">
-            {/* 写真ボタン：押すとスマホの写真を選ぶ画面（カメラも選べる）が開く */}
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f) void sendPhoto(f);
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => fileInput.current?.click()}
-              disabled={photoBusy}
-              aria-label={photoBusy ? t.chat.sendingPhoto : t.chat.sendPhoto}
-              title={t.chat.sendPhoto}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-zinc-600 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300"
-            >
-              {photoBusy ? (
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
-              ) : (
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-                  <circle cx="12" cy="13" r="3.5" />
-                </svg>
-              )}
-            </button>
+            {/* 写真ボタン：押すとスマホの写真を選ぶ画面（カメラも選べる）が開く。
+                デモ版では、だれでもファイルを置けてしまうので出さない */}
+            {!isDemo && (
+              <>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void sendPhoto(f);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  disabled={photoBusy}
+                  aria-label={photoBusy ? t.chat.sendingPhoto : t.chat.sendPhoto}
+                  title={t.chat.sendPhoto}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-zinc-600 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300"
+                >
+                  {photoBusy ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+                  ) : (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                      <circle cx="12" cy="13" r="3.5" />
+                    </svg>
+                  )}
+                </button>
+              </>
+            )}
             <input
               ref={input}
               value={text}
