@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { saveProfile, type ProfileState } from "./actions";
 import { useT } from "@/components/LangProvider";
 import { label as labelOf } from "@/lib/i18n";
+import { isDemo } from "@/lib/demo";
 
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
 const GRADES = ["1年", "2年", "3年", "4年", "その他"];
@@ -44,20 +45,22 @@ export default function ProfileForm({ nickname, grade, emailNotify }: { nickname
         <span className={hint}>{t.profile.gradeHint}</span>
       </label>
 
-      {/* お知らせメール：新しいチャットやコメントが来たら、大学のメールに届く */}
-      <label className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          name="email_notify"
-          defaultChecked={emailNotify}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700 dark:accent-brand-400"
-        />
-        <span className="text-sm font-semibold">
-          {t.profile.emailNotify}
-          <span className={hint}>{t.profile.emailNotifyHint}</span>
-          <span className={hint}>{t.profile.emailSpam}</span>
-        </span>
-      </label>
+      {/* お知らせメール：新しいチャットやコメントが来たら、大学のメールに届く（デモ版のゲストにはメールがないので出さない） */}
+      {!isDemo && (
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            name="email_notify"
+            defaultChecked={emailNotify}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700 dark:accent-brand-400"
+          />
+          <span className="text-sm font-semibold">
+            {t.profile.emailNotify}
+            <span className={hint}>{t.profile.emailNotifyHint}</span>
+            <span className={hint}>{t.profile.emailSpam}</span>
+          </span>
+        </label>
+      )}
 
       {state.error && (
         <p role="alert" className="rounded-lg bg-red-100 px-4 py-2.5 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">

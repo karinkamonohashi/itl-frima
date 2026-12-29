@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import LoginButton from "./LoginButton";
 import { ALLOWED_EMAIL_DOMAIN, isSupabaseConfigured } from "@/lib/supabase/config";
 import { getT } from "@/lib/i18n-server";
+import DemoEnter from "@/components/DemoEnter";
+import { isDemo } from "@/lib/demo";
 
 // URL の ?error=... を読んでメッセージを出す部分（リクエストごとに変わるので Suspense で囲む）
 async function ErrorMessage({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
@@ -34,6 +36,7 @@ async function TestLogin({ searchParams }: Pick<PageProps<"/login">, "searchPara
 }
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  if (isDemo) return <main><DemoEnter to="/" /></main>;
   const t = await getT();
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">

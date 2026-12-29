@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import DemoPhotoPicker from "@/components/DemoPhotoPicker";
 import PhotoPicker from "@/components/PhotoPicker";
 import type { SellState } from "./actions";
 import { useT } from "@/components/LangProvider";
+import { isDemo } from "@/lib/demo";
 
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
 const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養", "その他"];
@@ -71,7 +73,7 @@ export default function ListingForm({
   return (
     <form action={formAction} className="mt-2">
       <Section title={t.sell.secPhotos}>
-        <PhotoPicker onBusyChange={setUploading} initial={initial?.photos} />
+        {isDemo ? <DemoPhotoPicker initial={initial?.photos} /> : <PhotoPicker onBusyChange={setUploading} initial={initial?.photos} />}
       </Section>
 
       {/* みんな授業名で探すので、授業名がいちばん上 */}

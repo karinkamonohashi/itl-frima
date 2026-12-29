@@ -10,6 +10,12 @@ import { getLikeCounts } from "@/lib/likes";
 import { getT } from "@/lib/i18n-server";
 import LangSwitch from "@/components/LangSwitch";
 import { label } from "@/lib/i18n";
+import DemoEnter from "@/components/DemoEnter";
+import DemoRestart from "@/components/DemoRestart";
+import { isDemo } from "@/lib/demo";
+
+// デモ版では出さない項目（使い方の案内・メール・ご意見）
+const HIDE_IN_DEMO = ["/guide", "/welcome", "/mypage/profile", "/mypage/feedback"];
 
 async function logout() {
   "use server";
@@ -59,6 +65,11 @@ async function Account() {
       const { data: p } = await supabase.from("profiles").select("nickname, grade").eq("id", userId).maybeSingle();
       profile = p;
     }
+  }
+
+  if (isDemo) {
+    if (!userId) return <DemoEnter />;
+    email ||= t.demo.guest; // ゲストにはメールがない
   }
 
   if (!email) {
@@ -112,7 +123,7 @@ async function Account() {
           ["/welcome", t.mypage.links.welcome],
           ["/mypage/feedback", t.mypage.links.feedback],
           ["/terms", t.mypage.links.terms],
-        ].map(([href, m]) => (
+        ].filter(([href]) => !isDemo || !HIDE_IN_DEMO.includes(href)).map(([href, m]) => (
           <li key={href}>
             <Link href={href} className="flex justify-between px-4 py-3">
               {m}
@@ -133,14 +144,22 @@ async function Account() {
           <LangSwitch />
         </li>
       </ul>
-      <form action={logout} className="mt-6 text-center">
-        <button className="text-sm text-zinc-500 underline">{t.mypage.logout}</button>
-      </form>
-      <p className="mt-4 text-center">
-        <Link href="/mypage/delete" className="text-xs text-zinc-500 underline">
-          {t.mypage.deleteAccount}
-        </Link>
-      </p>
+      {isDemo ? (
+        <p className="mt-6 text-center">
+          <DemoRestart className="text-sm" />
+        </p>
+      ) : (
+        <>
+          <form action={logout} className="mt-6 text-center">
+            <button className="text-sm text-zinc-500 underline">{t.mypage.logout}</button>
+          </form>
+          <p className="mt-4 text-center">
+            <Link href="/mypage/delete" className="text-xs text-zinc-500 underline">
+              {t.mypage.deleteAccount}
+            </Link>
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -157,9 +176,11 @@ export default async function MyPage() {
       <footer className="mt-10 text-center text-xs text-zinc-500">
         <p>{t.footer.unofficial}</p>
         <p className="mt-2 space-x-3">
-          <Link href="/guide" className="underline">
-            {t.footer.guide}
-          </Link>
+          {!isDemo && (
+            <Link href="/guide" className="underline">
+              {t.footer.guide}
+            </Link>
+          )}
           <Link href="/terms" className="underline">
             {t.footer.terms}
           </Link>
