@@ -71,7 +71,9 @@ as $$
   select exists (select 1 from public.demo_guests g where g.user_id = p_user);
 $$;
 
--- 自分はゲストか（下のルールの中で使う）
+-- 自分はゲストか（下のルールの中で使う）。
+-- 名簿だけで見ると、退会や片づけで名簿から消えた人が、ログインの期限が切れるまで「ゲストではない人」になる。
+-- そうならないように、ログイン情報（JWT）の「匿名」の印も見る
 create or replace function public.demo_am_guest()
 returns boolean
 language sql
@@ -79,7 +81,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select public.demo_is_guest(auth.uid());
+  select coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) or public.demo_is_guest(auth.uid());
 $$;
 
 -- その人が見えるか：自分・見本の人・（どちらもゲストでないなら）今までどおり
@@ -92,7 +94,7 @@ set search_path = ''
 as $$
   select p_user = auth.uid()
       or public.demo_is_bot(p_user)
-      or not (public.demo_is_guest(auth.uid()) or public.demo_is_guest(p_user));
+      or not (public.demo_am_guest() or public.demo_is_guest(p_user));
 $$;
 
 -- ---------------------------------------------------------------------
@@ -332,11 +334,14 @@ begin
   where id = p_guest;
 
   -- 出品：1件はゲストの出品、1件は取引中、残りは見本の人の出品のまま。
-  -- 出品の時刻は、いちばん新しい物が「3時間前」になるようにずらす
+  -- 出品の時刻は、いちばん新しい物が「3時間前」になるようにずらす。
+  -- ID は書く人が選べるので、ID の始まりだけでなく、見本の人が書いた物かも見る（にせの見本を配らないため）
   select max(created_at) into v_newest from public.listings
-  where id::text like 'de100000-%' and demo_for is null;
+  where id::text like 'de100000-%' and demo_for is null and public.demo_is_bot(seller_id);
   for l in
-    select * from public.listings where id::text like 'de100000-%' and demo_for is null order by id
+    select * from public.listings
+    where id::text like 'de100000-%' and demo_for is null and public.demo_is_bot(seller_id)
+    order by id
   loop
     v_id := gen_random_uuid();
     v_map := v_map || jsonb_build_object(l.id::text, v_id);
@@ -369,7 +374,7 @@ begin
     insert into public.listing_comments (listing_id, author_id, body, created_at)
     select v_id, c.author_id, c.body, v_now - interval '3 hours' - (v_newest - c.created_at)
     from public.listing_comments c
-    where c.listing_id = l.id and c.id::text like 'de300000-%';
+    where c.listing_id = l.id and c.id::text like 'de300000-%' and public.demo_is_bot(c.author_id);
   end loop;
 
   insert into public.wanted_posts (author_id, demo_for, course, title, note, created_at, expires_at)
