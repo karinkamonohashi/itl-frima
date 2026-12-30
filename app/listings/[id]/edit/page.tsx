@@ -24,24 +24,21 @@ async function EditForm({ params }: Pick<PageProps<"/listings/[id]/edit">, "para
     );
   }
 
-  return (
-    <ListingForm
-      action={updateListing.bind(null, l.id)}
-      initial={{
-        course: l.course,
-        title: l.title,
-        professor: l.professor,
-        book_role: l.book_role,
-        category: l.category,
-        condition: l.condition,
-        price: l.price,
-        pay_method: l.pay_method,
-        description: l.description,
-        photos: l.photos ?? [],
-      }}
-      editing
-    />
-  );
+  const initial = {
+    course: l.course,
+    title: l.title,
+    professor: l.professor,
+    book_role: l.book_role,
+    category: l.category,
+    condition: l.condition,
+    price: l.price,
+    pay_method: l.pay_method,
+    description: l.description,
+    photos: l.photos ?? [],
+  };
+  // 一度開いた画面は裏に残り、欄には最初に開いたときの値が入ったままになる。
+  // 保存されている内容が変わっていたら、key でフォームを作り直して、新しい値を入れる
+  return <ListingForm key={JSON.stringify(initial)} action={updateListing.bind(null, l.id)} initial={initial} editing />;
 }
 
 export default async function EditListingPage({ params }: PageProps<"/listings/[id]/edit">) {

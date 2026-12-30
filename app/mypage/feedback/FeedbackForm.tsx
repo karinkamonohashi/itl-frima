@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { sendFeedback, type FeedbackState } from "./actions";
 import { useT } from "@/components/LangProvider";
+import { keepOnError } from "@/lib/keep-on-error";
 
 const field = "mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900";
 const label = "block text-sm font-semibold";
@@ -29,7 +30,7 @@ export default function FeedbackForm() {
   }
 
   return (
-    <form action={action} className="mt-6 space-y-6">
+    <form action={action} onReset={(e) => keepOnError(e, state.error)} className="mt-6 space-y-6">
       <input ref={ua} type="hidden" name="ua" />
       <fieldset>
         <legend className={label}>{f.kind}</legend>
