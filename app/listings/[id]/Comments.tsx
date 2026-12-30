@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useLang } from "@/components/LangProvider";
 import { dict, timeAgo } from "@/lib/i18n";
 import { COMMENT_COLS, COMMENT_MAX, type ListingComment } from "@/lib/comments-shared";
+import Avatar from "@/components/Avatar";
 
 // 商品ページの下のコメント欄（メルカリと同じく、みんなに見える質問と答え）
 export default function Comments({
@@ -79,14 +80,7 @@ export default function Comments({
             const canDelete = m.author_id === userId || sellerId === userId;
             return (
               <li key={m.id} className="flex gap-3">
-                <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                    isSeller ? "bg-brand-700 text-white" : "bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-100"
-                  }`}
-                  aria-hidden
-                >
-                  {name.slice(0, 1)}
-                </div>
+                <Avatar userId={m.author_id} name={name} className="h-9 w-9 text-sm" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500">
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200">{name}</span>
