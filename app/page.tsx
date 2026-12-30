@@ -6,6 +6,7 @@ import LoginPrompt from "@/components/LoginPrompt";
 import { CATEGORIES, getCurrentUserId, listListings } from "@/lib/listings";
 import { getLikeCounts, getMyLikedIds } from "@/lib/likes";
 import { getLang, getT } from "@/lib/i18n-server";
+import ScrollRow from "@/components/ScrollRow";
 import WantedCard from "@/components/WantedCard";
 import { listWanted } from "@/lib/wanted";
 import DemoPanel, { listDemoTrades } from "@/components/DemoPanel";
@@ -66,23 +67,45 @@ function Toggle({ href, on, children }: { href: string; on: boolean; children: R
   );
 }
 
-// ホームの「探しています」。横にスクロールするカードを数枚
+const WANTED_MAX = 12; // ホームに並べる数。これより多い時は、最後に「すべて見る」のカードを足す
+
+// ホームの「探しています」。出品とまちがえないように、帯に入れて、横にスクロールするカードを並べる
 async function WantedStrip({ userId }: { userId: string }) {
-  const [t, lang, items] = await Promise.all([getT(), getLang(), listWanted(6)]);
+  const [t, lang, items] = await Promise.all([getT(), getLang(), listWanted(WANTED_MAX + 1)]);
   if (!items.length) return null;
   return (
-    <section className="mb-5">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-[15px] font-bold md:text-lg">{t.wanted.title}</h2>
-        <Link href="/wanted" className="text-sm font-bold text-brand-700 dark:text-brand-400">
-          {t.wanted.seeAll} ›
-        </Link>
-      </div>
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 py-1">
-        {items.map((w) => (
-          <WantedCard key={w.id} w={w} userId={userId} t={t} lang={lang} compact />
+    <section
+      aria-labelledby="wanted-heading"
+      className="-mx-4 mb-7 mt-4 bg-accent-100 px-4 py-4 text-accent-900 md:mx-0 md:rounded-2xl md:px-5 dark:bg-zinc-900 dark:text-white"
+    >
+      <ScrollRow
+        heading={
+          <>
+            <div className="min-w-0 flex-1">
+              <h2 id="wanted-heading" className="text-[17px] font-bold md:text-xl">
+                {t.wanted.title}
+              </h2>
+              <p className="text-xs">{t.wanted.homeHint}</p>
+            </div>
+            <Link href="/wanted" className="shrink-0 py-2 text-sm font-bold">
+              {t.wanted.seeAll} ›
+            </Link>
+          </>
+        }
+      >
+        {items.slice(0, WANTED_MAX).map((w) => (
+          <li key={w.id} className="flex w-60 shrink-0 snap-start">
+            <WantedCard w={w} userId={userId} t={t} lang={lang} compact />
+          </li>
         ))}
-      </div>
+        {items.length > WANTED_MAX && (
+          <li className="flex w-32 shrink-0 snap-start">
+            <Link href="/wanted" className="flex flex-1 items-center justify-center rounded-xl border border-accent-900/30 text-sm font-bold dark:border-white/30">
+              {t.wanted.seeAll} ›
+            </Link>
+          </li>
+        )}
+      </ScrollRow>
     </section>
   );
 }
@@ -170,13 +193,12 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         </div>
       </div>
 
+      {/* 絞り込みをしていないときだけ、上に「探しています」を少し出す（なければ出さない） */}
+      {!filtered && <WantedStrip userId={userId} />}
+
       <div className="mb-3 mt-4 flex items-center justify-between gap-2">
-        {/* 見出し「新着の教科書」は画面には出さない（読み上げ用にだけ残す）。検索・絞り込みのときは件数を出す */}
-        {filtered ? (
-          <h2 className="shrink-0 text-[17px] font-bold md:text-2xl">{t.home.results(items.length)}</h2>
-        ) : (
-          <h2 className="sr-only">{t.home.newest}</h2>
-        )}
+        {/* ここから下が出品。検索・絞り込みのときは件数を出す */}
+        <h2 className="shrink-0 text-[17px] font-bold md:text-xl">{filtered ? t.home.results(items.length) : t.home.listings}</h2>
         <div className="no-scrollbar ml-auto flex items-center gap-1 overflow-x-auto">
           <Toggle href={hrefFor(cur, { open: !cur.open })} on={cur.open}>
             {t.home.openOnly}
@@ -197,9 +219,6 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           </Link>
         </div>
       </div>
-
-      {/* 絞り込みをしていないときだけ、上に「探しています」を少し出す（なければ出さない） */}
-      {!filtered && <WantedStrip userId={userId} />}
 
       {items.length === 0 ? (
         <div className="rounded-xl bg-surface p-6 text-center text-sm text-zinc-600 ring-1 ring-zinc-200 dark:text-zinc-400 dark:ring-zinc-800">
