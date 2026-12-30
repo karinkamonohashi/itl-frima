@@ -311,10 +311,10 @@ export default function Chat({
                     type="button"
                     onClick={() => setBigPlace(m)}
                     aria-label={t.chat.viewMap}
-                    className="relative block w-full bg-zinc-100 p-1.5 dark:bg-zinc-900"
+                    className="relative block w-full bg-black"
                   >
                     <FloorMap pin={{ x: m.pin_x, y: m.pin_y }} small />
-                    <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-1.5 py-0.5 text-xs text-white">{t.common.zoom}</span>
+                    <span className="absolute top-2 right-2 rounded-full bg-zinc-700 px-1.5 py-0.5 text-xs text-white">{t.common.zoom}</span>
                   </button>
                   <div className={`px-3 py-1.5 text-sm ${mine ? "bg-brand-700 text-white dark:bg-brand-600" : "bg-zinc-100 dark:bg-zinc-800"}`}>
                     {messageText(m, lang)}
@@ -475,7 +475,7 @@ export default function Chat({
       )}
       {bigPlace && bigPlace.pin_x != null && bigPlace.pin_y != null && (
         <Lightbox label={t.chat.mapTitle} onClose={() => setBigPlace(null)}>
-          <div className="w-full max-w-md rounded-xl bg-zinc-100 p-2 dark:bg-zinc-900">
+          <div className="w-full max-w-md overflow-hidden rounded-xl bg-black">
             <FloorMap pin={{ x: bigPlace.pin_x, y: bigPlace.pin_y }} large />
           </div>
           <p className="mt-3 text-center text-sm text-white">{messageText(bigPlace, lang)}{t.chat.campus}</p>
