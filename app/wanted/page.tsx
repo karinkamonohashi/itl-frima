@@ -23,7 +23,7 @@ async function Content({ searchParams }: Pick<PageProps<"/wanted">, "searchParam
       {items.length === 0 ? (
         <p className="text-sm text-zinc-500">{t.wanted.empty}</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {items.map((w) => (
             <WantedCard key={w.id} w={w} userId={userId} t={t} lang={lang} />
           ))}

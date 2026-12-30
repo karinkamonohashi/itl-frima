@@ -82,10 +82,10 @@ export default function LikeButton({
   );
 }
 
-// ハートの形。filled なら色でぬり、そうでなければ線だけ
+// ハートの形。filled なら色でぬり、そうでなければ線だけ。色は、置いた所の文字の色と同じになる
 export function HeartIcon({ filled, className = "h-[22px] w-[22px] md:h-6 md:w-6" }: { filled: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill={filled ? "currentColor" : "none"} stroke={filled ? "currentColor" : "white"} strokeWidth="2" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
       <path d="M12 20.5C12 20.5 3 15 3 8.8 3 6.1 5.1 4 7.7 4c1.8 0 3.3 1 4.3 2.4C13 5 14.5 4 16.3 4 18.9 4 21 6.1 21 8.8 21 15 12 20.5 12 20.5z" />
     </svg>
   );

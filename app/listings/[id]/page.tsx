@@ -55,7 +55,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
 
   return (
     <>
-      <div className="mt-3 grid gap-6 md:grid-cols-2 md:gap-12">
+      {/* grid-cols-1：長い URL などがあっても、列を画面の幅より広げない */}
+      <div className="mt-3 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-12">
         <div className="mx-auto w-48 md:sticky md:top-20 md:w-full md:self-start">
           {l.photos?.length ? (
             <PhotoGallery photos={l.photos} title={l.title} />
@@ -73,8 +74,8 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
                   {t.labels.bookRole[l.book_role]}
                 </span>
               )}
-              <h1 className="text-xl font-semibold md:text-2xl">{l.course ?? l.title}</h1>
-              {l.course && <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{l.title}</p>}
+              <h1 className="break-words text-xl font-semibold md:text-2xl">{l.course ?? l.title}</h1>
+              {l.course && <p className="mt-0.5 break-words text-sm text-zinc-600 dark:text-zinc-400">{l.title}</p>}
             </div>
             {isMine ? (
               <div className="flex shrink-0 flex-col items-center rounded-xl border border-zinc-300 px-3 py-1.5 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">

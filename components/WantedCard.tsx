@@ -8,7 +8,7 @@ export default function WantedCard({ w, userId, t, lang, compact = false }: { w:
   const mine = w.author_id === userId;
   const name = mine ? t.wanted.mine : w.author?.nickname || t.common.someStudent;
   return (
-    <div className={`flex flex-col rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800 ${compact ? "w-64 shrink-0" : ""}`}>
+    <div className={`flex flex-col break-words rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800 ${compact ? "w-64 shrink-0" : ""}`}>
       {/* 教科書名があれば大きく、授業名は上に小さく。授業名だけなら、それを大きく（同じ名前を2回出さない） */}
       {w.title && w.course && <p className="text-xs text-zinc-500">{w.course}</p>}
       <p className="mt-0.5 line-clamp-2 font-bold">{w.title || w.course}</p>
