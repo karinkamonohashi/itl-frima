@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { cancelTrade } from "../actions";
 import type { Trade } from "@/lib/trades";
 import { useT } from "@/components/LangProvider";
+import { useSafely } from "@/lib/use-safely";
 
 // 本の帯の右にある「⋯」。押し間違えると困る「取引を中止する」は、ここにしまっておく
 // （出すかどうかは page.tsx の canCancel で決める）
@@ -13,6 +14,7 @@ export default function TradeMenu({ trade, iAmBuyer }: { trade: Trade; iAmBuyer:
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const t = useT();
+  const safely = useSafely();
   const withdraw = iAmBuyer && trade.status === "requested";
 
   const close = () => {
@@ -46,7 +48,7 @@ export default function TradeMenu({ trade, iAmBuyer }: { trade: Trade; iAmBuyer:
                     onClick={() =>
                       start(async () => {
                         setError(null);
-                        const r = await cancelTrade(trade.id);
+                        const r = await safely(() => cancelTrade(trade.id));
                         if (r?.error) setError(r.error);
                         else close();
                       })

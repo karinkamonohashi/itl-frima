@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { useSafely } from "@/lib/use-safely";
 import { createWanted, type WantedState } from "./actions";
 import { useT } from "@/components/LangProvider";
 import { isDemo } from "@/lib/demo";
@@ -11,7 +12,8 @@ const input = "mt-1.5 h-11 w-full rounded-lg border border-zinc-300 bg-white px-
 // 「探しています」を書く欄。授業名か教科書名のどちらかがあれば書ける
 export default function WantedForm({ course, title }: { course?: string; title?: string }) {
   const t = useT();
-  const [state, action, pending] = useActionState<WantedState, FormData>(createWanted, {});
+  const safely = useSafely();
+  const [state, action, pending] = useActionState<WantedState, FormData>((prev, form) => safely(() => createWanted(prev, form)), {});
   const form = useRef<HTMLFormElement>(null);
 
   // 書けたら、欄を空にする

@@ -3,19 +3,21 @@
 import { useState, useTransition } from "react";
 import { closeWanted } from "./actions";
 import { useT } from "@/components/LangProvider";
+import { useSafely } from "@/lib/use-safely";
 
 // 自分の「探しています」を閉じるボタン（見つかったとき）
 export default function CloseButton({ id }: { id: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const t = useT();
+  const safely = useSafely();
   return (
     <>
       <button
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const r = await closeWanted(id);
+            const r = await safely(() => closeWanted(id));
             if (r.error) setError(r.error);
           })
         }

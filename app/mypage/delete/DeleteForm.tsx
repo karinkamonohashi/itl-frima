@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useSafely } from "@/lib/use-safely";
 import { deleteAccount, type DeleteState } from "./actions";
 import { useT } from "@/components/LangProvider";
 
@@ -9,7 +10,8 @@ export default function DeleteForm() {
   const t = useT();
   const d = t.deleteAccount;
   const [agree, setAgree] = useState(false);
-  const [state, action, pending] = useActionState<DeleteState, FormData>(deleteAccount, {});
+  const safely = useSafely();
+  const [state, action, pending] = useActionState<DeleteState, FormData>((prev, form) => safely(() => deleteAccount(prev, form)), {});
   return (
     <form action={action} className="mt-6 space-y-4">
       <label className="flex items-start gap-3 text-sm">

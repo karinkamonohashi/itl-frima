@@ -4,6 +4,7 @@ import PayPayHint from "@/components/PayPayHint";
 import { useState, useTransition } from "react";
 import { sendThanks } from "../actions";
 import { useT } from "@/components/LangProvider";
+import { useSafely } from "@/lib/use-safely";
 import type { Dict } from "@/lib/i18n";
 
 const CHOICES = [
@@ -39,11 +40,12 @@ export default function ThanksBox({
   // うっかり押しても送られないように、選んだあとに確認する（送ると取り消せないため）
   const [confirming, setConfirming] = useState<number | null>(null);
   const t = useT();
+  const safely = useSafely();
 
   const send = (amount: number) =>
     start(async () => {
       setError(null);
-      const r = await sendThanks(tradeId, amount);
+      const r = await safely(() => sendThanks(tradeId, amount));
       if (r?.error) setError(r.error);
     });
 

@@ -97,7 +97,8 @@ export async function getListing(id: string) {
     .select(`${COLUMNS}, seller:profiles(nickname, grade)`)
     .eq("id", id)
     .maybeSingle();
-  if (error) return null; // id の形が正しくないときなど
+  // id の形が正しくない（22P02）なら「見つかりません」。それ以外の失敗は「読み込めなかった」なので、エラー画面へ
+  if (error && error.code !== "22P02") throw error;
   return data as Listing | null;
 }
 
