@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import PriceInput from "@/components/PriceInput";
 import DemoPhotoPicker from "@/components/DemoPhotoPicker";
 import PhotoPicker from "@/components/PhotoPicker";
 import type { SellState } from "./actions";
@@ -200,10 +201,7 @@ export default function ListingForm({
           {mode === "fixed" && (
             <label className={`${label} mt-5`}>
               {t.sell.price}
-              <div className="mt-2 flex items-center gap-2">
-                <span className="text-zinc-500">¥</span>
-                <input name="price" type="number" min={1} max={100000} step={1} required defaultValue={initial && initial.price > 0 ? initial.price : undefined} className={`${field} text-right`} placeholder="500" />
-              </div>
+              <PriceInput name="price" defaultValue={initial && initial.price > 0 ? initial.price : undefined} placeholder="500" tooBig={t.sell.errPrice} />
             </label>
           )}
           {mode === "free" && (
