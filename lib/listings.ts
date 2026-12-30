@@ -6,7 +6,6 @@ export const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "�
 export const CONDITIONS = ["新品同様", "書き込み少し", "書き込み多め"] as const;
 // 教科書ではない物の状態（書き込みがないので、言い方を分ける）。DB の決まりは 0030
 export const ITEM_CONDITIONS = ["新品同様", "使用感あり", "傷や汚れあり"] as const;
-export const GRADES = ["1年", "2年", "3年", "4年", "その他"] as const;
 
 export type ListingStatus = "open" | "reserved" | "sold" | "hidden";
 export type PayMethod = "any" | "paypay" | "cash";
@@ -37,7 +36,7 @@ export type Listing = {
   description: string | null;
   status: ListingStatus;
   created_at: string;
-  seller?: { nickname: string | null; grade: string | null } | null;
+  seller?: { nickname: string | null; avatar: string | null } | null;
 };
 
 const COLUMNS =
@@ -94,7 +93,7 @@ export async function getListing(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("listings")
-    .select(`${COLUMNS}, seller:profiles(nickname, grade)`)
+    .select(`${COLUMNS}, seller:profiles(nickname, avatar)`)
     .eq("id", id)
     .maybeSingle();
   // id の形が正しくない（22P02）なら「見つかりません」。それ以外の失敗は「読み込めなかった」なので、エラー画面へ

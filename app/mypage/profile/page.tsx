@@ -15,10 +15,10 @@ async function Current() {
   const uid = data?.claims?.sub as string | undefined;
   if (!uid) redirect("/mypage");
 
-  const { data: p } = await supabase.from("profiles").select("nickname, grade, email_notify").eq("id", uid).maybeSingle();
+  const { data: p } = await supabase.from("profiles").select("nickname, avatar, email_notify").eq("id", uid).maybeSingle();
   // 一度開いた画面は裏に残り、欄には最初に開いたときの値が入ったままになる。
   // 保存されている内容が変わっていたら、key でフォームを作り直して、新しい値を入れる
-  return <ProfileForm key={JSON.stringify(p)} nickname={p?.nickname ?? ""} grade={p?.grade ?? ""} emailNotify={p?.email_notify ?? true} />;
+  return <ProfileForm key={JSON.stringify(p)} userId={uid} nickname={p?.nickname ?? ""} avatar={p?.avatar ?? null} emailNotify={p?.email_notify ?? true} />;
 }
 
 export default async function ProfilePage() {

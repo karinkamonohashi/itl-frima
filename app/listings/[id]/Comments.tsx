@@ -80,7 +80,7 @@ export default function Comments({
             const canDelete = m.author_id === userId || sellerId === userId;
             return (
               <li key={m.id} className="flex gap-3">
-                <Avatar userId={m.author_id} name={name} className="h-9 w-9 text-sm" />
+                <Avatar userId={m.author_id} photo={m.author?.avatar} name={name} className="h-9 w-9 text-sm" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500">
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200">{name}</span>
