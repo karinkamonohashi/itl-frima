@@ -271,6 +271,8 @@ export default function Chat({
     addMessages([data as Message]);
   }
 
+  const accepted = messages.some((m) => m.kind === "system" && m.body.startsWith("🤝"));
+
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <div className="relative mt-1 min-h-0 flex-1">
@@ -285,6 +287,8 @@ export default function Chat({
         )}
         {messages.map((m) => {
           if (m.kind === "system") {
+            // 「リクエストが送信されました（📩）」は、承認を待っているあいだだけ出す。承認（🤝）された後は、もういらない
+            if (accepted && m.body.startsWith("📩")) return null;
             // アプリからのお知らせ：真ん中に灰色で
             return (
               <p
