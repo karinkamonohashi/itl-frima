@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { createWanted, type WantedState } from "./actions";
 import { useT } from "@/components/LangProvider";
 import { isDemo } from "@/lib/demo";
+import { keepOnError } from "@/lib/keep-on-error";
 
 const input = "mt-1.5 h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-900";
 
@@ -20,7 +21,7 @@ export default function WantedForm({ course, title }: { course?: string; title?:
   }, [state]);
 
   return (
-    <form ref={form} action={action} className="rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
+    <form ref={form} action={action} onReset={(e) => keepOnError(e, state.error)} className="rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
       <p className="text-sm font-bold">{t.wanted.write}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">

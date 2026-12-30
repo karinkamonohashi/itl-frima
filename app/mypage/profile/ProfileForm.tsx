@@ -5,6 +5,7 @@ import { saveProfile, type ProfileState } from "./actions";
 import { useT } from "@/components/LangProvider";
 import { label as labelOf } from "@/lib/i18n";
 import { isDemo } from "@/lib/demo";
+import { keepOnError } from "@/lib/keep-on-error";
 
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
 const GRADES = ["1年", "2年", "3年", "4年", "その他"];
@@ -17,7 +18,7 @@ export default function ProfileForm({ nickname, grade, emailNotify }: { nickname
   const [state, action, pending] = useActionState<ProfileState, FormData>(saveProfile, {});
 
   return (
-    <form action={action} className="mt-6 space-y-6">
+    <form action={action} onReset={(e) => keepOnError(e, state.error)} className="mt-6 space-y-6">
       <label className={label}>
         {t.profile.nickname}
         <input
