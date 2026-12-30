@@ -78,7 +78,7 @@ async function WantedStrip({ userId }: { userId: string }) {
           {t.wanted.seeAll} ›
         </Link>
       </div>
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 py-1">
         {items.map((w) => (
           <WantedCard key={w.id} w={w} userId={userId} t={t} lang={lang} compact />
         ))}

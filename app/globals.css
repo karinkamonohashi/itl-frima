@@ -66,6 +66,8 @@
   --background: #ffffff;
   --foreground: #333333;
   --surface: #ffffff;
+  /* 選ぶ丸やスクロールバーなど、ブラウザが描く部品も、暗い画面では暗い色にする */
+  color-scheme: light dark;
 }
 
 @theme inline {

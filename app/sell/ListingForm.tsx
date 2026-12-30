@@ -131,7 +131,7 @@ export default function ListingForm({
             <div className="mt-2 flex flex-wrap gap-2">
               {BOOK_ROLES.map((r) => (
                 <label key={r} className={pill}>
-                  <input type="radio" name="book_role" value={r} defaultChecked={r === (initial?.book_role ?? "")} className="accent-brand-700" />
+                  <input type="radio" name="book_role" value={r} defaultChecked={r === (initial?.book_role ?? "")} className="accent-brand-700 dark:accent-brand-400" />
                   {r ? t.labels.bookRole[r] : t.sell.bookRoleUnknown}
                 </label>
               ))}
@@ -159,7 +159,7 @@ export default function ListingForm({
           <div className="mt-2 flex flex-wrap gap-2">
             {conditions.map((c) => (
               <label key={`${kind}-${c}`} className={pill}>
-                <input type="radio" name="condition" value={c} defaultChecked={c === firstCondition} className="accent-brand-700" />
+                <input type="radio" name="condition" value={c} defaultChecked={c === firstCondition} className="accent-brand-700 dark:accent-brand-400" />
                 {t.labels.conditions[c] ?? c}
               </label>
             ))}
@@ -219,7 +219,7 @@ export default function ListingForm({
             <div className="mt-2 flex flex-wrap gap-2">
               {PAY_METHODS.map((m) => (
                 <label key={m} className={pill}>
-                  <input type="radio" name="pay_method" value={m} defaultChecked={m === (initial?.pay_method ?? "paypay")} className="accent-brand-700" />
+                  <input type="radio" name="pay_method" value={m} defaultChecked={m === (initial?.pay_method ?? "paypay")} className="accent-brand-700 dark:accent-brand-400" />
                   {t.labels.payMethodShort[m]}
                 </label>
               ))}

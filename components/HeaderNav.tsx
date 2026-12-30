@@ -30,7 +30,7 @@ export function HeaderNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`relative rounded-full px-3 py-1.5 text-sm transition hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
+            className={`relative whitespace-nowrap rounded-full px-2 py-1.5 text-sm lg:px-3 transition hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
               active ? "font-bold text-brand-700 dark:text-brand-400" : "text-zinc-600 dark:text-zinc-300"
             }`}
           >

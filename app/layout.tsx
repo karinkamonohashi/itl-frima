@@ -72,7 +72,7 @@ function Logo({ name, tagline }: { name: string; tagline?: string }) {
       {/* オリジナルのマーク：値札（わくなしで大きく） */}
       <LogoTag className="h-10 w-auto shrink-0" />
       <span>
-        <span className="block text-base font-black tracking-tight text-brand-800 dark:text-brand-300">
+        <span className="block whitespace-nowrap text-base font-black tracking-tight text-brand-800 dark:text-brand-300">
           {/* 名前の最初の「i」だけ赤（アイコンの値札と同じ） */}
           {name.startsWith("i") ? (
             <>
@@ -83,7 +83,7 @@ function Logo({ name, tagline }: { name: string; tagline?: string }) {
             name
           )}
         </span>
-        {tagline && <span className="block text-xs text-zinc-500">{tagline}</span>}
+        {tagline && <span className="block text-xs text-zinc-500 md:hidden lg:block">{tagline}</span>}
       </span>
     </LogoLink>
   );
@@ -112,7 +112,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <LangProvider lang={lang}>
       <header className={headerCls}>
-        <div className="mx-auto flex h-full max-w-[1368px] items-center justify-between px-4 md:px-9">
+        <div className="mx-auto flex h-full max-w-[1368px] items-center justify-between px-4 lg:px-9">
           <Logo name={t.meta.brand} tagline={t.meta.tagline} />
           <div className="flex items-center gap-2 md:gap-3">
             <Suspense fallback={<HeaderNavView pathname="" />}>
