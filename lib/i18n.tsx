@@ -461,7 +461,7 @@ const ja = {
     tapMap: "地図をタップしてください",
     mapLabel: "1階マップ",
     mapLabelPin: "1階マップ（📍 の印が待ち合わせ場所）",
-    entrance: "正面入口",
+    mapWords: "",
   },
   thanks: {
     juice: "ジュース代",
@@ -1088,7 +1088,7 @@ const en: Dict = {
     tapMap: "Tap the map",
     mapLabel: "1F map",
     mapLabelPin: "1F map (📍 marks the meeting spot)",
-    entrance: "Main entrance",
+    mapWords: "On the map: エレベーター = elevator, 生協 = co-op shop, 入口 = entrance",
   },
   thanks: {
     juice: "a drink",

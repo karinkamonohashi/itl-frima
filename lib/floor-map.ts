@@ -1,51 +1,26 @@
-// 市ヶ谷田町キャンパス1階の簡易マップのデータ（チャットで待ち合わせのピンを置くのに使う）。
-// 大学の案内パンフレットの1階図をもとに、部屋の位置をおおまかに写したもの（簡略化してある）。
-// 座標は横 100 × 縦 170 のマス目（左上が 0,0）。下側が正面入口。
+// 市ヶ谷田町キャンパス1階の地図（チャットで待ち合わせのピンを置くのに使う）。
+// 絵は iTL 1F Map（https://itl-1f-map.vercel.app/）の物を、作者の許可をもらってそのまま使っている。
+//
+// ピンの位置は、横 0〜100・縦 0〜170 のマス目で保存する（DB の messages_pin_check と同じ）。
+// これは前の地図の時に決めたもの。変えると、すでに送られたピンがずれるので、絵の座標に直すのはここだけでする。
 
-export type Area = {
-  name: string;
-  en: string; // 英語の画面で出す名前
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  kind: "room" | "core";
-  small?: boolean; // 小さい部屋は文字も小さく
-  icon?: Icon; // 部屋の名前の上に出す小さな絵
-  labelX?: number; // 名前のまん中（ほかの部屋と重なって見えない所をよけるとき）
-};
+// 地図の絵の大きさ
+export const MAP_W = 600;
+export const MAP_H = 1100;
 
-export type Icon = "health" | "stairs" | "elevator" | "shop" | "wc";
+// 建物の外の壁の位置。同じ壁どうしを重ねて、マス目と絵を対応させる
+const GRID = { left: 1.7, right: 93, top: 1.7, bottom: 169 };
+const ART = { left: 50, right: 550, top: 50, bottom: 1050 };
+const sx = (ART.right - ART.left) / (GRID.right - GRID.left);
+const sy = (ART.bottom - ART.top) / (GRID.bottom - GRID.top);
 
-// 建物の外形（この中が通路・ホール）
-export const OUTLINE = "1.7,1.7 82,1.7 82,62 93,66 93,169 1.7,169";
+export type Pin = { x: number; y: number };
 
-// 開けた場所の名前（床に書く文字）
-export const OPEN_LABELS = [
-  { name: "コミュニケーションホール", short: "コミュニケ…", en: "Communication Hall", enShort: "Comm. Hall", x: 4, y: 40 },
-  { name: "エントランスホール", short: "エントランスホール", en: "Entrance Hall", enShort: "Entrance Hall", x: 30, y: 148 },
-];
+// 保存した位置 → 絵の上の位置
+export const toArt = (p: Pin): Pin => ({ x: ART.left + (p.x - GRID.left) * sx, y: ART.top + (p.y - GRID.top) * sy });
 
-export const AREAS: Area[] = [
-  { name: "保健センター", en: "Health Center", x: 42, y: 1.7, w: 40, h: 31.7, kind: "room", icon: "health" },
-  { name: "学生相談室", en: "Counsel", x: 43.1, y: 17.3, w: 8.6, h: 16.1, kind: "room", small: true },
-  { name: "庶務課", en: "Admin", x: 65.5, y: 17.3, w: 8.6, h: 15.5, kind: "room", small: true },
-  { name: "中央管理室", en: "Control", x: 74.1, y: 17.3, w: 7.9, h: 15.5, kind: "room", small: true },
-  { name: "階段", en: "Stairs", x: 48.3, y: 41.4, w: 26.4, h: 10.4, kind: "core", icon: "stairs" },
-  { name: "エレベーター", en: "Elevator", x: 44.3, y: 61, w: 32.8, h: 15, kind: "core", icon: "elevator", labelX: 55.5 },
-  { name: "C's shop", en: "C's shop", x: 1.7, y: 76, w: 25.3, h: 28, kind: "room", icon: "shop" },
-  { name: "トイレ", en: "Restrooms", x: 62.6, y: 96, w: 30.4, h: 27, kind: "room", icon: "wc" },
-];
-
-// 開けた場所（待ち合わせしやすい所）。うすく色をつける
-export const HALLS = [
-  { key: "comm", points: "1.7,1.7 42,1.7 42,33.4 44.3,33.4 44.3,76 27,76 27,104 1.7,104" },
-  { key: "entrance", points: "1.7,124 93,124 93,169 1.7,169" },
-] as const;
-
-// 名前のない丸い部屋（エレベーターの右下）
-export const ROUND_ROOM = { cx: 80.5, cy: 80, r: 13.8 };
-
-// マップの大きさ（ピンの位置はこの範囲。DB の messages_pin_check と同じ）
-export const MAP_W = 100;
-export const MAP_H = 170;
+// 絵の上の位置 → 保存する位置（小数1けた。範囲からはみ出したら端に寄せる）
+export function toGrid(p: Pin): Pin {
+  const fit = (v: number, max: number) => Math.round(Math.min(max, Math.max(0, v)) * 10) / 10;
+  return { x: fit(GRID.left + (p.x - ART.left) / sx, 100), y: fit(GRID.top + (p.y - ART.top) / sy, 170) };
+}

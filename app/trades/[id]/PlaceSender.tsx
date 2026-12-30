@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import FloorMap, { type Pin } from "@/components/FloorMap";
+import FloorMap from "@/components/FloorMap";
+import type { Pin } from "@/lib/floor-map";
 import { createClient } from "@/lib/supabase/client";
 import type { Message } from "@/lib/trades";
 import { useT } from "@/components/LangProvider";
@@ -58,9 +59,11 @@ export default function PlaceSender({
         </div>
         <p className="mt-1 text-xs text-zinc-500">{t.place.lead}</p>
 
-        <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-100 p-2 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mt-3 overflow-hidden rounded-xl border border-zinc-200 bg-black dark:border-zinc-800">
           <FloorMap pin={pin} onPick={setPin} />
         </div>
+        {/* 地図の中の文字は日本語なので、英語の画面では訳を添える */}
+        {t.place.mapWords && <p className="mt-2 text-xs text-zinc-500">{t.place.mapWords}</p>}
 
         <input
           value={note}
