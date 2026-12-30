@@ -13,6 +13,7 @@ import { label } from "@/lib/i18n";
 import DemoEnter from "@/components/DemoEnter";
 import DemoRestart from "@/components/DemoRestart";
 import { isDemo } from "@/lib/demo";
+import Avatar from "@/components/Avatar";
 
 // デモ版では出さない項目（使い方の案内・メール・ご意見）
 const HIDE_IN_DEMO = ["/guide", "/welcome", "/mypage/profile", "/mypage/feedback"];
@@ -92,9 +93,7 @@ async function Account() {
   return (
     <div className="mt-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xl font-bold text-white">
-          {(profile?.nickname || email).slice(0, 1).toUpperCase()}
-        </div>
+        <Avatar userId={userId ?? ""} name={(profile?.nickname || email).toUpperCase()} className="h-14 w-14 text-xl" />
         <div className="min-w-0 flex-1">
           <p className={profile?.nickname ? "truncate font-bold" : "font-bold text-zinc-500"}>
             {profile?.nickname || t.mypage.noNickname}

@@ -15,6 +15,7 @@ import { dict, label } from "@/lib/i18n";
 import { findMyActiveTrade, listTradesForListing } from "@/lib/trades";
 import { listComments } from "@/lib/comments";
 import Comments from "./Comments";
+import Avatar from "@/components/Avatar";
 
 async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
   const [userId, lang] = await Promise.all([getCurrentUserId(), getLang()]);
@@ -134,9 +135,7 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           <section className="mt-8">
             <h2 className="text-lg font-semibold md:text-xl">{t.detail.seller}</h2>
             <div className="mt-3 flex items-center gap-3 border-y border-zinc-200 py-3 dark:border-zinc-800">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-base font-semibold text-white">
-                {sellerName.slice(0, 1)}
-              </div>
+              <Avatar userId={l.seller_id} name={sellerName} className="h-12 w-12 text-base" />
               <div className="text-sm">
                 <p className="font-semibold">
                   {sellerName}
