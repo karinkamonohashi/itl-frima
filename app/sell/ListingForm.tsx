@@ -8,6 +8,7 @@ import type { SellState } from "./actions";
 import { useT } from "@/components/LangProvider";
 import { isDemo } from "@/lib/demo";
 import { keepOnError } from "@/lib/keep-on-error";
+import { useSafely } from "@/lib/use-safely";
 
 // lib/listings.ts はサーバー用のコードを含むので、選択肢はここに書く（中身は同じにしておく）
 const CATEGORIES = ["情報技術", "法・政策", "国際・社会", "英語・語学", "数理・教養", "その他"];
@@ -70,7 +71,8 @@ export default function ListingForm({
   const t = useT();
   const submitLabel = editing ? t.sell.editSubmit : t.sell.submit;
   const pendingLabel = editing ? t.sell.editPending : t.sell.pending;
-  const [state, formAction, pending] = useActionState<SellState, FormData>(action, {});
+  const safely = useSafely();
+  const [state, formAction, pending] = useActionState<SellState, FormData>((prev, form) => safely(() => action(prev, form)), {});
   const [mode, setMode] = useState<"fixed" | "free">(initial && initial.price === 0 ? "free" : "fixed");
   const [uploading, setUploading] = useState(false);
   // 教科書か、ほかの物か。授業名のない出品は「ほかの物」

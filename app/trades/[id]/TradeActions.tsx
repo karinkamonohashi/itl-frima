@@ -4,17 +4,19 @@ import { useState, useTransition } from "react";
 import { acceptRequest, declineRequest, markHandedOver, type ActionResult } from "../actions";
 import type { Trade } from "@/lib/trades";
 import { useT } from "@/components/LangProvider";
+import { useSafely } from "@/lib/use-safely";
 
 // 取引の状態と立場に応じて、今押すボタンだけを出す（中止は右上の ⋯ メニューの中）
 export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuyer: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const t = useT();
+  const safely = useSafely();
 
   const run = (fn: (id: string) => Promise<ActionResult>) =>
     start(async () => {
       setError(null);
-      const r = await fn(trade.id);
+      const r = await safely(() => fn(trade.id));
       if (r?.error) setError(r.error);
     });
 

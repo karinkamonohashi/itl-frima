@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSafely } from "@/lib/use-safely";
 import { useActionState, useEffect, useState } from "react";
 import { useT } from "@/components/LangProvider";
 import { finishWelcome, type WelcomeState } from "./actions";
@@ -37,7 +38,8 @@ export default function Welcome({ email, nickname: initialNick }: { email: strin
   const w = t.welcome;
   const [step, setStep] = useState(0);
   const [nick, setNick] = useState(initialNick);
-  const [state, action, pending] = useActionState<WelcomeState, FormData>(finishWelcome, {});
+  const safely = useSafely();
+  const [state, action, pending] = useActionState<WelcomeState, FormData>((prev, form) => safely(() => finishWelcome(prev, form)), {});
   const nickLen = [...nick.trim()].length;
   const last = step === STEPS - 1;
 

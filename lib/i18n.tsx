@@ -50,6 +50,17 @@ const ja = {
     loginWithUni: "大学アカウントでログイン",
     you: "あなた",
   },
+  errors: {
+    title: "うまく表示できませんでした",
+    body: "電波の状態を確かめるか、少し待ってから、もう一度お試しください。",
+    retry: "もう一度試す",
+    home: "ホームへ",
+    notFoundTitle: "ページが見つかりません",
+    notFoundBody: "削除されたか、リンクが間違っているかもしれません。",
+    offline: "通信できませんでした。電波の状態を確かめて、もう一度お試しください。",
+    updated: "アプリが新しくなりました。ページを読み直してから、もう一度お試しください。",
+    failed: "うまくいきませんでした。少し待ってから、もう一度お試しください。",
+  },
   footer: {
     unofficial: "※ 中央大学とは関係のない、学生による非公式サービスです。",
     guide: "使い方",
@@ -110,7 +121,7 @@ const ja = {
     testAccount: "テスト用アカウントでログイン",
   },
   home: {
-    loadFailed: "教科書の一覧を読み込めませんでした。データベースの準備（docs/SETUP_DATABASE.md）が済んでいるか確認してください。",
+    loadFailed: "教科書の一覧を読み込めませんでした。少し待ってから、ページを読み直してください。",
     searchPlaceholder: "授業名・教科書名・先生名でさがす",
     searchLabel: "教科書をさがす",
     all: "すべて",
@@ -362,7 +373,7 @@ const ja = {
   },
   trades: {
     title: "やりとり",
-    loadFailed: "やりとりを読み込めませんでした。データベースの準備（docs/SETUP_DATABASE.md の 0002）が済んでいるか確認してください。",
+    loadFailed: "やりとりを読み込めませんでした。少し待ってから、ページを読み直してください。",
     none: "ありません",
     buying: "購入",
     selling: "出品",
@@ -493,7 +504,7 @@ const ja = {
   },
   likes: {
     title: "いいね",
-    loadFailed: "いいねを読み込めませんでした。データベースの準備（0003_likes.sql）が済んでいるか確認してください。",
+    loadFailed: "いいねを読み込めませんでした。少し待ってから、ページを読み直してください。",
     empty: "気になる教科書の ♡ を押すと、ここに表示されます。",
     browse: "教科書をさがす",
     summary: (n: number, open: number) => `${n}冊（うち販売中 ${open}冊）・いいねは相手に通知されません`,
@@ -667,6 +678,17 @@ const en: Dict = {
     loginWithUni: "Log in with your university account",
     you: "You",
   },
+  errors: {
+    title: "Something went wrong",
+    body: "Check your connection, or wait a moment, and try again.",
+    retry: "Try again",
+    home: "Go to Home",
+    notFoundTitle: "Page not found",
+    notFoundBody: "It may have been deleted, or the link may be wrong.",
+    offline: "Couldn't connect. Check your connection and try again.",
+    updated: "The app has been updated. Reload the page and try again.",
+    failed: "Something went wrong. Please wait a moment and try again.",
+  },
   footer: {
     unofficial: "* An unofficial service run by students. Not affiliated with Chuo University.",
     guide: "How to use",
@@ -727,7 +749,7 @@ const en: Dict = {
     testAccount: "Log in with a test account",
   },
   home: {
-    loadFailed: "Couldn't load textbooks. Check that the database is set up (docs/SETUP_DATABASE.md).",
+    loadFailed: "Couldn't load textbooks. Please wait a moment and reload the page.",
     searchPlaceholder: "Search by course, book or professor",
     searchLabel: "Search textbooks",
     all: "All",
@@ -978,7 +1000,7 @@ const en: Dict = {
   },
   trades: {
     title: "Trades",
-    loadFailed: "Couldn't load trades. Check that the database is set up (0002 in docs/SETUP_DATABASE.md).",
+    loadFailed: "Couldn't load trades. Please wait a moment and reload the page.",
     none: "None",
     buying: "Buying",
     selling: "Selling",
@@ -1109,7 +1131,7 @@ const en: Dict = {
   },
   likes: {
     title: "Likes",
-    loadFailed: "Couldn't load likes. Check that the database is set up (0003_likes.sql).",
+    loadFailed: "Couldn't load likes. Please wait a moment and reload the page.",
     empty: "Tap ♡ on a book you're interested in and it'll show up here.",
     browse: "Browse textbooks",
     summary: (n, open) => `${n} ${n === 1 ? "book" : "books"} (${open} on sale) · Sellers aren't notified of likes`,
@@ -1326,6 +1348,7 @@ export function knownDbError(message: string | undefined, lang: Lang) {
   return message && message in DB_ERRORS ? translateDbError(message, lang) : null;
 }
 export function translateDbError(message: string, lang: Lang) {
-  if (lang === "ja") return message;
-  return DB_ERRORS[message] ?? "Something went wrong. Please try again.";
+  // 自分たちで決めた文は日本語なので、そのまま出す。日本語でない文は DB の中の英語のエラーなので、見せない
+  if (lang === "ja") return /[ぁ-んァ-ヶ一-龠]/.test(message) ? message : dict(lang).errors.failed;
+  return DB_ERRORS[message] ?? dict(lang).errors.failed;
 }

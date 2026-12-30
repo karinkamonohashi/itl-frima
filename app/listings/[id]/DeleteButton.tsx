@@ -3,12 +3,14 @@
 import { useState, useTransition } from "react";
 import { deleteListing } from "./actions";
 import { useT } from "@/components/LangProvider";
+import { useSafely } from "@/lib/use-safely";
 
 export default function DeleteButton({ id }: { id: string }) {
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const t = useT();
+  const safely = useSafely();
 
   if (!asking) {
     return (
@@ -30,7 +32,7 @@ export default function DeleteButton({ id }: { id: string }) {
           disabled={pending}
           onClick={() =>
             start(async () => {
-              const r = await deleteListing(id);
+              const r = await safely(() => deleteListing(id));
               if (r?.error) setError(r.error);
             })
           }

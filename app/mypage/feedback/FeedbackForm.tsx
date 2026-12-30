@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useSafely } from "@/lib/use-safely";
 import { sendFeedback, type FeedbackState } from "./actions";
 import { useT } from "@/components/LangProvider";
 import { keepOnError } from "@/lib/keep-on-error";
@@ -12,7 +13,8 @@ const MAX = 1000;
 export default function FeedbackForm() {
   const t = useT();
   const f = t.feedback;
-  const [state, action, pending] = useActionState<FeedbackState, FormData>(sendFeedback, {});
+  const safely = useSafely();
+  const [state, action, pending] = useActionState<FeedbackState, FormData>((prev, form) => safely(() => sendFeedback(prev, form)), {});
   const [text, setText] = useState("");
   const ua = useRef<HTMLInputElement>(null);
 

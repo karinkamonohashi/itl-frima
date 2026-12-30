@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { requestListing } from "@/app/trades/actions";
 import { useT } from "@/components/LangProvider";
+import { useSafely } from "@/lib/use-safely";
 
 // 出品詳細の下に固定で出るボタン
 export default function WantButton({
@@ -22,6 +23,7 @@ export default function WantButton({
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const t = useT();
+  const safely = useSafely();
 
   const bar = (child: React.ReactNode) => (
     <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-zinc-200 bg-surface/95 px-4 py-3 backdrop-blur dark:border-zinc-800 md:static md:mt-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
@@ -61,7 +63,8 @@ export default function WantButton({
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const r = await requestListing(listingId);
+            setError(null);
+            const r = await safely(() => requestListing(listingId));
             if (r?.error) setError(r.error);
           })
         }

@@ -76,7 +76,9 @@ export async function listMyTrades() {
 export async function getTrade(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.from("transactions").select(TRADE_COLUMNS).eq("id", id).maybeSingle();
-  if (error || !data) return null;
+  // id の形が正しくない（22P02）なら「見つかりません」。それ以外の失敗は「読み込めなかった」なので、エラー画面へ
+  if (error && error.code !== "22P02") throw error;
+  if (!data) return null;
   const { data: msgs } = await supabase
     .from("messages")
     .select("id, transaction_id, sender_id, body, kind, pin_x, pin_y, photo, created_at")

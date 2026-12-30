@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSafely } from "@/lib/use-safely";
 import { saveProfile, type ProfileState } from "./actions";
 import { useT } from "@/components/LangProvider";
 import { label as labelOf } from "@/lib/i18n";
@@ -15,7 +16,8 @@ const hint = "mt-1.5 block text-xs font-normal text-zinc-500";
 
 export default function ProfileForm({ nickname, grade, emailNotify }: { nickname: string; grade: string; emailNotify: boolean }) {
   const t = useT();
-  const [state, action, pending] = useActionState<ProfileState, FormData>(saveProfile, {});
+  const safely = useSafely();
+  const [state, action, pending] = useActionState<ProfileState, FormData>((prev, form) => safely(() => saveProfile(prev, form)), {});
 
   return (
     <form action={action} onReset={(e) => keepOnError(e, state.error)} className="mt-6 space-y-6">
