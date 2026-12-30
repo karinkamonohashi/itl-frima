@@ -8,7 +8,7 @@ import { timeAgo, type Dict, type Lang } from "@/lib/i18n";
 export default function WantedCard({ w, userId, t, lang, compact = false }: { w: WantedPost; userId: string; t: Dict; lang: Lang; compact?: boolean }) {
   const mine = w.author_id === userId;
   const name = mine ? t.wanted.mine : w.author?.nickname || t.common.someStudent;
-  const color = compact ? "bg-white dark:bg-[#2c2415]" : "bg-surface ring-1 ring-zinc-200 dark:ring-zinc-800";
+  const color = compact ? "bg-white dark:bg-zinc-800" : "bg-surface ring-1 ring-zinc-200 dark:ring-zinc-800";
   return (
     <div className={`flex w-full min-w-0 flex-col break-words rounded-xl p-4 text-foreground ${color}`}>
       {/* 上の小さい行：ホームは授業名、一覧は名前。右に時間 */}

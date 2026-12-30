@@ -69,14 +69,14 @@ function Toggle({ href, on, children }: { href: string; on: boolean; children: R
 
 const WANTED_MAX = 12; // ホームに並べる数。これより多い時は、最後に「すべて見る」のカードを足す
 
-// ホームの「探しています」。出品とまちがえないように、山吹色の帯に入れて、横にスクロールするカードを並べる
+// ホームの「探しています」。出品とまちがえないように、帯に入れて、横にスクロールするカードを並べる
 async function WantedStrip({ userId }: { userId: string }) {
   const [t, lang, items] = await Promise.all([getT(), getLang(), listWanted(WANTED_MAX + 1)]);
   if (!items.length) return null;
   return (
     <section
       aria-labelledby="wanted-heading"
-      className="-mx-4 mb-7 mt-4 bg-accent-100 px-4 py-4 text-accent-900 md:mx-0 md:rounded-2xl md:px-5 dark:bg-accent-950 dark:text-white"
+      className="-mx-4 mb-7 mt-4 bg-accent-100 px-4 py-4 text-accent-900 md:mx-0 md:rounded-2xl md:px-5 dark:bg-zinc-900 dark:text-white"
     >
       <ScrollRow
         heading={
