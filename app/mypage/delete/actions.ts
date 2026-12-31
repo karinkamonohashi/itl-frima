@@ -26,12 +26,14 @@ export async function deleteAccount(_prev: DeleteState, form: FormData): Promise
     .in("status", ["requested", "accepted"]);
   if (count) return { error: t.deleteAccount.errOngoing };
 
-  // ② 出品の写真と、自分がチャットに送った写真
-  const [{ data: mine }, { data: chats }] = await Promise.all([
+  // ② 出品の写真とアイコン、自分がチャットに送った写真
+  const [{ data: mine }, { data: me }, { data: chats }] = await Promise.all([
     supabase.from("listings").select("photos").eq("seller_id", uid),
+    supabase.from("profiles").select("avatar").eq("id", uid).maybeSingle(),
     supabase.from("messages").select("photo").eq("sender_id", uid).not("photo", "is", null),
   ]);
   const listingPhotos = (mine ?? []).flatMap((l) => (l.photos as string[] | null) ?? []);
+  if (me?.avatar) listingPhotos.push(me.avatar as string); // アイコンも同じ置き場にある
   const chatPhotos = (chats ?? []).map((m) => m.photo as string);
   if (listingPhotos.length) await supabase.storage.from(PHOTO_BUCKET).remove(listingPhotos);
   if (chatPhotos.length) await supabase.storage.from(CHAT_PHOTO_BUCKET).remove(chatPhotos);

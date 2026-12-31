@@ -135,13 +135,12 @@ async function Detail({ params }: Pick<PageProps<"/listings/[id]">, "params">) {
           <section className="mt-8">
             <h2 className="text-lg font-semibold md:text-xl">{t.detail.seller}</h2>
             <div className="mt-3 flex items-center gap-3 border-y border-zinc-200 py-3 dark:border-zinc-800">
-              <Avatar userId={l.seller_id} name={sellerName} className="h-12 w-12 text-base" />
+              <Avatar userId={l.seller_id} photo={l.seller?.avatar} name={sellerName} className="h-12 w-12 text-base" />
               <div className="text-sm">
                 <p className="font-semibold">
                   {sellerName}
                   {isMine && <span className="ml-2 text-xs font-normal text-zinc-500">（{t.common.you}）</span>}
                 </p>
-                {l.seller?.grade && <p className="text-xs text-zinc-500">{label(t.labels.grades, l.seller.grade)}</p>}
               </div>
             </div>
           </section>

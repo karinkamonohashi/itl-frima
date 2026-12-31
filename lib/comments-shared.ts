@@ -6,9 +6,9 @@ export type ListingComment = {
   author_id: string;
   body: string;
   created_at: string;
-  author?: { nickname: string | null } | null;
+  author?: { nickname: string | null; avatar: string | null } | null;
 };
 
-export const COMMENT_COLS = "id, listing_id, author_id, body, created_at, author:profiles(nickname)";
+export const COMMENT_COLS = "id, listing_id, author_id, body, created_at, author:profiles(nickname, avatar)";
 export const COMMENT_MAX = 500;
 

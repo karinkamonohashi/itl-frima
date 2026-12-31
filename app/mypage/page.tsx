@@ -9,7 +9,6 @@ import { listMyListings } from "@/lib/listings";
 import { getLikeCounts } from "@/lib/likes";
 import { getT } from "@/lib/i18n-server";
 import LangSwitch from "@/components/LangSwitch";
-import { label } from "@/lib/i18n";
 import DemoEnter from "@/components/DemoEnter";
 import DemoRestart from "@/components/DemoRestart";
 import { isDemo } from "@/lib/demo";
@@ -56,14 +55,14 @@ async function Account() {
   const t = await getT();
   let email: string | undefined;
   let userId: string | undefined;
-  let profile: { nickname: string | null; grade: string | null } | null = null;
+  let profile: { nickname: string | null; avatar: string | null } | null = null;
   if (isSupabaseConfigured) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getClaims();
     email = data?.claims?.email as string | undefined;
     userId = data?.claims?.sub as string | undefined;
     if (userId) {
-      const { data: p } = await supabase.from("profiles").select("nickname, grade").eq("id", userId).maybeSingle();
+      const { data: p } = await supabase.from("profiles").select("nickname, avatar").eq("id", userId).maybeSingle();
       profile = p;
     }
   }
@@ -93,13 +92,10 @@ async function Account() {
   return (
     <div className="mt-6">
       <div className="flex items-center gap-3">
-        <Avatar userId={userId ?? ""} name={(profile?.nickname || email).toUpperCase()} className="h-14 w-14 text-xl" />
+        <Avatar userId={userId ?? ""} photo={profile?.avatar} name={(profile?.nickname || email).toUpperCase()} className="h-14 w-14 text-xl" />
         <div className="min-w-0 flex-1">
           <p className={profile?.nickname ? "truncate font-bold" : "font-bold text-zinc-500"}>
             {profile?.nickname || t.mypage.noNickname}
-            {profile?.grade && (
-              <span className="ml-2 text-xs font-normal text-zinc-500">{label(t.labels.grades, profile.grade)}</span>
-            )}
           </p>
           <p className="truncate text-sm text-zinc-500">{email}</p>
         </div>
