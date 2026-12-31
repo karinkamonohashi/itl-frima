@@ -76,7 +76,7 @@ async function WantedStrip({ userId }: { userId: string }) {
   return (
     <section
       aria-labelledby="wanted-heading"
-      className="-mx-4 mb-7 mt-4 bg-accent-100 px-4 py-4 text-accent-900 md:mx-0 md:rounded-2xl md:px-5 dark:bg-zinc-900 dark:text-white"
+      className="-mx-4 mb-7 mt-4 bg-accent-100 px-4 py-4 text-zinc-950 md:mx-0 md:rounded-2xl md:px-5 dark:bg-zinc-900 dark:text-white"
     >
       <ScrollRow
         heading={
@@ -100,7 +100,7 @@ async function WantedStrip({ userId }: { userId: string }) {
         ))}
         {items.length > WANTED_MAX && (
           <li className="flex w-32 shrink-0 snap-start">
-            <Link href="/wanted" className="flex flex-1 items-center justify-center rounded-xl border border-accent-900/30 text-sm font-bold dark:border-white/30">
+            <Link href="/wanted" className="flex flex-1 items-center justify-center rounded-xl border border-zinc-950/30 text-sm font-bold dark:border-white/30">
               {t.wanted.seeAll} ›
             </Link>
           </li>

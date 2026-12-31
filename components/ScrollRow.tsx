@@ -37,7 +37,7 @@ export default function ScrollRow({ heading, children }: { heading: React.ReactN
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: calm ? "auto" : "smooth" });
   };
-  const arrow = "flex h-10 w-10 items-center justify-center rounded-full border border-accent-900/30 text-xl leading-none disabled:opacity-30 dark:border-white/30";
+  const arrow = "flex h-10 w-10 items-center justify-center rounded-full border border-zinc-950/30 text-xl leading-none disabled:opacity-30 dark:border-white/30";
 
   return (
     <>
