@@ -18,9 +18,9 @@ export default function FloorMap({
 }) {
   const t = useT();
   const at = pin ? toArt(pin) : null;
-  const size = small ? 150 : 84; // ピンの大きさ。小さい表示では、見えるように大きくする
+  const scale = small ? 9.2 : 7.5; // ピンの大きさ。小さい表示では、見えるように大きくする
   // 上の端の近くのピンは、頭が切れないように上をあける。選んでいる途中は地図が動くと困るので、しない
-  const top = at && !onPick ? Math.min(0, at.y - size - 8) : 0;
+  const top = at && !onPick ? Math.min(0, at.y - scale * 9) : 0;
 
   function pick(e: React.MouseEvent<SVGSVGElement>) {
     if (!onPick) return;
@@ -44,10 +44,12 @@ export default function FloorMap({
     >
       <image href="/map/itl-1f-map.svg" width={MAP_W} height={MAP_H} />
       {at && (
-        <g transform={`translate(${at.x} ${at.y})`} className="pointer-events-none">
+        <g transform={`translate(${at.x} ${at.y}) scale(${scale})`} className="pointer-events-none">
           {/* 場所を選んでいる時だけ、まわりがふわっと広がる（動きを減らす設定の人には出さない） */}
-          {onPick && <circle r={20} className="origin-center fill-[#e83421]/40 [transform-box:fill-box] motion-safe:animate-ping" />}
-          <image href="/map/pin.svg" x={-size / 2} y={-size} width={size} height={size} />
+          {onPick && <circle r={3.2} className="origin-center fill-[#e0283f]/40 [transform-box:fill-box] motion-safe:animate-ping" />}
+          <ellipse cy={0.2} rx={2.2} ry={0.8} className="fill-black/20" />
+          <path d="M0 0 C-3.4 -3.8 -3.4 -8.2 0 -8.2 C3.4 -8.2 3.4 -3.8 0 0Z" className="fill-[#e0283f] stroke-white" strokeWidth={0.6} />
+          <circle cy={-5.4} r={1.2} className="fill-white" />
         </g>
       )}
     </svg>
