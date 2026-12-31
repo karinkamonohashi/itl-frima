@@ -58,6 +58,7 @@ export function HeaderNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
       </Link>
       <Link
         href="/sell"
+        data-guide="nav-sell"
         className="ml-2 flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>

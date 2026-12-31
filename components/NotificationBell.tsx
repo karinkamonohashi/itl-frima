@@ -35,6 +35,7 @@ export default function NotificationBell({ initial }: { initial: number }) {
   return (
     <Link
       href="/notifications"
+      data-guide="bell"
       aria-label={count > 0 ? `${t.notifications.bell}（${t.notifications.unread(count)}）` : t.notifications.bell}
       className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
     >

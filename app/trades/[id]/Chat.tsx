@@ -356,6 +356,7 @@ export default function Chat({
           return (
             <div
               key={m.id}
+              data-guide={mine ? "mine" : undefined}
               className={`flex ${mine ? "justify-end" : "justify-start"}`}
             >
               <div
@@ -399,7 +400,7 @@ export default function Chat({
       {canSend && (
         <div className="-mx-4 shrink-0 border-t border-zinc-200 bg-background px-4 pb-2 pt-2 dark:border-zinc-800">
           {/* 場所を送るボタンは定型文と同じ列に入れて、入力欄まわりを小さく保つ（メッセージが見やすいように） */}
-          <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+          <div data-guide="suggest" className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
             <button
               type="button"
               onClick={() => setPlacing(true)}
@@ -455,6 +456,7 @@ export default function Chat({
             )}
             <input
               ref={input}
+              data-guide="chat-input"
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={1000}
@@ -462,6 +464,7 @@ export default function Chat({
               className="h-10 min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 text-base dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
+              data-guide="chat-send"
               disabled={sending || !text.trim()}
               className="h-10 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
             >

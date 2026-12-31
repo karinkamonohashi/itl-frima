@@ -43,7 +43,7 @@ async function TradeList() {
             const other = (iAmBuyer ? t.seller?.nickname : t.buyer?.nickname) || d.common.someStudent;
             return (
               <li key={t.id}>
-                <Link href={`/trades/${t.id}`} className="flex gap-3 py-3">
+                <Link href={`/trades/${t.id}`} data-guide={t.status === "requested" && !iAmBuyer ? "request-row" : undefined} className="flex gap-3 py-3">
                   <div className="w-12 shrink-0">
                     <BookCover title="" color={coverColor(t.listing_id)} photo={t.listing?.photos?.[0]} />
                   </div>

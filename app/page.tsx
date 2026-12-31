@@ -9,7 +9,7 @@ import { getLang, getT } from "@/lib/i18n-server";
 import ScrollRow from "@/components/ScrollRow";
 import WantedCard from "@/components/WantedCard";
 import { listWanted } from "@/lib/wanted";
-import DemoPanel, { listDemoTrades } from "@/components/DemoPanel";
+import DemoPanel, { hasDemoTrades } from "@/components/DemoPanel";
 import { isDemo } from "@/lib/demo";
 
 // 検索・絞り込み・並び替えは、ぜんぶ URL（?q=...&f=...&sort=...）に入れる。
@@ -87,7 +87,7 @@ async function WantedStrip({ userId }: { userId: string }) {
               </h2>
               <p className="text-xs">{t.wanted.homeHint}</p>
             </div>
-            <Link href="/wanted" className="shrink-0 py-2 text-sm font-bold">
+            <Link href="/wanted" data-guide="wanted" className="shrink-0 py-2 text-sm font-bold">
               {t.wanted.seeAll} ›
             </Link>
           </>
@@ -144,12 +144,11 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   }
 
   // デモ版で取引が1つもない＝ゲストの記録が片づけられたあと。もう一度入り口から
-  const demoTrades = isDemo ? await listDemoTrades() : [];
-  if (isDemo && demoTrades.length === 0) return <LoginPrompt />;
+  if (isDemo && !(await hasDemoTrades())) return <LoginPrompt />;
 
   return (
     <>
-      {isDemo && !filtered && <DemoPanel userId={userId} trades={demoTrades} />}
+      {isDemo && !filtered && <DemoPanel />}
       {/* 上にくっついてくる検索バー。スクロールしてもすぐ探せる */}
       <div className="sticky top-14 z-10 -mx-4 border-b border-zinc-200/70 bg-background/95 px-4 pb-2 pt-3 backdrop-blur dark:border-zinc-800/70">
         <form action="/" role="search" className="relative">

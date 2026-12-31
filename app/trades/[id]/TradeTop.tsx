@@ -63,7 +63,7 @@ export function TradeInfo({ trade: t, iAmBuyer, userId, d }: { trade: Trade; iAm
 
   // 状況のひとことと、今押すボタンだけ
   return (
-    <div className="mb-3">
+    <div className="mb-3" data-guide={t.status === "completed" ? "completed" : undefined}>
       <div
         className={
           active
