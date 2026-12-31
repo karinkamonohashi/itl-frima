@@ -14,7 +14,9 @@ import { useT } from "./LangProvider";
 type StepKey = keyof Dict["demo"]["steps"];
 type Step = { key: StepKey; el: HTMLElement; n: number; example?: string };
 type Found = Step | "done" | null;
-type Box = { top: number; left: number; width: number; height: number };
+// 枠とふきだしの場所。stuck = ヘッダーや下のメニューのように、スクロールしても動かない所にある物。
+// それ以外はページの中の位置で置くので、スクロールするとページと一緒に動く（後から追いかけて揺れない）
+type Box = { top: number; left: number; width: number; height: number; stuck: boolean; below: boolean };
 type View = { key: StepKey | "done" | "lost"; n: number; box: Box | null; button: "example" | "next" | "show" | null };
 
 const TOTAL = { take: 5, give: 13, find: 5 };
@@ -135,6 +137,22 @@ function onScreen(el: HTMLElement, r: DOMRect) {
   return middle > top && middle < bottom;
 }
 
+function isStuck(el: HTMLElement) {
+  for (let p: HTMLElement | null = el; p; p = p.parentElement) if (/fixed|sticky/.test(getComputedStyle(p).position)) return true;
+  return false;
+}
+
+// 枠の場所を測る。ふきだしの上下は、はみ出す時だけ変える（スクロール中に行ったり来たりしないように）
+function measure(el: HTMLElement, r: DOMRect, before: boolean | null): Box {
+  const roomBelow = r.bottom + 90 < window.innerHeight;
+  const roomAbove = r.top - 80 > HEADER;
+  const below = before === null ? r.bottom + 170 < window.innerHeight || !roomAbove : before ? roomBelow || !roomAbove : !roomAbove && roomBelow;
+  const stuck = isStuck(el);
+  const left = Math.max(2, Math.round(r.left) - 6);
+  const right = Math.min(document.documentElement.clientWidth - 2, Math.round(r.right) + 6);
+  return { top: Math.round(r.top + (stuck ? 0 : window.scrollY)) - 6, left, width: right - left, height: Math.round(r.height) + 12, stuck, below };
+}
+
 // 例を入れる。人が打った時と同じように、React にも伝える
 function type(el: HTMLElement, value: string) {
   const input = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el : el.querySelector("input");
@@ -160,6 +178,7 @@ export default function DemoGuide() {
     let lastKey = "";
     let since = Date.now(); // 今の案内になった時刻
     let refreshed = 0;
+    let below: boolean | null = null; // 今のふきだしの向き
 
     const tick = () => {
       const g = getGuide();
@@ -176,6 +195,7 @@ export default function DemoGuide() {
         lastKey = key;
         since = Date.now();
         refreshed = 0;
+        below = null;
         if (found && found !== "done") {
           const r = found.el.getBoundingClientRect();
           if (!onScreen(found.el, r)) found.el.scrollIntoView({ block: "center" });
@@ -206,18 +226,34 @@ export default function DemoGuide() {
         found.el.scrollIntoView({ block: "center" });
         r = found.el.getBoundingClientRect();
       }
-      const box = onScreen(found.el, r) ? { top: Math.round(r.top), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height) } : null;
+      const box = onScreen(found.el, r) ? measure(found.el, r, below) : null;
+      if (box) below = box.below;
       const input = found.example ? inputOf(found.el) : null;
       const button = !box ? "show" : !input ? null : input.value.trim() ? "next" : "example";
       const next: View = { key: found.key, n: found.n, box, button };
       setView((v) => (JSON.stringify(v) === JSON.stringify(next) ? v : next));
     };
 
-    const timer = setInterval(tick, 120);
+    // 描くたびに、光らせている物が動いていないか見る。動いていなければ何もしない
+    let frame = 0;
+    let last = 0;
+    let spot = "";
+    const watch = (now: number) => {
+      const el = target.current?.el;
+      const r = el?.isConnected ? el.getBoundingClientRect() : null;
+      const at = r ? `${r.top + window.scrollY},${r.top},${r.left},${r.width},${r.height}` : "";
+      if (at !== spot || now - last > 120) {
+        spot = at;
+        last = now;
+        tick();
+      }
+      frame = requestAnimationFrame(watch);
+    };
+    frame = requestAnimationFrame(watch);
     window.addEventListener("scroll", tick, true);
     window.addEventListener("resize", tick);
     return () => {
-      clearInterval(timer);
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", tick, true);
       window.removeEventListener("resize", tick);
     };
@@ -240,8 +276,13 @@ export default function DemoGuide() {
   // ふきだしは、光らせた所の下。画面の下の方なら、入力欄やメニューを隠さないように上。光らせる所がなければ、ヘッダーのすぐ下
   const width = Math.min(280, window.innerWidth - 24);
   const left = box ? Math.min(Math.max(12, box.left + box.width / 2 - width / 2), window.innerWidth - width - 12) : (window.innerWidth - width) / 2;
-  const below = !!box && box.top + box.height + 170 < window.innerHeight;
-  const place: React.CSSProperties = !box ? { top: HEADER + 10 } : below ? { top: box.top + box.height + 14 } : { bottom: window.innerHeight - box.top + 14 };
+  const below = !!box?.below;
+  const place: React.CSSProperties = !box
+    ? { top: HEADER + 10 }
+    : below
+      ? { top: box.top + box.height + 10 }
+      : { top: box.top - 10, transform: "translateY(-100%)" };
+  const position = box && !box.stuck ? "absolute" : "fixed";
   const arrow = box ? Math.min(Math.max(18, box.left + box.width / 2 - left), width - 18) : 0;
   const link = "h-9 rounded-full bg-white px-4 text-sm font-bold text-blue-700";
 
@@ -250,11 +291,11 @@ export default function DemoGuide() {
       {box && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-40 rounded-xl ring-4 ring-blue-600 motion-safe:animate-pulse"
-          style={{ top: box.top - 4, left: box.left - 4, width: box.width + 8, height: box.height + 8 }}
+          className={`pointer-events-none ${position} z-40 rounded-xl border-4 border-blue-600`}
+          style={{ top: box.top, left: box.left, width: box.width, height: box.height }}
         />
       )}
-      <div data-demo-guide className="fixed z-40 rounded-xl bg-blue-600 text-white shadow-xl" style={{ ...place, left, width }}>
+      <div data-demo-guide className={`${position} z-40 rounded-xl bg-blue-600 text-white shadow-xl`} style={{ ...place, left, width }}>
         {box && (
           <span
             aria-hidden
