@@ -36,6 +36,7 @@ export function BottomNavView({ pathname, tradeBadge = 0 }: { pathname: string; 
               <li key={t.href} className="flex justify-center">
                 <Link
                   href={t.href}
+                  data-guide="nav-sell"
                   className="-mt-4 flex flex-col items-center gap-0.5 text-xs font-bold text-brand-800 dark:text-brand-300"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg shadow-brand-700/30 ring-4 ring-surface dark:bg-brand-400 dark:text-brand-950">

@@ -9,6 +9,7 @@ import { countUnreadNotifications } from "@/lib/notifications";
 import { getCurrentUserId } from "@/lib/listings";
 import { countTradesNeedingMe } from "@/lib/trades";
 import LangProvider from "@/components/LangProvider";
+import DemoGuide from "@/components/DemoGuide";
 import { getLang } from "@/lib/i18n-server";
 import { dict } from "@/lib/i18n";
 import { isDemo } from "@/lib/demo";
@@ -128,6 +129,11 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <Suspense fallback={<BottomNavView pathname="" />}>
         <NavWithBadge />
       </Suspense>
+      {isDemo && (
+        <Suspense fallback={null}>
+          <DemoGuide />
+        </Suspense>
+      )}
     </LangProvider>
   );
 }

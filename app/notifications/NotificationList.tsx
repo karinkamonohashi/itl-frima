@@ -19,7 +19,7 @@ export default function NotificationList({ items, t, lang }: { items: Notificati
         const unread = !n.read_at;
         return (
           <li key={n.id}>
-            <Link href={notificationHref(n)} className={`flex gap-3 px-4 py-3 ${unread ? "bg-brand-50/60 dark:bg-brand-950/30" : ""}`}>
+            <Link href={notificationHref(n)} data-guide="notice" className={`flex gap-3 px-4 py-3 ${unread ? "bg-brand-50/60 dark:bg-brand-950/30" : ""}`}>
               {/* 読んでいないものには点をつける */}
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${unread ? "bg-rose-500" : "bg-transparent"}`} aria-hidden />
               <span className="min-w-0 flex-1">

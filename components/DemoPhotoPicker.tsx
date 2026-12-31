@@ -17,7 +17,7 @@ export default function DemoPhotoPicker({ initial = [] }: { initial?: string[] }
   }
 
   return (
-    <div>
+    <div data-guide="photos">
       <input type="hidden" name="photos" value={JSON.stringify(picked)} />
       <div className="grid grid-cols-4 gap-2 sm:max-w-md">
         {options.map((p, i) => {

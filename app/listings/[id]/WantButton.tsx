@@ -35,7 +35,7 @@ export default function WantButton({
 
   if (isMine) {
     return bar(
-      <Link href="/trades" className={`${btn} border border-brand-700 text-brand-800 dark:border-brand-500 dark:text-brand-300`}>
+      <Link href="/trades" data-guide={requestCount > 0 ? "requests" : undefined} className={`${btn} border border-brand-700 text-brand-800 dark:border-brand-500 dark:text-brand-300`}>
         {requestCount > 0 ? t.want.requests(requestCount) : t.want.mine}
       </Link>,
     );
@@ -43,7 +43,7 @@ export default function WantButton({
 
   if (myTradeId) {
     return bar(
-      <Link href={`/trades/${myTradeId}`} className={primary}>
+      <Link href={`/trades/${myTradeId}`} data-guide="want" className={primary}>
         {t.want.viewTrade}
       </Link>,
     );
@@ -60,6 +60,7 @@ export default function WantButton({
   return bar(
     <>
       <button
+        data-guide="want"
         disabled={pending}
         onClick={() =>
           start(async () => {

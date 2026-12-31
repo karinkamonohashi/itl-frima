@@ -23,7 +23,7 @@ export default function WantedForm({ course, title }: { course?: string; title?:
   }, [state]);
 
   return (
-    <form ref={form} action={action} onReset={(e) => keepOnError(e, state.error)} className="rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
+    <form ref={form} data-guide="wanted-form" action={action} onReset={(e) => keepOnError(e, state.error)} className="rounded-xl bg-surface p-4 ring-1 ring-zinc-200 dark:ring-zinc-800">
       <p className="text-sm font-bold">{t.wanted.write}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
@@ -47,7 +47,7 @@ export default function WantedForm({ course, title }: { course?: string; title?:
         {pending ? t.wanted.pending : t.wanted.submit}
       </button>
       {state.error && <p className="mt-2 text-sm text-red-700 dark:text-red-400">{state.error}</p>}
-      {state.posted && <p className="mt-2 text-sm text-brand-700 dark:text-brand-400">{isDemo ? t.demo.wantedPosted : t.wanted.posted}</p>}
+      {state.posted && <p data-guide="posted" className="mt-2 text-sm text-brand-700 dark:text-brand-400">{isDemo ? t.demo.wantedPosted : t.wanted.posted}</p>}
     </form>
   );
 }

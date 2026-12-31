@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { resetGuide } from "@/lib/demo-guide";
 import { useT } from "./LangProvider";
 
 // 「最初からやり直す」。自分の見本データを消して、最初の状態を作り直す（supabase/demo/guest.sql の demo_restart）。
@@ -22,6 +23,7 @@ export default function DemoRestart({ className = "" }: { className?: string }) 
       failed = !!(await supabase.auth.signInAnonymously()).error;
     }
     setPending(false);
+    resetGuide();
     if (failed) alert(t.demo.enterFailed);
     router.push("/");
     router.refresh();

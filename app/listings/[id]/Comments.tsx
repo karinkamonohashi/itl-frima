@@ -67,7 +67,7 @@ export default function Comments({
   }
 
   return (
-    <section className="mt-8" id="comments">
+    <section className="mt-8" id="comments" data-guide={sellerId === userId ? "my-listing" : undefined}>
       <h2 className="text-lg font-semibold md:text-xl">{c.title(comments.length)}</h2>
 
       {comments.length === 0 ? (
@@ -79,7 +79,7 @@ export default function Comments({
             const isSeller = m.author_id === sellerId;
             const canDelete = m.author_id === userId || sellerId === userId;
             return (
-              <li key={m.id} className="flex gap-3">
+              <li key={m.id} data-guide={m.author_id === userId ? "my-comment" : undefined} className="flex gap-3">
                 <Avatar userId={m.author_id} photo={m.author?.avatar} name={name} className="h-9 w-9 text-sm" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500">
@@ -113,6 +113,7 @@ export default function Comments({
       {canWrite ? (
         <form onSubmit={post} className="mt-5">
           <textarea
+            data-guide="comment"
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={COMMENT_MAX}
@@ -127,6 +128,7 @@ export default function Comments({
               {[...text].length}/{COMMENT_MAX}
             </span>
             <button
+              data-guide="comment-send"
               disabled={sending || !text.trim()}
               className="h-10 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white disabled:opacity-40 dark:bg-brand-500 dark:text-zinc-950"
             >

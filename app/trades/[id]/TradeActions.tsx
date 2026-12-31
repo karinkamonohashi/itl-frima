@@ -29,7 +29,7 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
     <div className="space-y-2">
       {trade.status === "requested" && !iAmBuyer && (
         <div className="flex gap-3">
-          <button disabled={pending} onClick={() => run(acceptRequest)} className={primary}>
+          <button data-guide="accept" disabled={pending} onClick={() => run(acceptRequest)} className={primary}>
             {t.trade.accept}
           </button>
           <button disabled={pending} onClick={() => run(declineRequest)} className={secondary}>
@@ -39,7 +39,7 @@ export default function TradeActions({ trade, iAmBuyer }: { trade: Trade; iAmBuy
       )}
 
       {trade.status === "accepted" && !myDone && (
-        <button disabled={pending} onClick={() => run(markHandedOver)} className={`${primary} w-full`}>
+        <button data-guide="handed" data-paid={(trade.listing?.price ?? 0) > 0 || undefined} disabled={pending} onClick={() => run(markHandedOver)} className={`${primary} w-full`}>
           {(trade.listing?.price ?? 0) > 0
             ? iAmBuyer
               ? t.trade.donePaid

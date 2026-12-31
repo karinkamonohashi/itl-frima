@@ -63,7 +63,7 @@ export default async function ListingCard({ l, liked, likeCount = 0 }: { l: List
         </span>
         {corner && <Corner text={corner.text} color={corner.color} />}
         {/* マウスをのせたら、写真ごと少し暗くする（メルカリのパソコン版と同じ）。指で触る画面では出ない */}
-        <Link href={href} aria-label={l.title} className="absolute inset-0 rounded-lg transition-colors duration-150 group-hover:bg-black/25" />
+        <Link href={href} data-guide={liked !== undefined && l.status === "open" ? "card" : undefined} aria-label={l.title} className="absolute inset-0 rounded-lg transition-colors duration-150 group-hover:bg-black/25" />
         <div className="absolute right-0 top-0">
           {liked !== undefined ? (
             <LikeButton listingId={l.id} initialLiked={liked} initialCount={likeCount} />

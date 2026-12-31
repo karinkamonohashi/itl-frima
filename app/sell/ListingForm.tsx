@@ -238,7 +238,7 @@ export default function ListingForm({
             {state.error}
           </p>
         )}
-        <button disabled={pending || uploading} className="h-11 w-full rounded-lg bg-brand-700 text-sm font-semibold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
+        <button data-guide="sell-submit" disabled={pending || uploading} className="h-11 w-full rounded-lg bg-brand-700 text-sm font-semibold text-white disabled:opacity-50 dark:bg-brand-500 dark:text-zinc-950">
           {pending ? pendingLabel : uploading ? t.sell.uploading : submitLabel}
         </button>
       </div>
