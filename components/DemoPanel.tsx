@@ -37,7 +37,7 @@ export default async function DemoPanel({ userId, trades }: { userId: string; tr
     <section className="mb-1.5 mt-4 md:max-w-4xl">
       <div className="flex items-center justify-between gap-3">
         <h2 className="shrink-0 text-[15px] font-bold md:text-lg">{t.demo.tryTitle}</h2>
-        <p className="mr-auto text-xs text-zinc-600 dark:text-zinc-400">{t.demo.photoNote}</p>
+        <p className="mr-auto text-xs text-zinc-600 dark:text-zinc-400">{t.demo.note}</p>
         <DemoRestart className="shrink-0 py-1 text-xs" />
       </div>
       <ul className="mt-2 grid grid-cols-3 gap-2 md:gap-3">

@@ -89,9 +89,6 @@ function Logo({ name, tagline }: { name: string; tagline?: string }) {
   );
 }
 
-// デモ版の帯の高さ。チャットの画面が、この分だけ低くなる（app/trades/[id]/page.tsx）
-const demoBar = isDemo ? ({ "--demo-bar": "1.75rem" } as React.CSSProperties) : undefined;
-
 const headerCls = "sticky top-0 z-20 h-14 border-b border-zinc-200 bg-surface/95 backdrop-blur dark:border-zinc-800";
 
 // 言語（cookie）を読むまでの間に出す、文字のない枠だけの画面
@@ -127,9 +124,6 @@ async function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      {isDemo && (
-        <p className="flex h-7 shrink-0 items-center justify-center whitespace-nowrap bg-zinc-900 px-2 text-xs text-white dark:bg-zinc-100 dark:text-zinc-900">{t.meta.demoNote}</p>
-      )}
       <div className="mx-auto w-full max-w-[1368px] flex-1 px-4 md:px-9">{children}</div>
       <Suspense fallback={<BottomNavView pathname="" />}>
         <NavWithBadge />
@@ -141,7 +135,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className="h-full antialiased">
-      <body className="flex min-h-full flex-col pb-20 md:pb-0" style={demoBar}>
+      <body className="flex min-h-full flex-col pb-20 md:pb-0">
         <Suspense fallback={<ShellFallback />}>
           <Shell>{children}</Shell>
         </Suspense>
